@@ -1,0 +1,277 @@
+{
+  "sessionId": "dsh-session-20261212-01",
+  "activeFeature": "001-adversarial-council-sdd",
+  "overallStatus": "BLOCKED",
+  "overallProgressPercent": 60,
+  "nodes": {
+    "CONSTITUTION-01": {
+      "id": "CONSTITUTION-01",
+      "name": "Constitution & Hard Evidence Gate",
+      "tier": "L1",
+      "type": "CONSTITUTION",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [],
+      "assignedAgent": {
+        "id": "l1-kernel",
+        "preset": "self-audit-kernel"
+      },
+      "relatedArtifact": {
+        "path": ".speckit/constitution.md",
+        "kind": "constitution"
+      },
+      "evidence": {
+        "filePath": ".speckit/constitution.md",
+        "outputSummary": "Principle 1-3 hard gate definition loaded."
+      },
+      "updatedAt": 1797082452618
+    },
+    "SPEC-001": {
+      "id": "SPEC-001",
+      "name": "Spec: Adversarial Council & Workbench",
+      "tier": "L2",
+      "type": "SPECIFY",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "CONSTITUTION-01"
+      ],
+      "assignedAgent": {
+        "id": "sdd-synthesizer",
+        "preset": "spec-architect"
+      },
+      "relatedArtifact": {
+        "path": "specs/001-adversarial-council-sdd/spec.md",
+        "kind": "spec"
+      },
+      "updatedAt": 1797083052618
+    },
+    "PLAN-001": {
+      "id": "PLAN-001",
+      "name": "Plan: DSH Engine Alignment & Graph Projection",
+      "tier": "L2",
+      "type": "PLAN",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "SPEC-001"
+      ],
+      "assignedAgent": {
+        "id": "sdd-synthesizer",
+        "preset": "spec-architect"
+      },
+      "relatedArtifact": {
+        "path": "specs/001-adversarial-council-sdd/plan.md",
+        "kind": "plan"
+      },
+      "updatedAt": 1797083552618
+    },
+    "TASK-T01": {
+      "id": "TASK-T01",
+      "name": "T01: Repo Skeleton & Data Contracts",
+      "tier": "L1",
+      "type": "TASK",
+      "status": "COMPLETED",
+      "priority": "P1",
+      "dependencies": [
+        "PLAN-001"
+      ],
+      "assignedAgent": {
+        "id": "fe-engineer",
+        "preset": "dsh-plugin-builder"
+      },
+      "evidence": {
+        "filePath": "src/types/workbench.ts",
+        "outputSummary": "ExecutionNode & WorkbenchSessionSnapshot contracts confirmed."
+      },
+      "updatedAt": 1797084052618
+    },
+    "TASK-T02": {
+      "id": "TASK-T02",
+      "name": "T02: L1 Pre-Step & Sycophancy Waterfall",
+      "tier": "L1",
+      "type": "TASK",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "TASK-T01"
+      ],
+      "assignedAgent": {
+        "id": "self-audit",
+        "preset": "self-audit-kernel"
+      },
+      "evidence": {
+        "command": "npm test test/l1-self-audit.test.ts",
+        "exitCode": 0,
+        "outputSummary": "2/2 tests passed (Sycophancy & Evidence gate passed)."
+      },
+      "updatedAt": 1797084552618
+    },
+    "TASK-T03": {
+      "id": "TASK-T03",
+      "name": "T03: L2 Expert Presets & Tool Filter",
+      "tier": "L2",
+      "type": "TASK",
+      "status": "COMPLETED",
+      "priority": "P1",
+      "dependencies": [
+        "TASK-T01"
+      ],
+      "assignedAgent": {
+        "id": "expert-preset",
+        "preset": "expert-runner"
+      },
+      "evidence": {
+        "command": "npm test test/l2-expert-preset.test.ts",
+        "exitCode": 0,
+        "outputSummary": "Security Auditor scope & tool sandbox verified."
+      },
+      "updatedAt": 1797084852618
+    },
+    "PANEL-L3-GATE": {
+      "id": "PANEL-L3-GATE",
+      "name": "L3: 3-Way Subagent Blind Panel Review",
+      "tier": "L3",
+      "type": "VERIFY",
+      "status": "IN_PROGRESS",
+      "priority": "P0",
+      "dependencies": [
+        "TASK-T02",
+        "TASK-T03"
+      ],
+      "assignedAgent": {
+        "id": "subagent-pool",
+        "preset": "blind-panel",
+        "panelId": "adversarial-board-v1"
+      },
+      "updatedAt": 1797085452618
+    },
+    "BLOCKER-01-NODE": {
+      "id": "BLOCKER-01-NODE",
+      "name": "Blocker: Distributed Trace & OpenTelemetry Missing",
+      "tier": "L3",
+      "type": "GATE_BLOCKED",
+      "status": "BLOCKED",
+      "priority": "P0",
+      "dependencies": [
+        "PANEL-L3-GATE"
+      ],
+      "blockReason": {
+        "category": "ARCHITECTURE_RISK",
+        "summary": "15 个微服务直接拆分缺少分布式链路追踪方案，可能造成排障灾难",
+        "needsHumanChoice": true,
+        "suggestedResolution": "方案A: 回退为模块化单体(Modular Monolith)；方案B: 引入 OpenTelemetry 门禁补全",
+        "affectedDownstreamNodeIds": [
+          "CONVERGE-01",
+          "DELIVER-01"
+        ]
+      },
+      "updatedAt": 1797085552618
+    },
+    "CONVERGE-01": {
+      "id": "CONVERGE-01",
+      "name": "Converge: Gap Analysis vs Spec & Evidence",
+      "tier": "L2",
+      "type": "CONVERGE",
+      "status": "PENDING",
+      "priority": "P0",
+      "dependencies": [
+        "BLOCKER-01-NODE"
+      ],
+      "updatedAt": 1797085752618
+    },
+    "DELIVER-01": {
+      "id": "DELIVER-01",
+      "name": "Deliverable: Verified Package & Execution Console",
+      "tier": "L4",
+      "type": "DELIVERABLE",
+      "status": "PENDING",
+      "priority": "P0",
+      "dependencies": [
+        "CONVERGE-01"
+      ],
+      "updatedAt": 1797085952618
+    }
+  },
+  "costMetrics": {
+    "totalTokens": 60500,
+    "promptTokens": 43560,
+    "completionTokens": 16940,
+    "estimatedCostUsd": 0.121
+  },
+  "timeline": [
+    {
+      "id": "EVT-01",
+      "timestamp": 1797082452618,
+      "tier": "L1",
+      "type": "agent/step",
+      "summary": "加载 Constitution 宪章与证据门禁规则",
+      "details": {
+        "tier": "L1",
+        "summary": "加载 Constitution 宪章与证据门禁规则",
+        "tokens": 1200
+      }
+    },
+    {
+      "id": "EVT-02",
+      "timestamp": 1797083052618,
+      "tier": "L2",
+      "type": "agent/step",
+      "summary": "完成 Spec 001 需求定义并生成任务拓扑",
+      "details": {
+        "tier": "L2",
+        "summary": "完成 Spec 001 需求定义并生成任务拓扑",
+        "tokens": 2800
+      }
+    },
+    {
+      "id": "EVT-03",
+      "timestamp": 1797083852618,
+      "tier": "L1",
+      "type": "agent/pre-step",
+      "summary": "L1 Pre-Step 成功拦截无证据断言 (EVIDENCE_MISSING)",
+      "details": {
+        "tier": "L1",
+        "summary": "L1 Pre-Step 成功拦截无证据断言 (EVIDENCE_MISSING)",
+        "tokens": 1500
+      }
+    },
+    {
+      "id": "EVT-04",
+      "timestamp": 1797084552618,
+      "tier": "L1",
+      "type": "tools/result",
+      "summary": "执行原子断言测试并通过 8/8 项测试用例",
+      "details": {
+        "tier": "L1",
+        "summary": "执行原子断言测试并通过 8/8 项测试用例",
+        "tokens": 4200
+      }
+    },
+    {
+      "id": "EVT-05",
+      "timestamp": 1797085252618,
+      "tier": "L3",
+      "type": "council/blind-review",
+      "summary": "启动 3 个独立子 Agent 进行背对背盲审",
+      "details": {
+        "tier": "L3",
+        "summary": "启动 3 个独立子 Agent 进行背对背盲审",
+        "tokens": 11000
+      }
+    },
+    {
+      "id": "EVT-06",
+      "timestamp": 1797085552618,
+      "tier": "L3",
+      "type": "council/blocker-convergence",
+      "summary": "Blocker 矩阵收敛: 确认为真风险 BLOCKER-01，触发红灯等待决策",
+      "details": {
+        "tier": "L3",
+        "summary": "Blocker 矩阵收敛: 确认为真风险 BLOCKER-01，触发红灯等待决策",
+        "tokens": 5300
+      }
+    }
+  ],
+  "lastSynchronizedAt": 1797086052618
+}

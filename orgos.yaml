@@ -1,0 +1,34 @@
+schema_version: "1.0"
+kind: Organization
+metadata:
+  id: "orgos.dsh.adversarial-council"
+  name: "DeepSeek Harness Adversarial Council & SDD Execution"
+  version: "1.0.0"
+  description: "OrgOS baseline organization implementing L1-L4 adversarial governance and Spec Kit Execution Workbench"
+  license: "Apache-2.0"
+  tags:
+    - deepseek-harness
+    - cordis
+    - adversarial-review
+    - spec-kit
+    - execution-workbench
+
+organization:
+  manifest: organization/manifest.yaml
+  charter: organization/charter.md
+  governance: organization/governance.yaml
+
+resources:
+  agents:
+    - agents/red-team-reviewer
+    - agents/minimalist-advocate
+    - agents/security-auditor
+    - agents/sdd-synthesizer
+  councils:
+    - councils/adversarial-board
+  workflows:
+    - workflows/spec-kit-sdd-flow.yaml
+    - workflows/blind-review-3way.yaml
+  protocols:
+    - protocols/adversarial-protocol.md
+    - protocols/evidence-gate-rules.md

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrgOS · Agent Execution Workbench</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --gray: #94a3b8;
+      --gray-light: #f1f5f9;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Navigation */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--gray-light);
+      border-radius: 20px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .status-pill.BLOCKED {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .status-pill.ACTIVE {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Metrics Summary Strip */
+    .summary-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .metric-sub {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--text-muted);
+    }
+
+    /* Main Grid Layout */
+    .workbench-body {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Execution Graph Center Area */
+    .graph-container {
+      position: relative;
+      background: #fafbfc;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .graph-toolbar {
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .view-filters {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .graph-viewport {
+      flex: 1;
+      overflow: auto;
+      padding: 40px;
+      position: relative;
+    }
+
+    /* SVG Canvas for Connectors */
+    #graph-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .node-grid {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 900px;
+    }
+
+    .tier-row {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .tier-label {
+      width: 90px;
+      padding-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tier-nodes {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    /* Node Card */
+    .node-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      width: 250px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .node-card.selected {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .node-tier-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gray-light);
+      color: var(--text-muted);
+    }
+
+    .node-status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-COMPLETED { background: var(--success); }
+    .status-IN_PROGRESS { background: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .status-BLOCKED { background: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+    .status-PENDING { background: var(--gray); }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .node-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Detail Inspector (Right Column) */
+    .inspector-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .inspector-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .inspector-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .inspector-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #f1f5f9;
+    }
+
+    .field-key { color: var(--text-muted); }
+    .field-val { font-weight: 500; font-family: var(--font-mono); font-size: 12px; }
+
+    /* Blocker Callout Card */
+    .blocker-callout {
+      background: var(--danger-light);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .blocker-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .blocker-desc {
+      font-size: 12px;
+      color: #7f1d1d;
+      line-height: 1.5;
+    }
+
+    .resolution-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border-radius: 6px;
+      font-size: 12px;
+      border: 1px dashed #f87171;
+      color: #991b1b;
+    }
+
+    /* Timeline Drawer (Bottom) */
+    .timeline-drawer {
+      height: 180px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .timeline-header {
+      padding: 8px 24px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .timeline-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .timeline-time {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      width: 70px;
+      font-size: 11px;
+    }
+
+    .timeline-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gray-light);
+    }
+
+    .timeline-text {
+      flex: 1;
+      color: var(--text);
+    }
+
+    /* Connectors overlay */
+    path.connector {
+      fill: none;
+      stroke: #cbd5e1;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    path.connector.active {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+
+    path.connector.blocked {
+      stroke: var(--danger);
+      stroke-width: 2.5;
+      stroke-dasharray: 4 4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">OrgOS</span>
+      <span class="brand-title">Agent Execution Workbench</span>
+    </div>
+    <div class="session-meta">
+      <span>Feature: <strong id="active-feature" class="meta-tag">...</strong></span>
+      <span>Session: <strong id="session-id" class="meta-tag">...</strong></span>
+      <span id="session-status-pill" class="status-pill BLOCKED">BLOCKED</span>
+    </div>
+  </header>
+
+  <!-- Summary Metric Strip -->
+  <div class="summary-strip">
+    <div class="metric-item">
+      <span class="metric-label">Execution Progress</span>
+      <span class="metric-value" id="metric-progress">60%</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Verified Tasks</span>
+      <span class="metric-value"><span id="metric-completed">6</span><span class="metric-sub">/ 10</span></span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Active Blockers</span>
+      <span class="metric-value" style="color: var(--danger);" id="metric-blockers">1 Critical</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-label">Estimated Token Cost</span>
+      <span class="metric-value" id="metric-cost">$0.069 <span class="metric-sub">(34.5k tokens)</span></span>
+    </div>
+    <div class="metric-item" style="margin-left: auto;">
+      <span class="metric-label">Spec Kit Cycle</span>
+      <span class="metric-value" style="font-size: 14px; font-weight: 600; color: var(--primary);">Specify &rarr; Plan &rarr; Tasks &rarr; Panel Review</span>
+    </div>
+  </div>
+
+  <!-- Workbench Main Area -->
+  <div class="workbench-body">
+    
+    <!-- Flow Graph Area -->
+    <div class="graph-container">
+      <div class="graph-toolbar">
+        <div class="view-filters">
+          <button class="filter-btn active" data-filter="all">全量 DAG 拓扑</button>
+          <button class="filter-btn" data-filter="critical-path">关键路径 (Critical Path)</button>
+          <button class="filter-btn" data-filter="blockers">阻塞影响分析 (Blocker Impact)</button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          模式: <strong>物理隔离对抗审查 (L1-L4)</strong> · 纯函数单向投影
+        </div>
+      </div>
+
+      <div class="graph-viewport" id="graph-viewport">
+        <svg id="graph-svg"></svg>
+        <div class="node-grid" id="node-grid">
+          <!-- Rendered dynamically by script -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Inspector Panel -->
+    <div class="inspector-panel" id="inspector-panel">
+      <div class="inspector-header">
+        <span class="inspector-title" id="insp-title">节点详情 (Detail Inspector)</span>
+        <span class="node-tier-tag" id="insp-tier">L1</span>
+      </div>
+      <div class="inspector-content" id="insp-content">
+        <div style="color: var(--text-muted); font-size: 13px;">请在左侧点击任意节点查看执行证据与阻塞分析。</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Timeline Area -->
+  <div class="timeline-drawer">
+    <div class="timeline-header">
+      <span>不可变事件流时间线 (Session Event Stream · Model-visible means logged)</span>
+      <span style="color: var(--text-muted); font-size: 11px;">自动增量同步</span>
+    </div>
+    <div class="timeline-stream" id="timeline-stream">
+      <!-- Rendered dynamically -->
+    </div>
+  </div>
+
+  <script>
+    let currentData = null;
+    let selectedNodeId = 'BLOCKER-01-NODE';
+
+    async function loadData() {
+      try {
+        const res = await fetch('workbench.state.json?t=' + Date.now());
+        currentData = await res.json();
+        renderWorkbench(currentData);
+      } catch (err) {
+        console.error('Failed to load state json:', err);
+      }
+    }
+
+    function renderWorkbench(data) {
+      document.getElementById('active-feature').textContent = data.activeFeature;
+      document.getElementById('session-id').textContent = data.sessionId;
+      document.getElementById('metric-progress').textContent = data.overallProgressPercent + '%';
+      
+      const pill = document.getElementById('session-status-pill');
+      pill.textContent = data.overallStatus;
+      pill.className = 'status-pill ' + data.overallStatus;
+
+      document.getElementById('metric-cost').innerHTML = `$${data.costMetrics.estimatedCostUsd} <span class="metric-sub">(${data.costMetrics.totalTokens.toLocaleString()} tokens)</span>`;
+
+      // Group nodes by tier
+      const tiers = {
+        'L1': [],
+        'L2': [],
+        'L3': [],
+        'L4': []
+      };
+
+      Object.values(data.nodes).forEach(node => {
+        if (tiers[node.tier]) {
+          tiers[node.tier].push(node);
+        }
+      });
+
+      const grid = document.getElementById('node-grid');
+      grid.innerHTML = '';
+
+      const tierLabels = {
+        'L1': 'L1 自审内核',
+        'L2': 'L2 专职专家',
+        'L3': 'L3 专家团盲审',
+        'L4': 'L4 组织裁决'
+      };
+
+      for (const [tier, nodes] of Object.entries(tiers)) {
+        if (nodes.length === 0) continue;
+        const row = document.createElement('div');
+        row.className = 'tier-row';
+        row.innerHTML = `
+          <div class="tier-label">${tierLabels[tier]}</div>
+          <div class="tier-nodes" id="tier-nodes-${tier}"></div>
+        `;
+        grid.appendChild(row);
+
+        const container = row.querySelector(`#tier-nodes-${tier}`);
+        nodes.forEach(node => {
+          const card = document.createElement('div');
+          card.className = `node-card ${selectedNodeId === node.id ? 'selected' : ''}`;
+          card.id = `card-${node.id}`;
+          card.onclick = () => selectNode(node.id);
+
+          card.innerHTML = `
+            <div class="node-header">
+              <span class="node-tier-tag">${node.type}</span>
+              <span class="node-status-indicator status-${node.status}"></span>
+            </div>
+            <div class="node-title">${node.name}</div>
+            <div class="node-meta">
+              <span>状态: <strong>${node.status}</strong></span>
+              <span style="font-family: var(--font-mono);">${node.priority || 'P1'}</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      // Render Inspector for selected node
+      selectNode(selectedNodeId);
+
+      // Render Timeline
+      const timelineStream = document.getElementById('timeline-stream');
+      timelineStream.innerHTML = '';
+      data.timeline.forEach(event => {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        const d = new Date(event.timestamp);
+        const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+        item.innerHTML = `
+          <span class="timeline-time">${timeStr}</span>
+          <span class="timeline-pill">${event.tier}</span>
+          <span class="timeline-pill" style="font-family: var(--font-mono);">${event.type}</span>
+          <span class="timeline-text">${event.summary}</span>
+        `;
+        timelineStream.appendChild(item);
+      });
+    }
+
+    function selectNode(nodeId) {
+      selectedNodeId = nodeId;
+      document.querySelectorAll('.node-card').forEach(c => c.classList.remove('selected'));
+      const activeCard = document.getElementById(`card-${nodeId}`);
+      if (activeCard) activeCard.classList.add('selected');
+
+      const node = currentData.nodes[nodeId];
+      if (!node) return;
+
+      document.getElementById('insp-title').textContent = node.name;
+      document.getElementById('insp-tier').textContent = `${node.tier} · ${node.type}`;
+
+      const content = document.getElementById('insp-content');
+      let html = `
+        <div class="section-block">
+          <span class="section-title">节点属性 (Properties)</span>
+          <div class="field-row"><span class="field-key">节点 ID</span><span class="field-val">${node.id}</span></div>
+          <div class="field-row"><span class="field-key">执行状态</span><span class="field-val" style="color: ${node.status === 'BLOCKED' ? 'var(--danger)' : 'var(--text)'}">${node.status}</span></div>
+          <div class="field-row"><span class="field-key">优先级</span><span class="field-val">${node.priority || 'P1'}</span></div>
+          <div class="field-row"><span class="field-key">前置依赖</span><span class="field-val">${node.dependencies.join(', ') || '无'}</span></div>
+          ${node.assignedAgent ? `<div class="field-row"><span class="field-key">分配 Agent</span><span class="field-val">${node.assignedAgent.id} (${node.assignedAgent.preset})</span></div>` : ''}
+        </div>
+      `;
+
+      // Blocker Impact Section
+      if (node.blockReason) {
+        html += `
+          <div class="blocker-callout">
+            <div class="blocker-title">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7.938 2.016a.13.13 0 0 1 .125 0l5.857 10.145c.026.045.026.101 0 .146a.13.13 0 0 1-.125.073H2.205a.13.13 0 0 1-.125-.073.13.13 0 0 1 0-.146L7.938 2.016zm.864-.814a1.13 1.13 0 0 0-1.96 0L.985 11.347c-.502.868.125 1.953 1.127 1.953h11.776c1.002 0 1.63-1.085 1.127-1.953L8.802 1.202zM8 5a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 5zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+              ${node.blockReason.category} (卡点红灯)
+            </div>
+            <div class="blocker-desc">${node.blockReason.summary}</div>
+            <div class="field-row" style="border:none; padding: 2px 0;">
+              <span class="field-key" style="color: #7f1d1d;">波及下游任务:</span>
+              <span class="field-val" style="color: #7f1d1d;">${node.blockReason.affectedDownstreamNodeIds?.join(', ')}</span>
+            </div>
+            ${node.blockReason.suggestedResolution ? `
+              <div class="resolution-box">
+                <strong>推荐决议路径:</strong><br>${node.blockReason.suggestedResolution}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // Evidence Section
+      if (node.evidence) {
+        html += `
+          <div class="section-block">
+            <span class="section-title">真实执行证据 (Ground Truth Evidence)</span>
+            ${node.evidence.command ? `<div class="field-row"><span class="field-key">执行命令</span><span class="field-val">${node.evidence.command}</span></div>` : ''}
+            ${node.evidence.exitCode !== undefined ? `<div class="field-row"><span class="field-key">退出码</span><span class="field-val" style="color: var(--success);">0 (SUCCESS)</span></div>` : ''}
+            ${node.evidence.filePath ? `<div class="field-row"><span class="field-key">物理文件</span><span class="field-val">${node.evidence.filePath}</span></div>` : ''}
+            ${node.evidence.outputSummary ? `<div style="background: #f1f5f9; padding: 8px 10px; border-radius: 6px; font-size: 11px; font-family: var(--font-mono); margin-top: 4px;">${node.evidence.outputSummary}</div>` : ''}
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+    }
+
+    // Auto load on init
+    loadData();
+  </script>
+</body>
+</html>

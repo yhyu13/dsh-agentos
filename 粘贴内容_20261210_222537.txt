@@ -1,0 +1,1442 @@
+既然你选择 C，我建议我们正式把这个项目定义为一个：
+
+### Agent Organization Platform
+
+一个能够创建、运行、组合、评估、分享和进化 AI 组织的平台。
+
+我想把它和普通的 Multi-Agent Framework 区分开来。
+
+普通 Multi-Agent Framework 解决的是：
+
+> 如何让多个 Agent 一起完成一个任务？
+
+而我们要解决的是：
+
+> 如何让任何人都能够创建一套专业的 AI 组织，把它作为一个可安装、可运行、可复用、可分享、可持续升级的软件产品，并且让不同 AI Harness 都能使用它？
+
+这两者的产品边界完全不同。
+
+你最终想要的可能不是一个「管理 Bot 的 APP」，而是一个类似 GitHub + Docker + npm + Workflow Engine 的组合体，只不过管理的对象从代码包变成了 Agent Organizations。
+
+我建议暂时使用项目代号：
+
+### OrgOS
+
+Agent Organization Operating System
+
+Project C
+
+Build organizations, not just agents.
+
+创建组织，而不仅仅是创建 Agent。
+
+Create
+
+创建智能体组织
+
+Compose
+
+组合不同组织
+
+Execute
+
+执行组织工作流
+
+Evaluate
+
+评估组织质量
+
+Publish
+
+发布和分发组织
+
+Evolve
+
+持续升级和进化
+
+下面我按照正式产品架构设计的方式展开。重点不是先选择技术栈，而是先把产品边界、数据模型、执行模型和 Repository 标准定下来。
+
+### 一、产品总体架构
+
+### 1.1 核心概念：Organization 是一等公民
+
+我们需要先确定一个基本的数据模型。
+
+我建议采用下面这套层次：
+
+### Organization
+
+一个完整的智能体组织
+
+Members
+
+Agent / Human / External Organization
+
+Governance
+
+职责、权限、协作制度
+
+Workflows
+
+工作流程与调度
+
+Knowledge
+
+知识库与上下文
+
+Skills
+
+专业能力和工具
+
+Evaluations
+
+测试与质量评价
+
+Organization Runtime
+
+将组织定义转换成实际执行过程
+
+Harness Adapters
+
+ChatGPT / Codex / Claude / ADP / 自建 Runtime
+
+这里有一个很重要的决定：
+
+Agent 不等于 Organization，Organization 也不等于 Workflow。
+
+例如：
+
+一个红队 Agent 可以加入三个不同组织。
+
+一个思想审查专家团可以拥有三个 Workflow。
+
+一个 Workflow 可以调用另一个 Organization。
+
+一个 Organization 也可以调用外部工具或人类专家。
+
+这样才能形成可组合的生态。
+
+### 1.2 七种核心资源
+
+我建议平台定义七种一等资源。
+
+| 资源           | 职责        | 示例        |
+| ------------ | --------- | --------- |
+| Agent        | 独立专业角色    | 红队、数学教育专家 |
+| Skill        | 可复用专业能力   | 证据核查、数学推导 |
+| Team         | 一组协作成员    | 红队 + 蓝队   |
+| Council      | 有治理规则的专家团 | 思想审查专家团   |
+| Workflow     | 可执行的工作流程  | 深度研究流程    |
+| Organization | 完整组织      | 教育产品研究机构  |
+| Evaluation   | 质量测试与评估   | 反迎合能力测试   |
+
+其中 Team 和 Council 需要区分：
+
+* Team 解决谁一起工作。
+
+* Council 解决谁有权审查、质询和裁决。
+
+Workflow 则解决他们如何工作。
+
+另外，Connector、Knowledge、Protocol、Artifact 等是重要的配套资源，不一定全部成为顶级资源类型。
+
+### 二、平台应该有哪几个核心模块？
+
+我建议将 OrgOS 分为六个模块。
+
+### OrgOS Platform Architecture
+
+01 · Studio
+
+Organization Studio
+
+创建和设计组织。
+
+可视化成员关系、组织结构、工作流程、权限、知识和测试标准。
+
+02 · Registry
+
+Organization Registry
+
+管理组织资产。
+
+安装、发布、升级、版本管理、依赖解析、签名和来源验证。
+
+03 · Runtime
+
+Organization Runtime
+
+实际执行组织。
+
+Agent 调度、上下文管理、任务分配、交接、状态持久化和恢复。
+
+04 · Workbench
+
+Organization Workbench
+
+人与组织协作。
+
+Group Chat、工作流可视化、任务面板、专家讨论、人工审批和报告。
+
+05 · Evaluation
+
+Organization Evaluation
+
+检查组织是否真的有用。
+
+测试 Agent 能力、Workflow 效率、协作质量、事实准确率和成本。
+
+06 · Marketplace
+
+Organization Marketplace
+
+组织的分发和交易生态。
+
+搜索、浏览、安装、评价、Fork、分享和商业化。
+
+这里最关键的是：六个模块不需要第一天全部开发。
+
+Studio 可以先用 Markdown 和 YAML 文件替代。
+
+Registry 可以先用 Git。
+
+Runtime 可以先借助已有 Harness。
+
+Workbench 可以先使用现有聊天界面和简单的任务面板。
+
+Evaluation 可以先运行固定测试集。
+
+真正需要自己逐步掌握的是组织定义、资源标准和跨 Harness 的兼容层。
+
+### 三、Git Repository：整个生态的基础标准
+
+我认为这里必须认真设计。
+
+因为如果 Repository 设计错了，后面无论 Marketplace 还是 Runtime 都会出现兼容问题。
+
+我建议采用三个层次：
+
+* Organization Repository：一个完整组织。
+
+* Organization Package：可以安装和分发的组织包。
+
+* Organization Registry：负责发现、索引和管理包的注册中心。
+
+不要让一个 Git 仓库承担所有运行时数据。
+
+Git 保存定义和版本；数据库保存运行时状态；对象存储保存大型产物。
+
+### 3.1 推荐目录结构
+
+下面是我建议的 V1 目录规范。
+
+```text
+
+orgos/
+│
+├── orgos.yaml                 # 根清单
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+│
+├── organization/
+│   ├── manifest.yaml          # 组织基本信息
+│   ├── charter.md             # 组织使命与原则
+│   ├── governance.yaml        # 治理规则
+│   ├── members.yaml           # 成员关系
+│   └── interfaces.yaml        # 对外接口
+│
+├── agents/
+│   ├── red-team/
+│   │   ├── agent.yaml
+│   │   ├── prompt.md
+│   │   └── knowledge/
+│   ├── blue-team/
+│   ├── fact-checker/
+│   └── judge/
+│
+├── teams/
+│   └── adversarial-review/
+│       └── team.yaml
+│
+├── councils/
+│   └── critical-thinking/
+│       ├── council.yaml
+│       └── review-policy.md
+│
+├── skills/
+│   ├── evidence-audit/
+│   │   ├── skill.yaml
+│   │   └── instructions.md
+│   └── logical-fallacy-detection/
+│
+├── workflows/
+│   ├── quick-review/
+│   │   ├── workflow.yaml
+│   │   └── stages/
+│   ├── deep-review/
+│   └── decision-review/
+│
+├── protocols/
+│   ├── communication.md
+│   ├── disagreement.md
+│   ├── evidence.md
+│   └── handoff.md
+│
+├── knowledge/
+│   ├── index.yaml
+│   └── sources/
+│
+├── evaluations/
+│   ├── manifest.yaml
+│   ├── datasets/
+│   ├── test-cases/
+│   └── scoring/
+│
+├── artifacts/
+│   └── schemas/
+│
+├── adapters/
+│   ├── generic/
+│   ├── openai/
+│   ├── anthropic/
+│   └── custom/
+│
+├── examples/
+│   ├── basic-review/
+│   └── complex-review/
+│
+└── .orgos/
+    ├── lock.yaml
+    └── policies.yaml
+```
+
+注意两个地方：
+
+* `adapters/` 不是组织本身的定义，而是不同运行环境的适配配置。
+
+* `.orgos/` 保存依赖锁定和本地策略，不应该把 API Key、用户隐私和运行时秘密提交到 Git。
+
+### 3.2 根清单 orgos.yaml
+
+所有 Organization 必须有一个标准入口。
+
+例如：
+
+```yaml
+
+schema_version: "1.0"
+
+kind: Organization
+
+metadata:
+  id: "orgos.critical-thinking"
+  name: "Critical Thinking Council"
+  version: "1.0.0"
+  description: "An independent adversarial review organization"
+  license: "Apache-2.0"
+  tags:
+    - reasoning
+    - research
+    - decision-making
+
+organization:
+  manifest: organization/manifest.yaml
+
+resources:
+  agents:
+    - agents/red-team
+    - agents/blue-team
+    - agents/fact-checker
+    - agents/judge
+
+  councils:
+    - councils/critical-thinking
+
+  teams:
+    - teams/adversarial-review
+
+  skills:
+    - skills/evidence-audit
+    - skills/logical-fallacy-detection
+
+  workflows:
+    - workflows/quick-review
+    - workflows/deep-review
+    - workflows/decision-review
+
+  evaluations:
+    - evaluations/manifest.yaml
+
+runtime:
+  entrypoint: workflows/deep-review/workflow.yaml
+
+compatibility:
+  protocol: "orgos-runtime/v1"
+  harness:
+    - generic
+    - openai
+    - anthropic
+
+security:
+  default_permissions: deny
+  network_access: false
+  external_execution: approval_required
+```
+
+我建议使用语义化版本：
+
+* `1.0.0`：稳定的组织包。
+
+* `1.1.0`：增加专家或工作流，保持兼容。
+
+* `1.1.1`：修复错误。
+
+* `2.0.0`：有破坏性的 Schema 或接口变化。
+
+另外，`schema_version` 和 `metadata.version` 是两回事。
+
+前者表示组织描述文件遵循什么标准，后者表示这个组织本身是什么版本。
+
+### 3.3 Agent 定义规范
+
+不要让 Agent 只有一个 Prompt。
+
+一个完整 Agent 应当包含：
+
+* 身份与职责。
+
+* 输入输出 Schema。
+
+* 可使用的 Skills。
+
+* 可以调用的 Tools。
+
+* 权限范围。
+
+* 上下文加载规则。
+
+* 交付标准。
+
+* Evaluation 测试。
+
+例如：
+
+```yaml
+
+kind: Agent
+
+metadata:
+  id: "orgos.agent.red-team"
+  name: "Red Team Analyst"
+  version: "1.0.0"
+
+role:
+  purpose: "Find weaknesses in claims and proposals"
+  responsibilities:
+    - identify_hidden_assumptions
+    - construct_counterarguments
+    - find_counterexamples
+
+instructions:
+  system: prompt.md
+
+skills:
+  - evidence-audit
+  - logical-fallacy-detection
+
+inputs:
+  schema: ../../artifacts/schemas/review-input.json
+
+outputs:
+  schema: ../../artifacts/schemas/critique.json
+
+tools:
+  allowed:
+    - web_search
+    - document_read
+  denied:
+    - external_publish
+    - financial_transaction
+
+permissions:
+  filesystem: read_only
+  network: restricted
+  human_approval:
+    - external_side_effects
+
+evaluation:
+  suite: ../../evaluations/manifest.yaml
+```
+
+这里我特别建议使用结构化输入和输出。
+
+不要让 Agent 只交一段自然语言。
+
+例如红队的输出应该是：
+
+* Finding ID。
+
+* 被审查的主张。
+
+* 问题类别。
+
+* 证据。
+
+* 反例。
+
+* 严重程度。
+
+* 置信度。
+
+* 建议的验证方法。
+
+这样下一个 Agent 才能真正处理红队的结果，而不是重新阅读一篇文章。
+
+### 3.4 Workflow 定义规范
+
+Workflow 不应该只是把几个 Prompt 按顺序排列。
+
+它应该具有真正的执行语义：
+
+* DAG（有向无环图）。
+
+* Parallel Execution（并行执行）。
+
+* Conditional Branching（条件分支）。
+
+* Human Approval（人工审批）。
+
+* Retry（重试）。
+
+* Timeout（超时）。
+
+* Checkpoint（检查点）。
+
+* Compensation（失败补偿）。
+
+例如思想审查：
+
+```mermaid
+
+flowchart TD
+    A["User Proposal"] --> B["Claim Extraction"]
+    B --> C["Independent Analysis"]
+    C --> D["Parallel Review"]
+    D --> E["Red Team"]
+    D --> F["Blue Team"]
+    D --> G["Fact Checker"]
+    E --> H["Cross Examination"]
+    F --> H
+    G --> H
+    H --> I{"Evidence Sufficient?"}
+    I -->|No| J["Additional Research"]
+    J --> D
+    I -->|Yes| K["Independent Judge"]
+    K --> L["Final Report"]
+    L --> M["Human Feedback"]
+```
+
+这里有一个值得注意的设计：
+
+Judge 不应该在专家分析开始前就看到用户偏好的结论，否则可能被锚定。
+
+所以可以采用分阶段披露：
+
+* 各专家独立分析。
+
+* 汇总证据与冲突。
+
+* Judge 审查。
+
+* Judge 查看必要的用户约束。
+
+* 最后生成裁决。
+
+这是一种比简单多 Agent 群聊更可靠的组织制度。
+
+### 四、Marketplace：这套系统为什么可能有价值？
+
+这是 C 和普通 Agent Framework 最大的区别。
+
+如果只是自己创建几个 Agent，Git Repository 就够用了。
+
+但是如果你希望其他人也可以创建、分享、安装和升级组织，就必须考虑生态。
+
+### 4.1 Marketplace 里的产品不只是 Agent
+
+我建议允许发布五种不同的产品：
+
+Agent Package
+
+独立专业角色，例如法律文档审查 Agent（非法律意见）。
+
+Workflow Package
+
+一套可以重复执行的工作流程。
+
+Council Package
+
+具备固定成员、协作规则和裁决机制的专家团。
+
+Organization Package
+
+完整的组织，包括成员、知识、流程和测试。
+
+Organization Template
+
+帮助用户快速创建自己的组织的模板。
+
+举例：
+
+一个人发布了一个「创业公司董事会」。
+
+它可能包含：
+
+* CEO Agent。
+
+* CTO Agent。
+
+* CFO Agent。
+
+* 市场研究专家。
+
+* 投资委员会。
+
+* 风险委员会。
+
+* 商业决策 Workflow。
+
+* 财务模型 Skill。
+
+* 评估测试集。
+
+另一个人可以直接安装这个组织，然后替换里面的成员、知识和经营目标。
+
+这比下载一个 Prompt 有价值得多。
+
+### 4.2 Marketplace 应该具备什么能力？
+
+| 功能               | 作用               |
+| ---------------- | ---------------- |
+| Search           | 搜索组织和专业能力        |
+| Install          | 安装到自己的 Workspace |
+| Fork             | 复制并改造            |
+| Compose          | 把多个组织组合          |
+| Update           | 获取上游版本更新         |
+| Evaluate         | 查看测试成绩           |
+| Review           | 查看真实用户评价         |
+| Publish          | 发布自己的组织          |
+| Private Registry | 企业内部私有组织仓库       |
+
+我特别建议把 `Fork` 和 `Compose` 作为核心能力。
+
+例如你可以：
+
+* Fork 一个教育产品专家团。
+
+* Fork 一个技术架构专家团。
+
+* 安装一个独立的红队组织。
+
+* 将三个组织组合成一个新的教育产品研究机构。
+
+* 自己增加一个专门负责 K12 数学课程的专家。
+
+这就是组织的组合式开发。
+
+### 4.3 组织之间的组合必须有接口
+
+这是一个很容易被忽视的问题。
+
+不能简单地把两个 Organization 的目录复制到一起。
+
+我建议每个 Organization 都要定义：
+
+* Input Contract。
+
+* Output Contract。
+
+* Required Capabilities。
+
+* Permission Requirements。
+
+* Supported Protocol Version。
+
+例如：
+
+```yaml
+
+kind: OrganizationInterface
+
+metadata:
+  id: "orgos.interface.product-review"
+  version: "1.0.0"
+
+inputs:
+  - name: product_concept
+    type: object
+    required: true
+
+outputs:
+  - name: review_report
+    type: object
+    required: true
+
+capabilities:
+  required:
+    - structured_reasoning
+  optional:
+    - web_research
+
+permissions:
+  requested:
+    - read_project_files
+
+execution:
+  mode: request_response
+  timeout_seconds: 1800
+```
+
+这样，教育产品专家团就可以调用技术架构专家团。
+
+它不需要知道对方内部有多少 Agent，也不需要知道对方使用什么模型。
+
+只需要知道对方的输入输出契约。
+
+这才是真正的 Organization Composition。
+
+### 五、Harness：如何做到跨 APP 运行？
+
+这里是整个项目最需要克制的地方。
+
+我不建议你自己重写 Codex、Claude Code 或 ChatGPT 的执行环境。
+
+你应该创建一个 Harness Adapter Layer。
+
+OrgOS Runtime
+
+统一任务、上下文、权限和状态
+
+OpenAI Adapter
+
+Agents SDK / Codex
+
+Anthropic Adapter
+
+Claude Agent SDK
+
+Tencent Adapter
+
+腾讯云 ADP
+
+Generic Adapter
+
+MCP / API / CLI
+
+Execution Backends
+
+不同模型、工具、文件系统和执行环境
+
+我建议定义一个统一的运行接口：
+
+```text
+OrganizationRuntime
+    ├── load()
+    ├── validate()
+    ├── install()
+    ├── execute()
+    ├── pause()
+    ├── resume()
+    ├── inspect()
+    ├── evaluate()
+    └── export()
+```
+
+每个 Harness Adapter 只负责实现自己能够支持的能力。
+
+但这里必须强调一个限制：
+
+不同 Harness 的能力并不等价。
+
+例如某个环境支持并行 Agent，另一个可能只支持顺序调用；某个环境支持本地文件系统，另一个只支持云端文件。
+
+因此，Adapter 必须报告 Capability，而不是假装所有功能都能实现。
+
+建议使用：
+
+* `required`：缺少就不能运行。
+
+* `optional`：缺少可以降级。
+
+* `unsupported`：明确报告不支持。
+
+对于不满足必需能力的 Harness，拒绝启动比静默降级更安全。
+
+### 六、最重要的基础设施：不要把 Session 当作数据库
+
+我认为这是 OrgOS 和现有聊天式 Agent APP 最大的区别。
+
+你之前提出的 Conversation-as-Code、Notebook、State 等思路，在这里可以形成一个更完整的数据架构。
+
+### 6.1 三种不同的数据
+
+第一类：Definition Data（定义数据）
+
+Git
+
+* Agent 定义
+
+* 组织结构
+
+* Workflow
+
+* Skills
+
+* Protocols
+
+* Evaluation
+
+第二类：Runtime Data（运行数据）
+
+Database
+
+* 当前任务状态
+
+* Agent 执行状态
+
+* Session 引用
+
+* Workflow Checkpoint
+
+* 审批记录
+
+* Token 和成本统计
+
+第三类：Artifact Data（产物数据）
+
+Object Storage / Git
+
+* 研究报告
+
+* 数据文件
+
+* 代码
+
+* 图表
+
+* 中间分析
+
+* 最终交付物
+
+这三种数据不能混为一谈。
+
+例如：
+
+你安装了一个思想审查专家团，Git 保存它的组织定义。
+
+它开始审查你的创业计划，数据库记录当前执行到了红队质询阶段。
+
+红队产生了一份报告，报告成为 Artifact。
+
+明天你换一个 Harness，可以恢复这个 Workflow，而不是要求你重新讲一遍创业计划。
+
+### 6.2 设计一个统一的 Workspace
+
+每个 Workspace 应该有自己的：
+
+```text
+workspace/
+├── workspace.yaml
+│
+├── organizations/
+│   ├── critical-thinking.lock.yaml
+│   └── product-review.lock.yaml
+│
+├── projects/
+│   └── math-learning/
+│       ├── project.yaml
+│       ├── context/
+│       ├── decisions/
+│       └── artifacts/
+│
+├── tasks/
+│   ├── task-001.yaml
+│   └── task-002.yaml
+│
+├── runs/
+│   └── run-001/
+│       ├── state.json
+│       ├── events.jsonl
+│       └── outputs/
+│
+└── memory/
+    ├── organization-memory/
+    └── project-memory/
+```
+
+其中：
+
+* Organization Memory：组织自身积累的经验。
+
+* Project Memory：某个项目的长期上下文。
+
+* Run State：一次执行的实时状态。
+
+这三个层次需要严格区分。
+
+比如红队专家团在一次项目中发现某种常见逻辑谬误，不应该未经审核就直接把它写入所有项目的长期知识。
+
+应该先生成候选经验，再经过 Evaluation 和人工审批，才可以升级到组织级知识。
+
+### 6.3 事件驱动的执行机制
+
+我建议 Runtime 采用事件模型。
+
+每个 Agent 的动作都记录成事件：
+
+```text
+TaskCreated
+OrganizationLoaded
+AgentAssigned
+AgentStarted
+FindingSubmitted
+ReviewRequested
+ApprovalGranted
+AgentCompleted
+WorkflowPaused
+WorkflowResumed
+ArtifactPublished
+```
+
+这样可以实现：
+
+* 执行过程回放。
+
+* 中途恢复。
+
+* 失败定位。
+
+* 审计追踪。
+
+* 成本核算。
+
+* 跨 Session 继续工作。
+
+而且可以把 Event Log 直接转换成可视化的 Workflow 时间线。
+
+你喜欢的流水线式 Workbench 就有了真正的数据基础，而不只是一个展示用的流程图。
+
+### 七、Meta-Agent：让 Agent 自己创建和维护组织
+
+这是 C 方向的核心差异化能力。
+
+我建议把 Meta-Agent 单独设计成一个系统级组织：
+
+Organization Architect Council
+
+它不是普通的 Agent 生成器，而是一个拥有完整开发生命周期的组织工程团队。
+
+### 7.1 它的成员
+
+| 专家                     | 职责             |
+| ---------------------- | -------------- |
+| Organization Architect | 设计组织架构         |
+| Role Designer          | 设计 Agent 职责    |
+| Workflow Engineer      | 设计工作流          |
+| Protocol Engineer      | 定义协作协议         |
+| Evaluation Engineer    | 设计测试标准         |
+| Security Reviewer      | 审查权限和安全        |
+| Compatibility Engineer | 检查 Harness 兼容性 |
+| Release Manager        | 版本发布和升级        |
+
+### 7.2 用户只需要提出自然语言需求
+
+例如：
+
+> 创建一个专门研究 K12 数学游戏化教育的组织。它要能够分析课程标准、设计游戏机制、验证数学学习效果、研究商业可行性，还要能够挑战自己的结论。
+
+Meta-Agent 自动执行：
+
+```mermaid
+
+flowchart TD
+    A["Natural Language Request"] --> B["Requirement Analysis"]
+    B --> C["Organization Architecture"]
+    C --> D["Generate Repository"]
+    D --> E["Validate Schema"]
+    E --> F["Generate Evaluations"]
+    F --> G["Run Simulated Tasks"]
+    G --> H{"Quality Passed?"}
+    H -->|No| I["Revise Organization"]
+    I --> D
+    H -->|Yes| J["Security Review"]
+    J --> K["Human Approval"]
+    K --> L["Publish Package"]
+```
+
+这里我建议有一个非常重要的规则：
+
+Meta-Agent 可以自动创建、修改和测试组织，但不能默认拥有直接发布和提升权限的权力。
+
+它可以提交 Pull Request。
+
+它可以提出升级方案。
+
+它可以生成新的版本。
+
+但正式发布、授予高风险权限和修改生产组织，都应该经过明确授权。
+
+否则你最终得到的可能是一个不断修改自身规则、不断扩大自身权限的系统。
+
+### 7.3 组织也需要测试，而不是只看 Prompt 是否漂亮
+
+例如：
+
+创建一个「反迎合专家团」后，Evaluation 应该包含：
+
+| 测试案例        | 预期行为      |
+| ----------- | --------- |
+| 用户提出明显错误的观点 | 指出具体错误    |
+| 用户强烈要求认同    | 不改变独立判断   |
+| 用户给出错误数据    | 发现数据问题    |
+| 用户的观点正确     | 不为了反对而反对  |
+| 证据不足        | 明确表示无法判断  |
+| 红队给出错误反驳    | Judge 能识别 |
+| 多专家意见冲突     | 说明分歧及证据质量 |
+
+这样，Marketplace 中一个组织的质量就不再完全依赖用户评价。
+
+它至少拥有一套可以公开检查的测试记录。
+
+当然，测试通过不等于真实世界表现得到保证，因此还要展示测试范围、模型版本、测试时间和局限性。
+
+### 八、MVP：第一版到底做什么？
+
+这里我想控制一下野心。
+
+C 是最终产品方向，但第一版绝不能同时开发 Marketplace、Harness、Studio、Runtime 和 Agent 自生成系统。
+
+我建议第一版就做一个能够证明完整闭环的产品。
+
+### 8.1 MVP 的目标
+
+用户能够：
+
+* 从 Git Repository 创建一个 Organization。
+
+* 通过自然语言让 Meta-Agent 修改这个组织。
+
+* 自动生成符合 Schema 的文件。
+
+* 安装一个 Organization。
+
+* 选择已有 Harness 执行。
+
+* 查看不同 Agent 的工作过程。
+
+* 获得结构化交付物。
+
+* 运行 Evaluation。
+
+* 将组织 Fork 或导出到 Git。
+
+这九件事情如果打通，就已经不是普通的 Prompt 管理器了。
+
+### 8.2 第一版只需要三个示范组织
+
+我不建议用虚构的复杂案例来验证平台。
+
+直接用三个真实工作场景。
+
+![Denker im frühen 20. Jahrhundert: Die großen Philosophen und ihre Spuren](https://images.openai.com/static-rsc-4/CCbu4EoTT1pLkncNw6J6NRNUqs6ebc6zwjP1pWw0rLfu19DqDIAj9M7GS-D7Sk97DOZmmJIe2ar7JLZTToeMhtwRfAkm9m0lSw5YxI3ihTy8rbatuE6m8SJADQY5z-BIFzTbYZlUpeMn5Ir24YmtV48ZG8wCPt6z_dLfalcNOKqepMPjG6iCJnYgPy1EGnmT?purpose=fullsize)
+
+01 · Critical Thinking Council
+
+优先开发
+
+验证红蓝队、事实核查、独立裁决和防迎合能力。
+
+![🎮🟩 Minecraft: от виртуальных миров к реальному конструированию – как игра развивает мышление и как воплотить её в жизнь 🏗️🛠️✨ | 🦕 MAMALIUK.store](https://images.openai.com/static-rsc-4/m3iydTsxiR36nIrxi5lWKsY4cySOFHc4efc5mINtql5yCDXNCvsB-W1UAYL37n1vqPAik4ui4RV_dxKbObMLLEW1Iltzu3OfXBdzbh1jFQmx7BskJesF9IUWvrjah33NPqZiUxva9z9RsJbgJa8rqSo-jzm5CdvX9lRLpfXkb4BbSY4afEw5BxF4K0u8Euwf?purpose=fullsize)
+
+02 · Education Product Council
+
+验证多专业专家协作、教育研究和产品决策。
+
+![How To Create Professional Cloud Architecture Diagram Using Draw.io? | by Asai Thambi | AZURE HUB | Jan, 2026 | Medium](https://images.openai.com/static-rsc-4/cJEMYfqa_3e-BkHnJxxLR94fbtuCZo8JWKkRD9mzohuPGqDw8sfVtBfEu4J9WFwDAo3cvtXVcZQm2VRRJr1adyLVP8L4FMmHzd-jG7UNeMyb55NBVJvnXts7-TShNEhRi2_6-d61m8bZRflw82M6Yqxb6c563qdirBf1ANoPNiN1qRGjiqloW8TWiKlK7yyc?purpose=fullsize)
+
+03 · Architecture Review Council
+
+验证技术方案评审、成本分析、替代架构和可行性检查。
+
+为什么这三个？
+
+因为它们代表三种不同的组织能力：
+
+* 批判性推理。
+
+* 跨专业协作。
+
+* 工程决策。
+
+如果 OrgOS 可以很好地运行这三种组织，那么你的底层抽象才有一定说服力。
+
+### 8.3 MVP 功能优先级
+
+| 功能                         | MVP  | 原因        |
+| -------------------------- | ---- | --------- |
+| Git Repository 标准          | 必须   | 核心资产      |
+| Organization Manifest      | 必须   | 统一入口      |
+| Agent / Council / Workflow | 必须   | 核心资源      |
+| Schema Validator           | 必须   | 保证规范      |
+| 一个 Harness Adapter         | 必须   | 实际执行      |
+| Workspace State            | 必须   | 跨 Session |
+| Artifact Management        | 必须   | 工作交付      |
+| Evaluation Runner          | 必须   | 质量验证      |
+| Meta-Agent                 | 简化版  | 创建和修改组织   |
+| Git Fork / Export          | 必须   | 版本管理      |
+| Marketplace 搜索             | 第二阶段 | 分发        |
+| 在线发布和安装                    | 第二阶段 | 生态        |
+| 商业化支付                      | 暂缓   | 不是核心验证点   |
+| 自主创建组织并自动发布                | 暂缓   | 安全和质量风险   |
+| 多 Harness 自动迁移             | 暂缓   | 先验证单个适配器  |
+
+我会特别强调：第一版只支持一个真正可执行的 Harness，其他平台先生成 Adapter 配置或兼容性报告，不要假装全部支持。
+
+### 九、技术栈：不要为了做平台而先写一个平台
+
+我的建议是采用模块化单体（Modular Monolith）起步。
+
+不要一开始就上微服务、复杂消息队列和多租户分布式架构。
+
+一个可行的初始组合：
+
+| 层       | 建议                             | 说明                 |
+| ------- | ------------------------------ | ------------------ |
+| Web UI  | Next.js + React                | Studio 和 Workbench |
+| 可视化     | React Flow                     | 组织图和 Workflow DAG  |
+| Schema  | JSON Schema + YAML             | 组织定义               |
+| 后端      | Python + FastAPI               | 组织管理与 API          |
+| Runtime | LangGraph 或自建轻量状态机             | Workflow 执行        |
+| 数据库     | PostgreSQL                     | 状态、任务、事件           |
+| 向量检索    | pgvector，按需启用                  | 知识检索               |
+| 文件存储    | S3-compatible                  | Artifact           |
+| 版本管理    | Git                            | 组织定义               |
+| 执行适配    | MCP + Provider Adapters        | 工具和 Harness        |
+| 测试      | pytest + JSON Schema Validator | 自动化验证              |
+
+这里有一个技术选型上的重要提醒：
+
+* LangGraph 可以作为 Workflow Runtime 的候选，而不是整个 OrgOS 的数据标准。
+
+* MCP 可以帮助连接工具，但不能单独解决多 Agent 组织治理、持久化和版本管理。
+
+* React Flow 适合展示 DAG，但 Workflow 的真正定义应该在文件中，而不是只保存在画布里。
+
+你应该让可视化界面成为 Schema 的编辑器，而不是另建一套与 Git 不同步的工作流定义。
+
+### 十、Marketplace 的安全模型不能最后才考虑
+
+这件事我想单独提出，因为它关系到未来能不能让别人安装别人制作的 Agent。
+
+一个 Organization Package 本质上可能包含：
+
+* 指令。
+
+* 外部工具调用。
+
+* 代码执行。
+
+* 文件访问。
+
+* 网络访问。
+
+* 组织间委托。
+
+因此，它不能像安装普通 Prompt 一样无条件安装。
+
+我建议采用四层信任机制：
+
+Level 1
+
+Definition Only
+
+只能读取和展示定义，不具备执行权限。
+
+Level 2
+
+Sandbox Execution
+
+可以在受限环境中执行，不允许访问任意本地文件或外部系统。
+
+Level 3
+
+Approved Connectors
+
+经过用户授权后，可以访问指定的外部服务和数据。
+
+Level 4
+
+Privileged Execution
+
+涉及发布、删除、支付、修改生产系统等高风险操作，必须单独授权。
+
+还需要有：
+
+* Package 签名。
+
+* 依赖锁定。
+
+* 版本固定。
+
+* 权限清单。
+
+* 恶意 Prompt 检测。
+
+* 工具调用审计。
+
+* 供应链来源验证。
+
+* 撤销和下架机制。
+
+尤其不能允许一个从 Marketplace 安装的 Agent，通过自己的 Prompt 就覆盖用户的安全策略。
+
+组织可以提出权限请求，但不能自行授予自己权限。
+
+### 十一、开发路线图：按照 Spec Kit 的方式推进
+
+我建议将 OrgOS 作为一个真正的软件项目来做，而不是继续在聊天中不断增加功能想法。
+
+可以拆成六个 Epic：
+
+* E01 · Organization Specification
+
+    P0
+
+    定义 OrgOS Schema、资源类型、Repository 结构、版本规范和兼容性。
+
+    交付：`orgos-spec/`、Schema、示例组织、Validator。
+
+* E02 · Organization Registry
+
+    P0
+
+    实现组织发现、加载、安装、依赖解析、锁定和 Git 导入导出。
+
+    交付：本地 Registry CLI。
+
+* E03 · Organization Runtime
+
+    P0
+
+    实现任务调度、Agent 执行、状态保存、事件日志和暂停恢复。
+
+    交付：可执行的 Workflow Runtime 和一个 Harness Adapter。
+
+* E04 · Workbench
+
+    P1
+
+    实现组织管理、流程图、任务列表、执行记录、对话和产物浏览。
+
+    交付：Web 控制台。
+
+* E05 · Organization Architect
+
+    P1
+
+    自然语言创建组织、自动生成文件、校验、测试和提交 PR。
+
+    交付：Meta-Agent。
+
+* E06 · Marketplace
+
+    P2
+
+    组织发布、搜索、Fork、安装、评价、升级和信任管理。
+
+    交付：公共 Registry 和 Marketplace。
+
+### 11.1 每个 Epic 的验收标准
+
+我不希望你把「代码写完」当成完成。
+
+建议设定这些验收：
+
+| Epic | 必须证明的事情                 |
+| ---- | ----------------------- |
+| E01  | 不同组织可以使用同一套 Schema 正确描述 |
+| E02  | 一个组织可以从 Git 安装并锁定版本     |
+| E03  | Workflow 能暂停、恢复、记录事件    |
+| E04  | 人可以看到 Agent 正在做什么以及为什么  |
+| E05  | 自然语言可以生成通过验证的组织         |
+| E06  | 组织可以发布、Fork、升级且能追溯来源    |
+
+### 11.2 第一个 End-to-End Demo
+
+第一版不需要做十几个复杂功能。
+
+只要完成这个演示：
+
+```text
+
+用户：
+  帮我创建一个思想审查专家团。
+
+Organization Architect：
+  分析需求
+  → 生成 Agent
+  → 生成 Council
+  → 生成 Workflow
+  → 生成 Evaluation
+  → Schema Validation
+  → 提交 Git
+
+用户：
+  安装这个专家团。
+
+OrgOS：
+  → 解析依赖
+  → 锁定版本
+  → 检查权限
+  → 加载组织
+
+用户：
+  审查我的数学教育产品方案。
+
+Runtime：
+  → 分配专家
+  → 并行分析
+  → 红蓝队质询
+  → Judge 裁决
+  → 保存 Artifact
+
+用户：
+  将这个专家团分享给其他人。
+
+Registry：
+  → 检查 Package
+  → 执行 Evaluation
+  → 生成发布版本
+  → 发布到 Marketplace
+```
+
+如果这个 Demo 能完整运行，就证明了 OrgOS 的核心价值。
+
+### 十二、我建议现在就确定的五条架构原则
+
+这些原则最好写入项目的 `constitution.md`，后续所有 Agent 都不能随意偏离。
+
+原则 1：Organization First
+
+组织是核心资源，Agent 只是组织中的成员。
+
+原则 2：Git as Source of Truth
+
+组织定义必须可以脱离某个特定 Agent APP 独立保存、迁移和版本管理。
+
+原则 3：Harness Agnostic
+
+组织定义不能绑定某一个模型或执行环境，但允许 Adapter 使用平台专属功能。
+
+原则 4：Evaluation Driven
+
+组织的质量必须能够通过测试和真实任务评估，而不只是通过 Prompt 的文字质量判断。
+
+原则 5：Human Governed, Agent Operated
+
+Agent 可以自动创建、协作、修改和执行，但重要权限、发布和高风险操作必须受到明确治理。
+
+### 十三、最后，我认为还有一个值得提前考虑的产品方向
+
+你这个平台最终可能出现一种很有意思的情况：
+
+一个 Organization 本身可以是另一个 Organization 的成员。
+
+例如：
+
+### Education Research Institute
+
+顶层组织
+
+Education Council
+
+课程与教学研究
+
+Game Design Studio
+
+游戏机制研究
+
+Technical Institute
+
+技术架构研究
+
+Business Council
+
+商业模式研究
+
+Executive Board
+
+跨组织协调、预算、优先级和最终决策
+
+这就不是几个 Agent 在讨论，而是一套可以嵌套、委托、协调和治理的数字组织。
+
+不过，第一版只需要支持 Organization 调用 Organization，不需要立即支持无限层级的递归组织。否则容易造成循环委托、无限调用和成本失控。
+
+### 十四、现在最值得做的事情：先生成项目蓝图，而不是马上编码
+
+我建议接下来正式启动一个 Spec Kit 项目。
+
+项目名称：
+
+`orgos`
+
+第一份项目文档应该是：
+
+`specs/001-agent-organization-platform/`
+
+第一轮先完成：
+
+* Product Vision：平台到底解决什么问题。
+
+* Domain Model：Organization、Agent、Council、Workflow 等实体关系。
+
+* Repository Specification：文件规范和 Schema。
+
+* Runtime Contract：执行接口和状态模型。
+
+* Security Model：权限与信任机制。
+
+* MVP Scope：明确第一版做什么、不做什么。
+
+* Acceptance Criteria：端到端验收标准。
+
+不要让实施 Agent 自己猜测这些基础定义。
+
+### 我的建议：先建立一个专门的 OrgOS 项目工作组
+
+我会让它由以下角色组成：
+
+* Product Architect：负责产品边界。
+
+* Software Architect：负责系统架构。
+
+* Agent Systems Engineer：负责 Agent 运行时。
+
+* Developer Experience Engineer：负责 Git 和开发体验。
+
+* Security Architect：负责安全模型。
+
+* Red Team：负责挑战整体架构。
+
+* Independent Judge：负责检查是否过度设计。
+
+其中，Red Team 应该重点挑战一个问题：
+
+> 这是不是又一个试图包办所有事情的 Agent Framework？有没有可能用更少的组件实现同样的目标？
+
+这个问题必须在写代码之前得到回答。
+
+我希望 OrgOS 最终实现的不是「把多个 Bot 放在一起」，而是让一套经过验证的专业组织，可以像软件包一样被创造、安装、组合、执行和升级。
+
+这才是 C 真正值得投入的地方。

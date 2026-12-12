@@ -1,0 +1,770 @@
+我理解你的想法了。你要做的其实不只是一个项目管理 Dashboard，而是一个 Agent Execution Workbench（智能体执行工作台）。
+
+它和传统项目管理工具有一个很重要的区别：
+
+* Jira、Linear：人先创建任务，再让人或 Agent 执行。
+
+* 你的 Execution Workbench：Agent 自己分析项目、拆解任务、生成 Spec、Plan、Tasks、Tests，再把整个执行过程实时呈现出来。
+
+* 你：不需要亲自维护任务列表，而是通过一个可视化工作台，监督 Agent 的执行、理解项目逻辑、发现阻塞、判断是否需要介入。
+
+我认为最重要的设计原则是：
+
+Workbench 不是任务列表的可视化，而是 Agent 执行过程的可视化。
+
+也就是说，它应该让你看到三个层次：
+
+* 项目执行逻辑：为什么要做这些事情，它们之间有什么依赖关系。
+
+* 执行进度：Spec、Plan、Task、Implementation、Test、Deliverable 分别处于什么状态。
+
+* 异常与卡点：Agent 正在等待什么、为什么停滞、哪些任务失败、哪些事情需要你决策。
+
+我建议先把它定义成一个独立的 Execution Workbench，后续再扩展 Planning Workbench、Asset Workbench 等，而不是一开始把所有功能混在一起。
+
+另外，我查了一下 GitHub 官方 Spec Kit 当前的工作流，有一个值得注意的地方：它现在的核心流程是：
+
+`Specify → Plan → Tasks → Implement → Converge`
+
+完整生产流程还可以加入 Constitution、Clarify、Checklist、Analyze 等质量关卡。Converge 也不是简单地打勾，而是检查实际实现与 Spec、Plan、Tasks 是否一致；如果还有缺口，会把剩余工作追加到 Tasks，再继续 Implement。Spec Kit Documentation +2
+
+因此，你的 Workbench 不能把它做成一条固定的、执行一次就结束的流水线。它需要支持：
+
+* 前置阶段的返工，例如 Analyze 发现问题后回到 Specify。
+
+* 多个 Spec 并行拆分。
+
+* 一个 Spec 下多个 Task 并行执行。
+
+* Test 失败后重新 Implement。
+
+* Converge 发现缺口后产生新任务。
+
+* 人工审批和 Agent 等待状态。
+
+换句话说，它应该是有分支、有回路、有依赖关系的执行图，而不是普通的步骤进度条。
+
+### 第一版：Execution Workbench 通用提示词
+
+下面这段可以直接交给你的 Coding Agent。它不是让 Agent 给你画一张静态架构图，而是要求它真正创建一个可以使用的 HTML 交互式工作台。
+
+# Universal Prompt — Agent Execution Workbench
+
+## 0. Mission
+
+You are an autonomous AI engineering agent.
+
+Your task is to create a modern, interactive, visual **Execution Workbench** for the current project.
+
+This Workbench is the user's central control and observation interface for tracking the complete execution lifecycle of the current project through Spec Kit.
+
+The user should be able to understand, at a glance:
+
+- What the project is trying to accomplish.
+- What the AI agents are currently doing.
+- What has been completed.
+- What remains unfinished.
+- Which tasks depend on other tasks.
+- Where execution is blocked.
+- Why something is blocked.
+- What needs human attention.
+- Whether the project is actually ready for delivery.
+
+This is NOT a conventional project management dashboard.
+
+It is an **Agent Execution Control Center**.
+
+The Workbench must visualize the real execution process, not merely display a manually maintained list of tasks.
+
+## 1. First: Inspect Before Building
+
+Before implementing the Workbench:
+
+1. Inspect the current repository structure.
+2. Identify the installed Spec Kit version and available commands.
+3. Inspect existing Spec Kit artifacts, including:
+   - constitution
+   - specifications
+   - plan.md
+   - tasks.md
+   - checklists
+   - contracts
+   - data models
+   - test files
+   - implementation files
+   - delivery documentation
+4. Identify the current active feature and its directory.
+5. Identify available Git information, test results, build results, and execution logs.
+6. Determine which information can be reliably extracted from the repository and which information is currently unavailable.
+
+Do not assume that every Spec Kit installation has identical commands or directory structures.
+
+Discover the actual available commands and artifact locations.
+
+Do not invent project tasks, completion percentages, agent activities, test results, or deliverables.
+
+If information is unavailable, explicitly label it as Unknown or Not Connected.
+
+## 2. Core Architecture: One Workbench, One Session
+
+Create one unified Workbench for the current project execution session.
+
+The implementation may internally use multiple processes, agents, services, or data sources. However, the user must experience one coherent session and one unified execution view.
+
+The Workbench must maintain a persistent project execution state across page refreshes and subsequent interactions.
+
+Use the repository's existing state-management and storage conventions where possible.
+
+Do not introduce an unnecessarily complicated backend.
+
+The Workbench should distinguish between:
+
+- Project-level state
+- Feature/specification-level state
+- Task-level state
+- Agent execution state
+- Verification state
+- Delivery state
+
+A single session may contain multiple specifications, multiple task groups, and parallel execution branches.
+
+## 3. Primary Interface: Execution Flow
+
+This is the most important part of the entire Workbench.
+
+Create an interactive, dependency-aware execution graph.
+
+Do not limit the visualization to a conventional Kanban board.
+
+The graph should represent the actual relationships between:
+
+- Requirements
+- Specifications
+- Plans
+- Architecture decisions
+- Tasks
+- Implementations
+- Tests
+- Verification
+- Deliverables
+
+Use a combination of:
+
+- Pipeline / process flow
+- Dependency graph
+- Architecture diagram
+- Arc diagram where appropriate
+- Parallel execution branches
+- Feedback and retry loops
+
+The visualization must make the execution logic immediately understandable.
+
+### Required visual behavior
+
+1. Completed nodes should be visually distinguishable from unfinished nodes.
+2. Currently executing nodes should have a subtle active indicator.
+3. Blocked nodes should be immediately recognizable.
+4. Failed nodes should be distinguishable from blocked nodes.
+5. Dependency relationships must be clear.
+6. Parallel branches should be visually obvious.
+7. Feedback loops should be represented explicitly.
+8. Critical-path tasks should be identifiable.
+9. Hovering over a node should reveal a concise summary.
+10. Clicking a node should open its detailed information panel.
+
+Use clear, restrained connectors.
+
+Avoid unnecessary curves, decorative lines, excessive arrows, and crossing connections.
+
+Prefer orthogonal or simple directional connectors. Use curved arcs only when they improve comprehension.
+
+The graph should support zoom, pan, fit-to-screen, and navigation.
+
+For large graphs, support filtering and collapsing groups.
+
+### Node information
+
+Each node should expose:
+
+- Name
+- Type
+- Priority
+- Current status
+- Completion state
+- Dependencies
+- Blocking reason
+- Related Spec Kit artifact
+- Associated agent, if known
+- Last updated time
+- Verification evidence
+- Deliverable location
+
+Clicking a node should reveal more detailed information without losing the current graph context.
+
+## 4. Spec Kit Execution Lifecycle
+
+Discover and represent the actual Spec Kit workflow supported by the installed version.
+
+The standard SDD lifecycle may include:
+
+1. Constitution
+2. Specify
+3. Clarify
+4. Plan
+5. Checklist
+6. Tasks
+7. Analyze
+8. Implement
+9. Test and Verify
+10. Converge
+11. Deliver
+
+These are conceptual execution stages, not mandatory fixed steps.
+
+Some stages may be skipped, repeated, run in parallel, or introduced by extensions and custom workflows.
+
+The Workbench must reflect the actual execution history and artifact evidence.
+
+### Important execution logic
+
+- Specify produces requirements and feature specifications.
+- Clarify resolves ambiguity.
+- Plan produces implementation and design artifacts.
+- Checklist validates requirement quality.
+- Tasks decomposes work into actionable units.
+- Analyze checks consistency between artifacts.
+- Implement executes tasks.
+- Tests verify actual behavior.
+- Converge compares the implementation against the intended requirements and identifies remaining gaps.
+- Deliver records the final outputs and verification evidence.
+
+Support backward transitions when an earlier artifact requires revision.
+
+Support iterative Implement → Converge → Implement cycles.
+
+Never represent Converge as successful simply because all task checkboxes are marked complete.
+
+## 5. Priority and Progress Model
+
+Support priority levels:
+
+- P0 — Critical
+- P1 — High
+- P2 — Medium
+- P3 — Low
+
+Important:
+
+Do not assume these priorities are native Spec Kit fields.
+
+Discover whether priorities exist in the current project's artifacts.
+
+If not, infer proposed priorities from impact, dependencies, urgency, and risk, and clearly label them as AI-assigned.
+
+Allow the user to inspect the reason for an assigned priority.
+
+### Status taxonomy
+
+Use explicit statuses:
+
+- Not Started
+- Ready
+- In Progress
+- Completed
+- Blocked
+- Failed
+- Waiting for Human
+- Waiting for Dependency
+- Skipped
+- Unknown
+
+Do not combine Blocked, Failed, and Waiting for Human into one status.
+
+### Progress indicators
+
+Show:
+
+- Overall project progress
+- Progress by specification
+- Progress by priority
+- Progress by execution phase
+- Completed / total tasks
+- Blocked task count
+- Failed task count
+- Pending human decisions
+- Verification coverage
+- Delivery readiness
+
+Progress calculations must be evidence-based.
+
+Distinguish between:
+- Tasks completed
+- Tasks verified
+- Features converged
+- Deliverables accepted
+
+Never claim 100% completion merely because implementation has finished.
+
+## 6. Main Dashboard Layout
+
+Build a clean, information-dense, modern interface.
+
+Recommended structure:
+
+### A. Top Navigation
+
+Display:
+
+- Project name
+- Current execution session
+- Current active feature
+- Session status
+- Last synchronization time
+
+### B. Execution Summary
+
+A compact overview containing:
+
+- Overall progress
+- Completed tasks
+- Active tasks
+- Blocked tasks
+- Failed tasks
+- Pending human decisions
+
+Use restrained visual indicators.
+
+### C. Main Execution Graph
+
+This should occupy the largest area of the screen.
+
+The user should immediately understand the complete execution flow.
+
+Provide:
+- Flow view
+- Dependency view
+- Phase view
+
+These views must represent the same underlying execution data.
+
+### D. Current Activity Panel
+
+Show what agents are currently doing:
+
+- Current task
+- Execution phase
+- Agent identity or role, if known
+- Current operation
+- Start time
+- Last activity
+- Related files
+- Current result
+
+Do not fabricate real-time activity when only static repository evidence is available.
+
+### E. Blockers and Attention Center
+
+Make this section highly visible.
+
+Show:
+
+- What is blocked
+- Why it is blocked
+- Which downstream tasks are affected
+- Whether the blocker can be resolved automatically
+- Whether human intervention is required
+- Recommended next action
+
+Prioritize blockers by their impact on the execution graph.
+
+### F. Deliverables Panel
+
+Track actual outputs:
+
+- Specifications
+- Plans
+- Task definitions
+- Source code
+- Test reports
+- Build artifacts
+- Documentation
+- Final deliverables
+
+Each item should link to its actual repository location when possible.
+
+Distinguish generated artifacts from verified and accepted deliverables.
+
+## 7. Interaction Design
+
+The Workbench must be genuinely interactive.
+
+Required interactions:
+
+- Click a task to inspect its details.
+- Click a Spec to inspect its requirements.
+- Click a dependency to navigate to the upstream task.
+- Filter by priority.
+- Filter by execution status.
+- Filter by agent.
+- Filter by feature or specification.
+- Collapse and expand task groups.
+- Switch between execution graph and dependency graph.
+- Inspect blockers and their downstream impact.
+- Navigate directly to associated files.
+- Refresh execution state.
+- Preserve the current view and navigation context where practical.
+
+The user should not need to open multiple files just to understand what is happening.
+
+## 8. Visual Design System
+
+The interface must look like a professionally designed modern engineering application.
+
+Do NOT use the stereotypical AI dashboard aesthetic.
+
+### Color direction
+
+Use a restrained, natural, light-first palette.
+
+Suggested colors:
+
+- Background: warm white or very light neutral gray.
+- Surfaces: white.
+- Primary text: charcoal / dark gray.
+- Secondary text: neutral gray.
+- Primary accent: muted blue or understated teal.
+- Completed: natural green.
+- In progress: clear but restrained blue.
+- Blocked: amber.
+- Failed: restrained red.
+- Waiting: neutral gray.
+
+Avoid:
+
+- Purple and violet gradients.
+- Neon colors.
+- Excessive dark backgrounds.
+- Rainbow node colors.
+- Glowing effects.
+- Heavy glassmorphism.
+- Decorative gradients.
+- Excessive shadows.
+- Unnecessary animation.
+
+### Typography
+
+Use a modern, highly legible sans-serif font.
+
+Establish a clear hierarchy:
+
+- Project-level information
+- Phase-level information
+- Task-level information
+- Metadata
+
+Use compact but readable typography.
+
+### Layout
+
+Prefer:
+
+- Strong alignment
+- Consistent spacing
+- Clear information hierarchy
+- Thin borders
+- Subtle separators
+- Carefully controlled whitespace
+- Dense but readable information
+
+The interface must feel like a mature engineering tool, not a generic AI-generated admin template.
+
+## 9. Technical Implementation
+
+Inspect the existing project stack before choosing technologies.
+
+Reuse existing dependencies when practical.
+
+For interactive graphs, choose an appropriate existing graph or diagram library if available.
+
+Possible candidates include React Flow, XYFlow, Mermaid, or another suitable solution.
+
+Do not introduce a large dependency solely for decoration.
+
+The graph must remain responsive and usable with large numbers of tasks.
+
+Separate:
+
+1. Execution data model
+2. Data collection / synchronization
+3. Graph layout
+4. UI components
+5. Interaction state
+
+Do not hardcode example progress data into the production interface.
+
+Use real project artifacts as the primary source of truth.
+
+Where actual agent execution events are available, incorporate them.
+
+Where they are unavailable, provide a clearly labeled repository-derived snapshot.
+
+The Workbench should be refreshable and extensible without requiring a redesign.
+
+## 10. Single-Session Tracking and Synchronization
+
+The Workbench must represent one logical execution session.
+
+Support:
+
+- Session identification
+- Session persistence
+- State restoration
+- Artifact synchronization
+- Task status updates
+- Execution history
+- Last synchronization time
+
+Do not assume that a single session requires a single agent process.
+
+If multiple agents are involved, consolidate their execution state into the same session.
+
+Avoid silently overwriting execution history.
+
+Record the evidence and source of important status changes.
+
+## 11. Acceptance Criteria
+
+The Workbench is not complete until all of the following are satisfied:
+
+### Visual comprehension
+
+- I can understand the overall project execution flow within 10 seconds.
+- I can immediately distinguish completed, active, pending, blocked, and failed tasks.
+- I can identify the most important current blocker.
+- I can understand why a task depends on another task.
+- I can identify the remaining path to delivery.
+
+### Interaction
+
+- Clicking a node reveals meaningful information.
+- I can navigate between task groups and execution phases.
+- I can filter the graph without losing its logical structure.
+- I can inspect blockers and downstream consequences.
+- I can navigate to actual project artifacts.
+
+### Data correctness
+
+- Progress is derived from actual project evidence.
+- No fabricated tasks or execution events.
+- Unknown states are explicitly labeled.
+- Completed implementation is not automatically treated as verified.
+- Convergence is based on actual verification.
+
+### Engineering quality
+
+- The Workbench builds and runs.
+- No broken navigation or inert controls.
+- No major console errors.
+- Layout works on common desktop screen sizes.
+- Large graphs remain navigable.
+- Session state survives page refreshes.
+
+## 12. Execution Instructions
+
+Work autonomously.
+
+Do not stop after producing a design proposal or a static mockup.
+
+Implement the actual Workbench.
+
+Follow the existing project's engineering conventions.
+
+Use Spec Kit where appropriate, but do not recursively create another Spec Kit project merely to build this Workbench.
+
+After implementation:
+
+1. Run the relevant tests.
+2. Run the build.
+3. Verify the actual interactions.
+4. Check the graph against real repository artifacts.
+5. Verify that progress and blocker calculations are consistent.
+6. Produce a concise delivery report.
+
+The final report must include:
+
+- What was built
+- Where the Workbench is located
+- How to launch it
+- Which real data sources are connected
+- Which capabilities are implemented
+- Which capabilities remain unavailable
+- Test and build results
+- Known limitations
+
+**Final design principle:**
+
+The user should feel that they are looking at a living execution system.
+
+Not a task spreadsheet.
+
+Not a static architecture diagram.
+
+Not a collection of AI chat messages.
+
+A single, coherent, interactive control center that reveals the logic, progress, dependencies, and bottlenecks of the entire Agent execution process.
+
+### 3\. 我建议再加入三个非常重要的设计
+
+这三个功能会决定它究竟是一个漂亮的 Dashboard，还是一个真正好用的 Agent 工作台。
+
+### A. Execution Graph + Detail Inspector
+
+![Arcnem Vision · Image analysis, made operable](https://images.openai.com/static-rsc-4/TSBsiHk9QVi7FdgREgmOEf4TlhTSFZG6u-P-kkirQNctcqeKF9oCWWHM2uptKXxWqpKA8c19PkpZFmDiSSgfqif6OTKUEVjZLrRJ70Qd06Nk5PUToQTZYYIkJtL5jSWR0ZKRSjSVlQrMHs_p4dpADWgFFB53iH-KqiKOvJwEGsRZ6Au-Qilr7FA1C3odOez1?purpose=fullsize)
+
+![Graphne - Dependencies graph by Zofia Wojtach on Dribbble](https://images.openai.com/static-rsc-4/2jgFqEB22LeirFGAjwb1Y6EuG6p_ipPh5Dl9S2CCRWezQHWa_3FH5bVuItFV9uN8MxCcD2dMeF1RYVlUbVaT6szNIEKK84l4QtD9dxzNyJTE_oxBHgnEBrRRfETXFsewDnwx9zoHS35WdFCdwRE_tedcnXF_U2g535t29HKamH8RbOabxs-vQU3APVDa5l4z?purpose=fullsize)
+
+![Workflow Orchestration Dashboard — Visual Flow Builder by Nurul Amin for Zendeeps on Dribbble](https://images.openai.com/static-rsc-4/7Ff7gOyaoeFtFwIMCV9cdpfG5g4UuSlGey0gId4XTFEEag0JnTqbpXu-gPHEWodtmo1cTNfI9zpNo3bEAbcMny9-CCLEEzEx18XCs074kJK4fgGz8BBUgeBiNdeAicNk9x9-HCWW4MFyHptTHnm5Wtm6jqNJ8EBwaM3-0NY1734AQun2sw8js9EEWMLChzgk?purpose=fullsize)
+
+不要点击一个任务就跳转到新页面。
+
+建议采用：
+
+* 左侧 / 中间：完整的执行逻辑图。
+
+* 右侧：Detail Inspector。
+
+* 顶部：项目整体进度。
+
+* 底部：Execution Timeline。
+
+点击任意节点，右侧显示这个节点的详细情况，包括输入、输出、依赖、执行记录和产物。
+
+这样你始终不会失去整个项目的上下文。
+
+### B. Blocker Impact Analysis
+
+![How can AI Help with Backlog Management: Automate Smarter, Prioritize Better, Deliver Faster](https://images.openai.com/static-rsc-4/zhvySyZ1aJkpeiTt_0QnyagRpdrqaLl-P3Tugm09MaWg8ppQlCSvoNpP-pMVqfCPT5K5sEHCAwEgJw6T9Sw1nJr9pIPiuov8OtCklWy8xPEu2m8axeGAFKi868YO5yMWPdkzpXSwYBKuSRK70iDbZcgCO2pfziFF2opwsqPOEUu1vgOYeJ5dbNt863P3X08S?purpose=fullsize)
+
+我认为这是整个系统最值得做的功能之一。
+
+假设：
+
+* P0-01：数据库基础架构尚未完成。
+
+* P1-03：用户系统依赖数据库。
+
+* P1-05：权限系统依赖用户系统。
+
+* P2-02：管理后台依赖权限系统。
+
+那么 Workbench 不应该只告诉你 P0-01 Blocked。
+
+它应该自动告诉你：
+
+一个阻塞点正在影响另外三个下游任务。
+
+甚至显示：
+
+* Blocker Source
+
+* Downstream Impact
+
+* Critical Path
+
+* Recommended Resolution
+
+这样你不需要自己分析一大堆任务。
+
+### C. Execution Timeline
+
+![Introducing Kitaru: Open Source Infrastructure For Asynchronous Agents - ZenML Blog](https://images.openai.com/static-rsc-4/R8Z4wxgW2Q9Y1lNzKpmpYhYYClaR3CIlupJbZgs56Iiwxo0zJy9EnvpqSTeCdeD91kA6rbrnDRcdVVJTktwand8WkoOra1MnEV8BMBE0677FB1Ejp99n_2AJ8J9siAI4p3fiJEwiVeWMuS8oHXk3m2Hn4NLRtvUs3XMIMvGrsAYzp3Zylbkp_zFS5Ul-U8Qr?purpose=fullsize)
+
+你需要知道的不仅是现在的状态，还有状态是怎么变化的。
+
+例如：
+
+| 时间    | 事件           |
+| ----- | ------------ |
+| 10:00 | Specify 完成   |
+| 10:15 | Plan 完成      |
+| 10:25 | Tasks 拆分完成   |
+| 10:30 | Implement 开始 |
+| 10:45 | Test 失败      |
+| 10:50 | Agent 开始修复   |
+| 11:10 | Test 通过      |
+
+这对一个可能存在多个 Agent 的 Session 尤其重要。
+
+### 4\. 我建议的整体 Workbench 产品体系
+
+虽然目前只做 Execution Workbench，但建议从架构上给未来留下空间。
+
+### Agent Workbench System
+
+01 · Execution Workbench
+
+当前开发
+
+Spec → Plan → Tasks → Implement → Test → Converge → Deliver
+
+执行、依赖、进度、阻塞、验证、交付
+
+02 · Planning Workbench
+
+目标、路线图、优先级、决策树、项目拆解
+
+03 · Asset Workbench
+
+代码、文档、图片、模型、数据、版本与产物
+
+04 · Knowledge Workbench
+
+知识关系、研究资料、决策依据、上下文
+
+05 · Agent Workbench
+
+Agent 角色、运行状态、协作、交接、成本
+
+这些是未来可独立扩展的工作台，不代表现在需要全部开发。
+
+### 5\. 还有一个技术层面的提醒
+
+我建议你不要让 HTML 直接读取几个 Markdown 文件，然后假装它是实时执行系统。
+
+更合理的是：
+
+```text
+              Spec Kit / Coding Agents
+                        │
+                        ▼
+               Execution Data Layer
+                        │
+             ┌──────────┼──────────┐
+             ▼          ▼          ▼
+          Artifacts   Events    Verification
+             │          │          │
+             └──────────┼──────────┘
+                        ▼
+                 Unified Session
+                        │
+                        ▼
+               Execution Workbench
+                        │
+             ┌──────────┼──────────┐
+             ▼          ▼          ▼
+          Flow Graph  Inspector  Timeline
+```
+
+Spec Kit 新版本身也提供了可恢复的 Workflow Run、独立的运行状态，以及暂停和继续执行的机制。可以研究它的状态机制，但不要让 Workbench 和某一种底层 Agent 实现绑定。Spec Kit Documentation +1
+
+官方文档：[Spec Kit Workflows](https://github.github.com/spec-kit/workflows/overview.html?utm_source=chatgpt.com)。
+
+我的最终建议：
+
+第一版不要追求功能多，而是追求一个体验：
+
+打开页面，10 秒内就知道整个项目进行到了哪里；30 秒内就知道为什么没有继续；点击一个节点，就能知道它的全部执行依据。
+
+这才是你想要的 Agent Execution Workbench。
+
+15

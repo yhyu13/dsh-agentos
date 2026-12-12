@@ -1,0 +1,5 @@
+# Cordis patch bundle for @vibe-x/agentos-dsh
+- insert:
+    - id: agentos-governance
+      name: '@vibe-x/agentos-dsh'
+      config: {}

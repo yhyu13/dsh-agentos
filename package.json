@@ -1,0 +1,38 @@
+{
+  "name": "@vibe-x/agentos-dsh",
+  "version": "1.0.0",
+  "description": "OrgOS on DeepSeek Harness: L1-L4 Adversarial Agent Architecture & Spec Kit Execution Workbench",
+  "main": "dist/plugin/index.js",
+  "types": "dist/plugin/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": "./dist/plugin/index.js",
+    "./workbench": "./dist/projection/projector.js",
+    "./types": "./dist/types/workbench.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node --import tsx/esm --test test/*.test.ts",
+    "project": "node --import tsx/esm src/projection/cli.ts",
+    "workbench": "node scripts/serve.js"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "cordis",
+    "agent-organization",
+    "spec-kit",
+    "execution-workbench"
+  ],
+  "author": "AgentOS Team",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
