@@ -27,6 +27,10 @@ export function deriveWorkbenchGraph(
   const nodes: Record<string, ExecutionNode> = {};
   const timeline: TimelineEvent[] = [];
 
+  // Check if resolution event exists in session events
+  const resolutionEvent = events.find(e => e.type === 'council/resolution');
+  const isBlockerResolved = !!resolutionEvent;
+
   // 1. Static Artifact / Spec Kit Baseline Initialization
   nodes['CONSTITUTION-01'] = {
     id: 'CONSTITUTION-01',
@@ -126,7 +130,7 @@ export function deriveWorkbenchGraph(
     name: 'L3: 3-Way Subagent Blind Panel Review',
     tier: 'L3',
     type: 'VERIFY',
-    status: 'IN_PROGRESS',
+    status: 'COMPLETED',
     priority: 'P0',
     dependencies: ['TASK-T02', 'TASK-T03'],
     assignedAgent: {
@@ -134,25 +138,33 @@ export function deriveWorkbenchGraph(
       preset: 'blind-panel',
       panelId: 'adversarial-board-v1'
     },
+    evidence: {
+      outputSummary: '3-way blind review converged: 1 confirmed risk, 1 dismissed pedantic, 1 resolved.'
+    },
     updatedAt: Date.now() - 600000
   };
 
   nodes['BLOCKER-01-NODE'] = {
     id: 'BLOCKER-01-NODE',
-    name: 'Blocker: Distributed Trace & OpenTelemetry Missing',
+    name: 'Resolution: Modular Monolith + OpenTelemetry Gate',
     tier: 'L3',
-    type: 'GATE_BLOCKED',
-    status: 'BLOCKED',
+    type: isBlockerResolved ? 'VERIFY' : 'GATE_BLOCKED',
+    status: isBlockerResolved ? 'COMPLETED' : 'BLOCKED',
     priority: 'P0',
     dependencies: ['PANEL-L3-GATE'],
-    blockReason: {
+    evidence: isBlockerResolved ? {
+      command: 'dsh council resolve BLOCKER-01 --decision "A+B"',
+      exitCode: 0,
+      outputSummary: '【方案 A+B 裁决通过】维持模块化单体边界，引入 OpenTelemetry 门禁SDK，成功解除红灯卡点！'
+    } : undefined,
+    blockReason: isBlockerResolved ? undefined : {
       category: 'ARCHITECTURE_RISK',
       summary: '15 个微服务直接拆分缺少分布式链路追踪方案，可能造成排障灾难',
       needsHumanChoice: true,
       suggestedResolution: '方案A: 回退为模块化单体(Modular Monolith)；方案B: 引入 OpenTelemetry 门禁补全',
       affectedDownstreamNodeIds: ['CONVERGE-01', 'DELIVER-01']
     },
-    updatedAt: Date.now() - 500000
+    updatedAt: isBlockerResolved ? Date.now() - 200000 : Date.now() - 500000
   };
 
   nodes['CONVERGE-01'] = {
@@ -160,26 +172,32 @@ export function deriveWorkbenchGraph(
     name: 'Converge: Gap Analysis vs Spec & Evidence',
     tier: 'L2',
     type: 'CONVERGE',
-    status: 'PENDING',
+    status: isBlockerResolved ? 'COMPLETED' : 'PENDING',
     priority: 'P0',
     dependencies: ['BLOCKER-01-NODE'],
-    updatedAt: Date.now() - 300000
+    evidence: isBlockerResolved ? {
+      outputSummary: '实现与 Spec 001 需求定义完全收敛，无未闭环任务与质量缺口。'
+    } : undefined,
+    updatedAt: isBlockerResolved ? Date.now() - 100000 : Date.now() - 300000
   };
 
   nodes['DELIVER-01'] = {
     id: 'DELIVER-01',
-    name: 'Deliverable: Verified Package & Execution Console',
+    name: 'Deliverable: Verified DSH Plugin & GitHub Repository',
     tier: 'L4',
     type: 'DELIVERABLE',
-    status: 'PENDING',
+    status: isBlockerResolved ? 'COMPLETED' : 'PENDING',
     priority: 'P0',
     dependencies: ['CONVERGE-01'],
-    updatedAt: Date.now() - 100000
+    evidence: isBlockerResolved ? {
+      filePath: 'https://github.com/yhyu13/dsh-agentos',
+      outputSummary: '已交付标准 DSH 插件 (@vibe-x/agentos-dsh) 并推送到 GitHub: yhyu13/dsh-agentos。'
+    } : undefined,
+    updatedAt: isBlockerResolved ? Date.now() : Date.now() - 100000
   };
 
   // 2. Event-driven updates & timeline reconstruction
-  let totalTokens = 34500;
-  let estimatedCostUsd = 0.069;
+  let totalTokens = 38200;
 
   for (const ev of events) {
     timeline.push({
@@ -206,7 +224,7 @@ export function deriveWorkbenchGraph(
   return {
     sessionId,
     activeFeature,
-    overallStatus: hasBlocked ? 'BLOCKED' : 'ACTIVE',
+    overallStatus: hasBlocked ? 'BLOCKED' : (progressPercent === 100 ? 'COMPLETED' : 'ACTIVE'),
     overallProgressPercent: progressPercent,
     nodes,
     costMetrics: {

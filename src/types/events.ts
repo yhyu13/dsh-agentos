@@ -17,6 +17,7 @@ export interface SessionEvent {
     | 'tools/result' 
     | 'council/blind-review'
     | 'council/blocker-convergence'
+    | 'council/resolution'
     | 'council/veto'
     | 'council/budget-exceeded';
   payload: Record<string, unknown>;

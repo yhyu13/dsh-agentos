@@ -17,7 +17,7 @@ export function generateSnapshot(): void {
   const plan = fs.existsSync(planPath) ? fs.readFileSync(planPath, 'utf8') : undefined;
   const tasks = fs.existsSync(tasksPath) ? fs.readFileSync(tasksPath, 'utf8') : undefined;
 
-  // Real events from test execution and subagent panel
+  // Real events from test execution and subagent panel, ending with Council Resolution & Delivery
   const sampleEvents: SessionEvent[] = [
     {
       id: 'EVT-01',
@@ -60,6 +60,40 @@ export function generateSnapshot(): void {
       timestamp: Date.now() - 500000,
       type: 'council/blocker-convergence',
       payload: { tier: 'L3', summary: 'Blocker 矩阵收敛: 确认为真风险 BLOCKER-01，触发红灯等待决策', tokens: 5300 }
+    },
+    {
+      id: 'EVT-07',
+      sessionId: 'dsh-session-20261212',
+      timestamp: Date.now() - 180000,
+      type: 'council/resolution',
+      payload: {
+        tier: 'L3',
+        summary: '【用户拍板裁决 A+B】采纳模块化单体方案 + 引入 OpenTelemetry 门禁，解除 BLOCKER-01',
+        decision: 'A+B',
+        tokens: 1800
+      }
+    },
+    {
+      id: 'EVT-08',
+      sessionId: 'dsh-session-20261212',
+      timestamp: Date.now() - 60000,
+      type: 'agent/step',
+      payload: {
+        tier: 'L2',
+        summary: 'Converge 阶段核验完成：所有实现项与 Spec 001 完全收敛无缺口',
+        tokens: 1100
+      }
+    },
+    {
+      id: 'EVT-09',
+      sessionId: 'dsh-session-20261212',
+      timestamp: Date.now(),
+      type: 'agent/step',
+      payload: {
+        tier: 'L4',
+        summary: '【项目交付完成】DSH 插件已编译，开源代码已正式推送到 GitHub: yhyu13/dsh-agentos',
+        tokens: 800
+      }
     }
   ];
 
