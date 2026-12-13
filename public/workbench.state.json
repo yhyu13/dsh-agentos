@@ -1,8 +1,8 @@
 {
-  "sessionId": "dsh-session-20261212-01",
-  "activeFeature": "001-adversarial-council-sdd",
-  "overallStatus": "COMPLETED",
-  "overallProgressPercent": 100,
+  "sessionId": "dsh-session-20261213-moats",
+  "activeFeature": "002-deterministic-governance-refactor",
+  "overallStatus": "ACTIVE",
+  "overallProgressPercent": 55,
   "nodes": {
     "CONSTITUTION-01": {
       "id": "CONSTITUTION-01",
@@ -24,11 +24,11 @@
         "filePath": ".speckit/constitution.md",
         "outputSummary": "Principle 1-3 hard gate definition loaded."
       },
-      "updatedAt": 1797087757350
+      "updatedAt": 1797163732051
     },
     "SPEC-001": {
       "id": "SPEC-001",
-      "name": "Spec: Adversarial Council & Workbench",
+      "name": "Spec 001: Baseline L1-L4 & Workbench",
       "tier": "L2",
       "type": "SPECIFY",
       "status": "COMPLETED",
@@ -44,276 +44,257 @@
         "path": "specs/001-adversarial-council-sdd/spec.md",
         "kind": "spec"
       },
-      "updatedAt": 1797088357350
+      "updatedAt": 1797164332051
     },
-    "PLAN-001": {
-      "id": "PLAN-001",
-      "name": "Plan: DSH Engine Alignment & Graph Projection",
-      "tier": "L2",
-      "type": "PLAN",
+    "DELIVER-01": {
+      "id": "DELIVER-01",
+      "name": "Deliverable 001: Baseline Plugin & GitHub Repo",
+      "tier": "L4",
+      "type": "DELIVERABLE",
       "status": "COMPLETED",
       "priority": "P0",
       "dependencies": [
         "SPEC-001"
+      ],
+      "evidence": {
+        "filePath": "https://github.com/yhyu13/dsh-agentos",
+        "outputSummary": "Tag v1.0.0-baseline release on GitHub: yhyu13/dsh-agentos."
+      },
+      "updatedAt": 1797164832051
+    },
+    "SPEC-002": {
+      "id": "SPEC-002",
+      "name": "Spec 002: Deterministic Governance & Three Moats",
+      "tier": "L2",
+      "type": "SPECIFY",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "DELIVER-01"
       ],
       "assignedAgent": {
         "id": "sdd-synthesizer",
         "preset": "spec-architect"
       },
       "relatedArtifact": {
-        "path": "specs/001-adversarial-council-sdd/plan.md",
-        "kind": "plan"
+        "path": "specs/002-deterministic-governance-refactor/spec.md",
+        "kind": "spec"
       },
-      "updatedAt": 1797088857350
+      "evidence": {
+        "filePath": "specs/002-deterministic-governance-refactor/spec.md",
+        "outputSummary": "Adopt/Differentiate/Drop decisions & 3 Moats defined."
+      },
+      "updatedAt": 1797165532051
     },
-    "TASK-T01": {
-      "id": "TASK-T01",
-      "name": "T01: Repo Skeleton & Data Contracts",
-      "tier": "L1",
-      "type": "TASK",
+    "PLAN-002": {
+      "id": "PLAN-002",
+      "name": "Plan 002: Action Boundary Hook & Ledger Projection",
+      "tier": "L2",
+      "type": "PLAN",
       "status": "COMPLETED",
-      "priority": "P1",
+      "priority": "P0",
       "dependencies": [
-        "PLAN-001"
+        "SPEC-002"
       ],
       "assignedAgent": {
-        "id": "fe-engineer",
+        "id": "dsh-architect",
+        "preset": "dsh-harness-expert"
+      },
+      "relatedArtifact": {
+        "path": "specs/002-deterministic-governance-refactor/plan.md",
+        "kind": "plan"
+      },
+      "updatedAt": 1797165832051
+    },
+    "MOAT-1-LEDGER": {
+      "id": "MOAT-1-LEDGER",
+      "name": "护城河 1: 统一正交账本 (Dual-Purpose Ledger)",
+      "tier": "L1",
+      "type": "TASK",
+      "status": "IN_PROGRESS",
+      "priority": "P0",
+      "dependencies": [
+        "PLAN-002"
+      ],
+      "assignedAgent": {
+        "id": "ledger-kernel",
         "preset": "dsh-plugin-builder"
       },
       "evidence": {
-        "filePath": "src/types/workbench.ts",
-        "outputSummary": "ExecutionNode & WorkbenchSessionSnapshot contracts confirmed."
+        "filePath": "src/projection/projector.ts",
+        "outputSummary": "模型可见即策略审计 (Model-visible means logged) 双向消费模式已建立。"
       },
-      "updatedAt": 1797089357350
+      "updatedAt": 1797166332051
     },
-    "TASK-T02": {
-      "id": "TASK-T02",
-      "name": "T02: L1 Pre-Step & Sycophancy Waterfall",
+    "MOAT-2-BLOCKER": {
+      "id": "MOAT-2-BLOCKER",
+      "name": "护城河 2: 阻断性卡点收敛闭环 (Blocker Convergence)",
+      "tier": "L3",
+      "type": "VERIFY",
+      "status": "COMPLETED",
+      "priority": "P0",
+      "dependencies": [
+        "PLAN-002"
+      ],
+      "assignedAgent": {
+        "id": "blind-panel",
+        "preset": "subagent-panel"
+      },
+      "evidence": {
+        "command": "node --test test/l3-panel-blind.test.ts",
+        "exitCode": 0,
+        "outputSummary": "三态闭环断言通过：已解决(RESOLVED)/真风险(CONFIRMED_RISK)/驳回(DISMISSED_PEDANTIC)。"
+      },
+      "updatedAt": 1797166532051
+    },
+    "MOAT-3-LINEAGE": {
+      "id": "MOAT-3-LINEAGE",
+      "name": "护城河 3: 血统派生作用域防篡改 (Lineage-Scoped Enforcement)",
+      "tier": "L4",
+      "type": "TASK",
+      "status": "PENDING",
+      "priority": "P0",
+      "dependencies": [
+        "PLAN-002"
+      ],
+      "assignedAgent": {
+        "id": "council-bus",
+        "preset": "l4-governance"
+      },
+      "blockReason": {
+        "category": "PERSISTENCE_UPGRADE",
+        "summary": "需要将 in-memory 50k tokenBudget 升级为基于只读追加日志的持久化规则，阻止客户端通过重置 sessionID 绕过配额",
+        "needsHumanChoice": false,
+        "suggestedResolution": "按照 Spec 002 任务 T2-05 实现声明式账本回溯与父子血统判定"
+      },
+      "updatedAt": 1797166732051
+    },
+    "T2-01-HOOK": {
+      "id": "T2-01-HOOK",
+      "name": "T2-01: tools/pre-execute 真实 Hook 补齐",
       "tier": "L1",
       "type": "TASK",
-      "status": "COMPLETED",
+      "status": "IN_PROGRESS",
       "priority": "P0",
       "dependencies": [
-        "TASK-T01"
+        "PLAN-002"
       ],
       "assignedAgent": {
-        "id": "self-audit",
-        "preset": "self-audit-kernel"
+        "id": "kernel-dev",
+        "preset": "cordis-expert"
       },
       "evidence": {
-        "command": "npm test test/l1-self-audit.test.ts",
-        "exitCode": 0,
-        "outputSummary": "2/2 tests passed (Sycophancy & Evidence gate passed)."
+        "outputSummary": "已明确改动点位于 src/plugin/index.ts，增加 ctx.waterfall('tools/pre-execute')"
       },
-      "updatedAt": 1797089857350
+      "updatedAt": 1797167032051
     },
-    "TASK-T03": {
-      "id": "TASK-T03",
-      "name": "T03: L2 Expert Presets & Tool Filter",
-      "tier": "L2",
-      "type": "TASK",
-      "status": "COMPLETED",
-      "priority": "P1",
-      "dependencies": [
-        "TASK-T01"
-      ],
-      "assignedAgent": {
-        "id": "expert-preset",
-        "preset": "expert-runner"
-      },
-      "evidence": {
-        "command": "npm test test/l2-expert-preset.test.ts",
-        "exitCode": 0,
-        "outputSummary": "Security Auditor scope & tool sandbox verified."
-      },
-      "updatedAt": 1797090157350
-    },
-    "PANEL-L3-GATE": {
-      "id": "PANEL-L3-GATE",
-      "name": "L3: 3-Way Subagent Blind Panel Review",
-      "tier": "L3",
-      "type": "VERIFY",
-      "status": "COMPLETED",
-      "priority": "P0",
-      "dependencies": [
-        "TASK-T02",
-        "TASK-T03"
-      ],
-      "assignedAgent": {
-        "id": "subagent-pool",
-        "preset": "blind-panel",
-        "panelId": "adversarial-board-v1"
-      },
-      "evidence": {
-        "outputSummary": "3-way blind review converged: 1 confirmed risk, 1 dismissed pedantic, 1 resolved."
-      },
-      "updatedAt": 1797090757350
-    },
-    "BLOCKER-01-NODE": {
-      "id": "BLOCKER-01-NODE",
-      "name": "Resolution: Modular Monolith + OpenTelemetry Gate",
-      "tier": "L3",
-      "type": "VERIFY",
-      "status": "COMPLETED",
-      "priority": "P0",
-      "dependencies": [
-        "PANEL-L3-GATE"
-      ],
-      "evidence": {
-        "command": "dsh council resolve BLOCKER-01 --decision \"A+B\"",
-        "exitCode": 0,
-        "outputSummary": "【方案 A+B 裁决通过】维持模块化单体边界，引入 OpenTelemetry 门禁SDK，成功解除红灯卡点！"
-      },
-      "updatedAt": 1797091157350
-    },
-    "CONVERGE-01": {
-      "id": "CONVERGE-01",
-      "name": "Converge: Gap Analysis vs Spec & Evidence",
+    "CONVERGE-002": {
+      "id": "CONVERGE-002",
+      "name": "Converge 002: 三大护城河落地与真实流验证",
       "tier": "L2",
       "type": "CONVERGE",
-      "status": "COMPLETED",
+      "status": "PENDING",
       "priority": "P0",
       "dependencies": [
-        "BLOCKER-01-NODE"
+        "MOAT-1-LEDGER",
+        "MOAT-2-BLOCKER",
+        "MOAT-3-LINEAGE",
+        "T2-01-HOOK"
       ],
-      "evidence": {
-        "outputSummary": "实现与 Spec 001 需求定义完全收敛，无未闭环任务与质量缺口。"
-      },
-      "updatedAt": 1797091257350
+      "updatedAt": 1797167132051
     },
-    "DELIVER-01": {
-      "id": "DELIVER-01",
-      "name": "Deliverable: Verified DSH Plugin & GitHub Repository",
+    "DELIVER-002": {
+      "id": "DELIVER-002",
+      "name": "Deliverable 002: v1.1.0 确定性物理门禁发布",
       "tier": "L4",
       "type": "DELIVERABLE",
-      "status": "COMPLETED",
+      "status": "PENDING",
       "priority": "P0",
       "dependencies": [
-        "CONVERGE-01"
+        "CONVERGE-002"
       ],
-      "evidence": {
-        "filePath": "https://github.com/yhyu13/dsh-agentos",
-        "outputSummary": "已交付标准 DSH 插件 (@vibe-x/agentos-dsh) 并推送到 GitHub: yhyu13/dsh-agentos。"
-      },
-      "updatedAt": 1797091357350
+      "updatedAt": 1797167232051
     }
   },
   "costMetrics": {
-    "totalTokens": 67900,
-    "promptTokens": 48888,
-    "completionTokens": 19012,
-    "estimatedCostUsd": 0.1358
+    "totalTokens": 58800,
+    "promptTokens": 42336,
+    "completionTokens": 16464,
+    "estimatedCostUsd": 0.1176
   },
   "timeline": [
     {
       "id": "EVT-01",
-      "timestamp": 1797087757350,
+      "timestamp": 1797163732051,
       "tier": "L1",
       "type": "agent/step",
-      "summary": "加载 Constitution 宪章与证据门禁规则",
+      "summary": "加载 Constitution 宪章与基线代码",
       "details": {
         "tier": "L1",
-        "summary": "加载 Constitution 宪章与证据门禁规则",
+        "summary": "加载 Constitution 宪章与基线代码",
         "tokens": 1200
       }
     },
     {
       "id": "EVT-02",
-      "timestamp": 1797088357350,
+      "timestamp": 1797164332051,
       "tier": "L2",
       "type": "agent/step",
-      "summary": "完成 Spec 001 需求定义并生成任务拓扑",
+      "summary": "完成 Spec 001 基线发布并推送至 GitHub: yhyu13/dsh-agentos",
       "details": {
         "tier": "L2",
-        "summary": "完成 Spec 001 需求定义并生成任务拓扑",
+        "summary": "完成 Spec 001 基线发布并推送至 GitHub: yhyu13/dsh-agentos",
         "tokens": 2800
       }
     },
     {
       "id": "EVT-03",
-      "timestamp": 1797089157350,
-      "tier": "L1",
-      "type": "agent/pre-step",
-      "summary": "L1 Pre-Step 成功拦截无证据断言 (EVIDENCE_MISSING)",
+      "timestamp": 1797165132051,
+      "tier": "L2",
+      "type": "agent/step",
+      "summary": "引入 agentos-research 子模块与 1.7 万字全行业深度调研",
       "details": {
-        "tier": "L1",
-        "summary": "L1 Pre-Step 成功拦截无证据断言 (EVIDENCE_MISSING)",
-        "tokens": 1500
+        "tier": "L2",
+        "summary": "引入 agentos-research 子模块与 1.7 万字全行业深度调研",
+        "tokens": 4500
       }
     },
     {
       "id": "EVT-04",
-      "timestamp": 1797089857350,
-      "tier": "L1",
-      "type": "tools/result",
-      "summary": "执行原子断言测试并通过 8/8 项测试用例",
+      "timestamp": 1797165832051,
+      "tier": "L2",
+      "type": "agent/step",
+      "summary": "确立“做减法(Make it simpler)”：剔除免费化模块，聚焦三大核心护城河",
       "details": {
-        "tier": "L1",
-        "summary": "执行原子断言测试并通过 8/8 项测试用例",
-        "tokens": 4200
+        "tier": "L2",
+        "summary": "确立“做减法(Make it simpler)”：剔除免费化模块，聚焦三大核心护城河",
+        "tokens": 3200
       }
     },
     {
       "id": "EVT-05",
-      "timestamp": 1797090557350,
+      "timestamp": 1797166332051,
       "tier": "L3",
-      "type": "council/blind-review",
-      "summary": "启动 3 个独立子 Agent 进行背对背盲审",
+      "type": "council/resolution",
+      "summary": "发布 Spec 002：规划 tools/pre-execute 真实 Hook 补全与血统作用域防篡改",
       "details": {
         "tier": "L3",
-        "summary": "启动 3 个独立子 Agent 进行背对背盲审",
-        "tokens": 11000
+        "summary": "发布 Spec 002：规划 tools/pre-execute 真实 Hook 补全与血统作用域防篡改",
+        "tokens": 2800
       }
     },
     {
       "id": "EVT-06",
-      "timestamp": 1797090857350,
-      "tier": "L3",
-      "type": "council/blocker-convergence",
-      "summary": "Blocker 矩阵收敛: 确认为真风险 BLOCKER-01，触发红灯等待决策",
-      "details": {
-        "tier": "L3",
-        "summary": "Blocker 矩阵收敛: 确认为真风险 BLOCKER-01，触发红灯等待决策",
-        "tokens": 5300
-      }
-    },
-    {
-      "id": "EVT-07",
-      "timestamp": 1797091177350,
-      "tier": "L3",
-      "type": "council/resolution",
-      "summary": "【用户拍板裁决 A+B】采纳模块化单体方案 + 引入 OpenTelemetry 门禁，解除 BLOCKER-01",
-      "details": {
-        "tier": "L3",
-        "summary": "【用户拍板裁决 A+B】采纳模块化单体方案 + 引入 OpenTelemetry 门禁，解除 BLOCKER-01",
-        "decision": "A+B",
-        "tokens": 1800
-      }
-    },
-    {
-      "id": "EVT-08",
-      "timestamp": 1797091297350,
-      "tier": "L2",
-      "type": "agent/step",
-      "summary": "Converge 阶段核验完成：所有实现项与 Spec 001 完全收敛无缺口",
-      "details": {
-        "tier": "L2",
-        "summary": "Converge 阶段核验完成：所有实现项与 Spec 001 完全收敛无缺口",
-        "tokens": 1100
-      }
-    },
-    {
-      "id": "EVT-09",
-      "timestamp": 1797091357350,
+      "timestamp": 1797167132051,
       "tier": "L4",
       "type": "agent/step",
-      "summary": "【项目交付完成】DSH 插件已编译，开源代码已正式推送到 GitHub: yhyu13/dsh-agentos",
+      "summary": "创建 Git 分割里程碑：打上 v1.0.0-baseline 标签并开辟 feat/spec-002-moats 分支",
       "details": {
         "tier": "L4",
-        "summary": "【项目交付完成】DSH 插件已编译，开源代码已正式推送到 GitHub: yhyu13/dsh-agentos",
-        "tokens": 800
+        "summary": "创建 Git 分割里程碑：打上 v1.0.0-baseline 标签并开辟 feat/spec-002-moats 分支",
+        "tokens": 1500
       }
     }
   ],
-  "lastSynchronizedAt": 1797091357350
+  "lastSynchronizedAt": 1797167332051
 }
