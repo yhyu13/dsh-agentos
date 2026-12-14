@@ -1,136 +1,76 @@
-# OrgOS 系统技术手册 (Technical Manual)
-**DeepSeek Harness (Cordis) 运行时架构与确定性治理实现规范**
+# AgentOS 技术手册：运行边界与验证方法
 
----
+> 2026-12-14 · 基线 `b3f2431`，运行时代码与 `67a851c` 相同。下文把本地实测、源码行为与目标设计分开。未在真实 DeepSeek Harness（DSH）或 Cordis 宿主中验证。不能用本文证明生产隔离、持久化或发布授权。
 
-## 1. 架构总览与三平面正交解耦
+## 1. 当前接入面
 
-OrgOS 严格践行三平面绝对正交设计原则：
-1. **控制平面 (Control Plane / Governance)**：运行 L1~L4 对抗自审状态机，负责拦截、门禁与仲裁，严禁输出任何 UI 布局代码；
-2. **账本平面 (Ledger Plane / Session Events)**：坚守 DSH 核心不变量 **Model-visible means logged**。所有提示词、模型输出、工具调用、审查草稿和仲裁决议，以不可变 `.jsonl` 流仅追加存储；
-3. **观测平面 (Observation Plane / Execution Workbench)**：纯函数单向投影 `deriveWorkbenchGraph(sessionEvents, specKitArtifacts)`，计算出包含 DAG 依赖、阻塞卡点与回退环路的响应式控制台。
+[包定义](package.json)构建 ESM 插件，入口是 `dist/plugin/index.js`。[Cordis 配置](cordis.patch.yml)描述插件插入位置，不证明已加载。[apply](src/plugin/index.ts#L12-L126) 在宿主有 `ctx.tools.register` 时注册下表工具，有 `ctx.waterfall` 时另行注册 `agent/pre-step`。本地假宿主只记录注册参数并直接调用回调，不验证真实宿主的调度、参数校验或拒绝传播。
 
----
+| 接口 | 现在做什么 | 不能依赖它做什么 |
+| --- | --- | --- |
+| `l1_audit_proposal` | 匹配固定短语，返回预写的假设和反例 | 语义推理或证明某个测试成功 |
+| `agent/pre-step` | 对 `plannedStep` 与 `recentTools` 调用 `auditEvidenceGate` | 实际工具执行前拦截；测试里的 `createL1PreStepHook` 还检查谄媚，而插件注册的回调不是它 |
+| L2 `ExpertRunner` | 对内置的三组预设做工具名过滤 | 在宿主里强制执行角色权限；[orgos.yaml](orgos.yaml#L16-L34) 只列资源引用，没有工具规则，12 个引用路径均不在该版 Git 树中 |
+| `l3_trigger_blind_panel` | 同进程构造三份固定评审稿和阻断项；比较快照 ID 是否互异 | 真实子进程、上下文隔离或不同模型的独立评审 |
+| `l4_council_vote` | 新建 `CouncilBus`，按预算、带否决权的 `VETO`、否则 `APPROVED` 的顺序判断 | 认证投票人、法定人数或跨调用额度；角色及否决权来自调用方数据 |
 
-## 2. Cordis 扩展点与物理门禁实现
+工具结果是 `content[0].text` 中的 JSON 文本。`APPROVED` 只说明当前代码未触发预算或否决分支。空投票和只有 `REJECT` 的投票都会落入该分支。不得接作发布条件。
 
-### 2.1 物理拦截接缝 (Action Boundary Enforcement)
-为防止模型在指令层妥协，OrgOS 在 DSH 内核中挂载底层物理钩子：
+源码：[L1](src/l1-kernel/self-audit.ts#L61-L122) · [L2](src/l2-preset/expert.ts#L15-L54) · [L3](src/l3-panel/blind-panel.ts#L37-L135) · [L4](src/l4-council/council-bus.ts#L29-L92)。[现有测试](test/l4-council-bus.test.ts#L47-L71)复用同一实例，不能覆盖工具处理器每次重新创建实例的情况。
 
-* **`agent/pre-step` (Pre-Step 过滤器)**：
-  - 拦截模型输入输出中的谄媚合谋词汇（Sycophancy Filter）；
-  - 强制提取命题背后的隐含假设，并向生成管线中注入可证伪反例（Falsifiable Counter-Examples）；
-  - 挂载证据门禁：若模型做出系统级断言却没有前置工具调用证据，直接返回 `{ kind: 'reject', reason: 'EVIDENCE_MISSING' }`。
+## 2. 可复现的反例
 
-* **`tools/pre-execute` (动作硬边界拦截)**：
-  - 拦截真实工具执行请求 `ctx.waterfall('tools/pre-execute', (call, next) => ...)`；
-  - 基于当前激活角色的 `orgos.yaml` 工具白名单实施严格过滤。未授权调用（如 `deploy`、`rm_rf`）直接拦截并抛出不可捕获的策略拒绝异常，杜绝“仅在 Prompt 层面做权限限制”。
+先按[使用手册](USER_MANUAL.md)在独立副本中安装依赖、编译和测试。下面命令在该副本根目录用 PowerShell 执行，只调用编译后的本地代码。它们刻画现有行为，不是目标验收测试。修复后输出应当变化。
 
----
-
-## 3. 多模型智能分级矩阵 (Right Model for Right Job)
-
-OrgOS 支持异构大语言模型协同，按照能力和成本将任务刚性解耦：
-
-```yaml
-# 模型分级配置规范: models.yaml
-model_tiers:
-  leader_models:
-    description: "高推理深度、具备复杂长链规划与终局裁决能力"
-    candidates:
-      - id: "o3-mini"
-        provider: "openai"
-        reasoning_effort: "high"
-      - id: "claude-3-7-sonnet"
-        provider: "anthropic"
-        thinking_budget: 32000
-      - id: "deepseek-r1"
-        provider: "deepseek"
-        model: "deepseek-reasoner"
-      - id: "gemini-2.5-flash-thinking"
-        provider: "google"
-    role_mapping:
-      - "L4_council_board"
-      - "spec_root_planning"
-      - "veto_arbitration"
-
-  reviewer_models:
-    description: "严密逻辑、擅长寻找漏洞、代码对抗审查与反例提取"
-    candidates:
-      - id: "claude-3-5-sonnet"
-        provider: "anthropic"
-      - id: "gpt-4o"
-        provider: "openai"
-      - id: "deepseek-v3"
-        provider: "deepseek"
-      - id: "qwen-2.5-72b-instruct"
-        provider: "qwen"
-    role_mapping:
-      - "L3_blind_panel_assassin"
-      - "L3_blind_panel_auditor"
-      - "l1_counter_example_generator"
-
-  exec_models:
-    description: "高吞吐量、低单价、工具调用（Function Calling）精准"
-    candidates:
-      - id: "deepseek-v3"
-        provider: "deepseek"
-      - id: "qwen-2.5-coder-32b"
-        provider: "qwen"
-      - id: "gpt-4o-mini"
-        provider: "openai"
-      - id: "claude-3-5-haiku"
-        provider: "anthropic"
-    role_mapping:
-      - "L1_code_generation"
-      - "unit_test_authoring"
-      - "syntax_repair"
-      - "shell_test_runner"
+```powershell
+node --input-type=module -e "import {auditEvidenceGate as gate} from './dist/l1-kernel/self-audit.js'; console.log([gate('测试已通过',[]),gate('测试已通过',[{name:'test',exitCode:1,output:'FAILED'}]),gate('All tests passed',[])].map(x=>x.verdict))"
 ```
 
-### 盲审异构性不变量 (Heterogeneous Invariant)
-在 L3 专家团盲审时，系统强制要求**盲审专家与生成专家不能全部采用同源模型**。例如：代码由 Claude 生成时，极简刺客与安全员必须调用 DeepSeek-R1 或 GPT-4o 进行背对背盲审，从根本上防止同模型体系的共谋盲区。
+实测依次为 `reject`、`accept`、`accept`。工具名命中后，退出码为 0 **或** `output` 不为 `undefined` 即可；最后一句未命中状态断言正则。不能据此证明执行的是正确测试，也不能证明成功。
 
----
-
-## 4. 9 层树状工作区与会话总线拓扑 (Hierarchical Workspaces & Topic Bus)
-
-### 4.1 目录拓扑与最大递归深度
-每个项目以根目录为基底，支持向下派生最多 9 级文件系统子目录与会话树：
-
-$$\text{Depth}(W) \in [1, 9]$$
-
-每个工作区 `W_i` 对应一个独立的生命周期上下文：
-- 独立文件沙箱：`./workspaces/sub-ws-uuid/`
-- 独立会话日志：`./sessions/<sessionId>.jsonl`
-- 局部 L1~L4 治理流水线
-
-### 4.2 会话总线协议 (Session Topic Bus)
-子会话间严禁跨内存直接传值，所有通信走事件驱动的话题总线：
-
-1. **话题注册 (Topic Declaration)**：
-   会话启动时向所属工作区广播其负责的话题领域（如 `topic: "billing.invoice.v2"`）；
-2. **可见性矩阵 (Visibility Matrix)**：
-   - 父工作区天然拥有下属全量子工作区的读取投影；
-   - 兄弟工作区（Sibling）共享同一总线广播域，可通过订阅模式感知彼此的事件变更；
-3. **点对点 RPC 请求与防死锁**：
-   - 跨分支会话可以通过 `ctx.bus.request(targetTopic, payload)` 发起协作；
-   - 每一个 RPC 必须附加调用方的 `lineageTrace: string[]`（包含自 Root 开始的所有父 Session ID）；
-   - 若检测到 `lineageTrace` 中已存在当前接收方 ID，系统立即抛出 `DEADLOCK_DETECTED` 并自动熔断，杜绝循环依赖。
-
----
-
-## 5. 阻断性卡点三态收敛状态机 (Blocker Convergence State Machine)
-
-L3 盲审团产生的分歧必须严格映射入三态收敛矩阵，严禁无休止聊天拉扯：
-
-```typescript
-export type BlockerVerdict = 
-  | 'RESOLVED'            // 已提出可行技术修正并形成证据闭环
-  | 'CONFIRMED_RISK'      // 确认为系统真风险，需人类介入或高层仲裁
-  | 'DISMISSED_PEDANTIC'; // 判定为无意义学术抬杠或过度设计，予以驳回
+```powershell
+node --input-type=module -e "import {apply} from './dist/plugin/index.js';const tools=[],hooks=[];apply({tools:{register:t=>tools.push(t)},waterfall:n=>hooks.push(n)});const vote=tools.find(t=>t.name==='l4_council_vote');const call=async votes=>JSON.parse((await vote.execute({proposalId:'demo',title:'demo',content:'demo',votes})).content[0].text);console.log(hooks);for(let i=0;i<5;i++){const r=await call([]);console.log(r.status,r.tokensConsumed)}console.log((await call([{dept:'demo',role:'TECH',decision:'REJECT',reason:'demo',hasVetoPower:false}])).status)"
 ```
 
-* **闭环判定准则**：
-  $$\text{CanDeliver} \iff \forall b \in \text{Blockers}, b.\text{verdict} \in \{\text{RESOLVED}, \text{DISMISSED\_PEDANTIC}\}$$
-* 只有当所有 Blocker 清零或仅保留已解决/已驳回项时，系统才允许进入 `CONVERGE` 与 `DELIVERABLE` 阶段。
+只注册 `agent/pre-step`。五次都返回 `APPROVED 12000`，最后的 `REJECT` 也得到 `APPROVED`。12,000 是单次模拟用量，50,000 是实例默认上限；不是实测模型消耗。
+
+```powershell
+node --input-type=module -e "import {deriveWorkbenchGraph as project} from './dist/projection/projector.js';const s=project('A','demo',[],{});console.log(s.timeline.length,s.nodes['MOAT-2-BLOCKER'].status,s.costMetrics.totalTokens);const m=project('A','demo',[{id:'x',sessionId:'B',timestamp:100,type:'agent/step',payload:{tokens:1}}],{});console.log(m.sessionId,m.timeline[0].id,m.costMetrics.totalTokens)"
+```
+
+实测 `0 COMPLETED 42800` 和 `A x 42801`。没有事件也能出现已完成的评审；传入的其他会话事件也会被计入。当前函数不校验事件归属，且使用 `Date.now()`，不能保证两次快照逐字节相等。
+
+## 3. 数据路径与使用限制
+
+[CLI](src/projection/cli.ts#L9-L83) 从当前目录读取规格文件，构造 6 条样例事件，再把[投影结果](src/projection/projector.ts#L199-L233)写到 `public/workbench.state.json`。[本地服务](scripts/serve.js)提供静态文件。[页面](public/index.html#L909-L958)启动时读取该快照，不是持续订阅。`SessionEvent` [类型](src/types/events.ts#L6-L24)不是经过认证的账本，也不负责写盘。
+
+| 表象 | 实际计算 |
+| --- | --- |
+| 55% 与 `6 / 8` | 6 个完成节点除以 11 个节点取整得 55%；[分母 8](public/index.html#L831-L832)是页面常量 |
+| 0 个阻断与 1 张风险卡 | 计数只看 `BLOCKED`；筛选也看 `blockReason`，包括仍是 `PENDING` 的节点 |
+| 58,800 tokens | 42,800 预置值加上样例事件的 16,000；输入输出比例及费用都是估算 |
+
+仅使用随仓库提供的可信演示数据。接入外部记录前必须先做字段校验、脱敏、最小权限读取与安全文本渲染。不要把原始提示词、工具载荷或凭据放进 `public`。本地只读展示不能代替权限边界。
+
+## 4. 目标设计，尚未实现
+
+保留[宪章](.speckit/constitution.md)的控制、记录、展示三层分工。下面是拟议的控制条件，不是现有配置项；[Spec 002](specs/002-deterministic-governance-refactor/tasks.md) 仍待验收。模型分级、九层工作区、跨会话总线和治理滑块属于早期构想，不能假设有 `models.yaml`、自动调度或防死锁保证。
+
+| 工作 | 需要先解决的问题 | 接受条件 |
+| --- | --- | --- |
+| T2-01、T2-02 | 先确认目标 DSH 版本的 `tools/pre-execute` 事件签名、取消语义和可覆盖路径 | 注册真实宿主与无害计数工具；允许时执行一次，拒绝或缺少身份时执行零次。未覆盖路径单列，不能声称全局拦截 |
+| T2-03 | 补齐或移除悬空引用，定义版本化角色、允许工具和默认拒绝语义 | 缺失角色、未知工具、角色与规则漂移均无法取得授权；身份由宿主分配 |
+| T2-04 | 分离样例与真实记录；按可信任务关系限定读入范围 | 拒绝无关事件；重复 ID 不重复计费，冲突或缺口令证据不完整；同一组已验证输入重放得到同一裁决和证据 ID |
+| T2-05 | 任务根标识及父子关系由宿主签发，执行前原子预留，完成后幂等结算 | 并发子任务不能透支；重启不恢复已用额度；父级不明时不给新额度 |
+| T2-06 | 用真实宿主贯穿以上边界，并把可用性口径回写手册 | 同一任务在重启后保留异议，报告与工作台读取同一批证据；明确未覆盖项和宿主版本 |
+
+### 交付裁决协议（建议下一份规格）
+
+现有 L1 不能承担证明责任。需要新增独立验证器和可信证据适配器，并把执行者的输出当作待核实的主张。具体产品判据见[路线图](ROADMAP.md)。
+
+- 维护者在执行者不可写的信任域中固定契约、验证器、工作流、测试集和基准配置的摘要。验证器从受保护的来源读取预期任务、版本、产物摘要、签发者与构建器组合，不采信任务正文提供的身份。
+- 校验签名、签发者、主体、运行 ID、检查项、环境及证据时效；以可信来源的完整尝试清单核对缺口。无效记录不能授权。认证的失败优先于同一范围内后来的成功；不得挑选最后一次绿色结果。只有经独立授权的人签署并证明运行本身无效，才能排除该次结果；保留原记录和理由，仍需有效复验。新版本需独立复验，未结异议随任务保留。
+- `FAIL`、未结异议、有效否决优先产生 `BLOCKED`。否则证据为 `UNKNOWN`、契约无效、清单不全或缺审批均产生 `INCOMPLETE`。只有完整非空契约全部通过、无待决异议且授权审批齐全才是 `VERIFIED`。无异议本身不是证据。该结论不授予部署权。
+- `CONFIRMED_RISK` 阻断。`RESOLVED` 必须附复验证据；`DISMISSED_PEDANTIC` 必须附驳回理由。两者都要求有权限且未执行该工作的人对同一任务、异议、契约和当前产物作可验证签署，不能用多数意见覆盖硬性失败。
+
+这里不声称能验证任意业务结论。若可信执行器、验证器或签署者本身失陷，签名无法证明业务事实；缺少相应信任条件时仅提供调查线索。
