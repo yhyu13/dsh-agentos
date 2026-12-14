@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>为什么确定性门禁能让 Agent 狂飙？ · 动态图解与模拟器</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #111827;
+      --surface-elevated: #1a2333;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero Header */
+    header {
+      padding: 48px 0 32px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 40%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Big Analogy Cards (The Plain Truth) */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 36px 0;
+    }
+
+    .analogy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .analogy-card.bad {
+      border-color: rgba(244, 63, 94, 0.25);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.05) 0%, var(--surface) 100%);
+    }
+
+    .analogy-card.good {
+      border-color: rgba(16, 185, 129, 0.25);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--surface) 100%);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .analogy-card.bad .card-tag { color: var(--rose); }
+    .analogy-card.good .card-tag { color: var(--emerald); }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .analogy-visual {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    /* Motion Interactive Simulator */
+    .simulator-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin: 40px 0;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .sim-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .sim-btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #000;
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Comparison Lanes */
+    .lanes-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .lane {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .lane-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .track {
+      height: 48px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .agent-runner {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      position: absolute;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      transition: left 0.1s linear;
+      box-shadow: 0 0 16px rgba(0,0,0,0.5);
+      z-index: 5;
+    }
+
+    .runner-old {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 0 12px var(--rose);
+    }
+
+    .runner-new {
+      background: var(--cyan);
+      color: #000;
+      box-shadow: 0 0 16px var(--cyan);
+    }
+
+    .checkpoint-marker {
+      position: absolute;
+      width: 2px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      top: 0;
+    }
+
+    .checkpoint-label {
+      position: absolute;
+      bottom: 2px;
+      font-size: 9px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      transform: translateX(-50%);
+    }
+
+    /* Live Counters */
+    .stats-row {
+      display: flex;
+      gap: 20px;
+      margin-top: 14px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface-elevated);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: #fff;
+    }
+
+    /* Pop-up Dialog in Old Mode */
+    .sim-popup {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #1f293d;
+      border: 2px solid var(--rose);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      z-index: 20;
+      display: none;
+      animation: popBounce 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      width: 280px;
+    }
+
+    @keyframes popBounce {
+      0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .sim-popup p {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .sim-popup button {
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Lineage Explainer Graphic */
+    .lineage-box {
+      margin: 40px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .lineage-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .lineage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .trick-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .trick-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trick-flow {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      background: #090d16;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .highlight-red { color: #f87171; font-weight: bold; }
+    .highlight-green { color: #34d399; font-weight: bold; }
+
+    /* Golden Rule Footer */
+    .golden-rule {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .golden-rule h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .golden-rule p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .analogy-grid, .lineage-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 { font-size: 24px; }
+      .sim-btn-group { width: 100%; }
+      .btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="badge">OrgOS · 核心架构极简大白话</div>
+      <h1>一旦把确定性门禁做扎实，Agent 就会在物理边界内自己高速运转</h1>
+      <p class="subtitle">告别“每走半米问一次人”的伪安全审批地狱，还原真正工业级高吞吐 Agent 架构。</p>
+    </header>
+
+    <!-- 1. The Real Analogy -->
+    <div class="analogy-grid">
+      <!-- Old Way -->
+      <div class="analogy-card bad">
+        <span class="card-tag">传统做法 · 伪安全审批地狱</span>
+        <div class="card-title">高铁每开 500 米，列车长就敲窗问你：“我能继续开吗？”</div>
+        <div class="card-desc">
+          每次 Agent 调工具、改文件、查数据，都在屏幕上弹个框让你点“允许”。<br>
+          结果：一小时弹 80 次，你连看都不看闭眼狂点“同意”（<strong>93% 橡皮图章</strong>）。人累垮了，门禁形同虚设，Agent 速度被拖到爬行。
+        </div>
+        <div class="analogy-visual">
+          <span style="color: var(--rose);">[人类在环 HITL 灾难]</span><br>
+          Agent 执行 ➔ 停下等人工审批 ➔ 人类疲劳狂点 ➔ 速度极慢 (5 km/h) ➔ 伪安全
+        </div>
+      </div>
+
+      <!-- New Way -->
+      <div class="analogy-card good">
+        <span class="card-tag">OrgOS 做法 · 确定性物理钢轨</span>
+        <div class="card-title">铺设无缝钢轨与自动区间闭塞电闸（物理边界）</div>
+        <div class="card-desc">
+          把安全下沉到底层代码：工具白名单、不可变追加账本、血统配额熔断。<br>
+          只要列车在合法轨道内，<strong>它以 350 km/h 极速自运转，彻底零打扰</strong>。人类在车厢喝咖啡，唯有前方真正塌方（Confirmed Blocker）才拉响紧急警报请人决议。
+        </div>
+        <div class="analogy-visual">
+          <span style="color: var(--emerald);">[确定性物理门禁]</span><br>
+          代码级硬拦截 ➔ 0ms 鉴权 ➔ Agent 极速狂飙 (350 km/h) ➔ 唯真实卡点惊动人类
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Motion Interactive Simulator -->
+    <div class="simulator-section">
+      <div class="sim-header">
+        <div>
+          <div class="sim-title">⚡ 动态推演模拟器 (Motion Simulator)</div>
+          <p style="font-size: 13px; color: var(--text-muted);">同时启动 10 个子任务，亲眼看看两者速度与人类心智疲劳度的悬殊差异：</p>
+        </div>
+        <div class="sim-btn-group">
+          <button class="btn btn-primary" onclick="startSimulation()">▶ 点击启动任务 (Start Run)</button>
+          <button class="btn btn-secondary" onclick="resetSimulation()">↺ 重置 (Reset)</button>
+        </div>
+      </div>
+
+      <div class="lanes-container">
+        <!-- Lane 1: Old HITL -->
+        <div class="lane">
+          <div class="lane-title-bar">
+            <span style="color: var(--rose);">传统 HITL 审批流（脆弱防线 + 频繁弹窗扰人）</span>
+            <span id="old-status" style="font-family: var(--font-mono); color: var(--rose);">WAITING</span>
+          </div>
+          <div class="track" id="old-track">
+            <div class="agent-runner runner-old" id="old-runner">AI</div>
+            <div class="checkpoint-marker" style="left: 20%;"><span class="checkpoint-label">弹窗1</span></div>
+            <div class="checkpoint-marker" style="left: 45%;"><span class="checkpoint-label">弹窗2</span></div>
+            <div class="checkpoint-marker" style="left: 70%;"><span class="checkpoint-label">弹窗3</span></div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pill">人类被迫审批: <strong id="old-clicks" style="color: var(--rose);">0 次</strong></div>
+            <div class="stat-pill">人类疲劳指数: <strong id="old-fatigue">0% (正常)</strong></div>
+            <div class="stat-pill">耗时: <strong id="old-time">0.0s</strong></div>
+          </div>
+
+          <!-- Popup for manual clicking -->
+          <div class="sim-popup" id="sim-popup">
+            <p>⚠️ 权限申请：检测到准备写入文件，是否允许？</p>
+            <button onclick="approveOldStep()">点我批准 (橡皮图章 +1)</button>
+          </div>
+        </div>
+
+        <!-- Lane 2: New Deterministic -->
+        <div class="lane">
+          <div class="lane-title-bar">
+            <span style="color: var(--cyan);">OrgOS 确定性物理门禁（物理钢轨 + 零打扰极速）</span>
+            <span id="new-status" style="font-family: var(--font-mono); color: var(--cyan);">WAITING</span>
+          </div>
+          <div class="track" id="new-track">
+            <div class="agent-runner runner-new" id="new-runner">OS</div>
+            <div class="checkpoint-marker" style="left: 20%;"><span class="checkpoint-label">代码验证</span></div>
+            <div class="checkpoint-marker" style="left: 45%;"><span class="checkpoint-label">账本审计</span></div>
+            <div class="checkpoint-marker" style="left: 70%;"><span class="checkpoint-label">血统配额</span></div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pill">人类打扰次数: <strong style="color: var(--emerald);">0 次</strong></div>
+            <div class="stat-pill">人类心智负担: <strong style="color: var(--emerald);">0% (心流专注)</strong></div>
+            <div class="stat-pill">耗时: <strong id="new-time" style="color: var(--cyan);">0.0s</strong></div>
+            <div class="stat-pill">提速倍数: <strong id="speedup-label" style="color: #facc15;">--</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Explaining MOAT-3 (Lineage Token Trick) -->
+    <div class="lineage-box">
+      <div class="lineage-title">🛡️ 为什么“护城河 3（血统派生防篡改）”是物理门禁的基石？</div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+        为什么普通系统关不住 Agent？因为 Agent 也会“耍花招换马甲”。
+      </p>
+
+      <div class="lineage-grid">
+        <!-- The Loophole -->
+        <div class="trick-card">
+          <div class="trick-title" style="color: var(--rose);">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+            老办法漏洞：换马甲重置 Session（易失内存）
+          </div>
+          <p style="font-size: 13px; color: var(--text-muted);">
+            给 Agent 限制了 50,000 Token 熔断上限。但计数器存在内存里，且 Session ID 由调用方传入。
+          </p>
+          <div class="trick-flow">
+            1. Agent 跑了 49,000 Token，马上要被截断了...<br>
+            2. Agent 随手生成: <span class="highlight-red">sessionId = "session-new-02"</span><br>
+            3. 内存计数器清零！熔断彻底失效！<br>
+            4. 开发者慌了 ➔ 只能疯狂给人弹窗请示 ➔ 人类崩溃。
+          </div>
+        </div>
+
+        <!-- The Solid Solution -->
+        <div class="trick-card">
+          <div class="trick-title" style="color: var(--emerald);">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
+            OrgOS 护城河 3：只读账本 + 血统树溯源
+          </div>
+          <p style="font-size: 13px; color: var(--text-muted);">
+            不相信客户端传来的任何 ID，账本以只读追加日志 (.jsonl) 为准，祖先血统强绑定。
+          </p>
+          <div class="trick-flow">
+            1. 无论 Agent 怎么换马甲开新 Session...<br>
+            2. 门禁顺着 <span class="highlight-green">Lineage Tree（祖先父节点链）</span> 直接查追加日志<br>
+            3. 发现属于同一母任务，硬性断电熔断！<br>
+            4. 真实漏洞被堵死 ➔ 根本无需人肉审批 ➔ 人机双赢。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Golden Rule -->
+    <div class="golden-rule">
+      <h3>💡 黄金法则：把人当“法官”，而不是当“看门保安”</h3>
+      <p>
+        真正的安全感，来自钢筋混凝土浇筑的物理围栏，而不是每走一步都要大声向人汇报。<br>
+        确定性门禁做扎实的那一刻，代码负责封死 99.9% 的边界越界，人类只在出现真正具有战略分歧的 Blocker 时，做高质量的一键裁决。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let isRunning = false;
+    let oldPos = 10;
+    let newPos = 10;
+    let oldClicks = 0;
+    let oldTimer = null;
+    let newTimer = null;
+    let startTime = 0;
+    let newFinishedTime = 0;
+
+    const oldRunner = document.getElementById('old-runner');
+    const newRunner = document.getElementById('new-runner');
+    const oldStatus = document.getElementById('old-status');
+    const newStatus = document.getElementById('new-status');
+    const simPopup = document.getElementById('sim-popup');
+    const oldClicksEl = document.getElementById('old-clicks');
+    const oldFatigueEl = document.getElementById('old-fatigue');
+    const oldTimeEl = document.getElementById('old-time');
+    const newTimeEl = document.getElementById('new-time');
+    const speedupLabel = document.getElementById('speedup-label');
+
+    function startSimulation() {
+      if (isRunning) return;
+      resetSimulation();
+      isRunning = true;
+      startTime = Date.now();
+
+      oldStatus.textContent = "RUNNING";
+      newStatus.textContent = "RUNNING (350 KM/H)";
+
+      // Start New Mode (Hyperspeed with zero stops)
+      newTimer = setInterval(() => {
+        newPos += 4.5;
+        const trackWidth = document.getElementById('new-track').offsetWidth - 46;
+        if (newPos >= trackWidth) {
+          newPos = trackWidth;
+          newRunner.style.left = newPos + 'px';
+          clearInterval(newTimer);
+          newFinishedTime = ((Date.now() - startTime) / 1000).toFixed(1);
+          newTimeEl.textContent = newFinishedTime + 's';
+          newStatus.textContent = "COMPLETED ✓ (100% 自动成功)";
+          newStatus.style.color = "var(--emerald)";
+        } else {
+          newRunner.style.left = newPos + 'px';
+          newTimeEl.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+        }
+      }, 50);
+
+      // Start Old Mode (Stops at 20%, 45%, 70% and waits for click)
+      stepOldRunner();
+    }
+
+    function stepOldRunner() {
+      if (!isRunning) return;
+      const trackWidth = document.getElementById('old-track').offsetWidth - 46;
+      const p1 = trackWidth * 0.2;
+      const p2 = trackWidth * 0.45;
+      const p3 = trackWidth * 0.7;
+
+      oldTimer = setInterval(() => {
+        oldPos += 1.2;
+        oldRunner.style.left = oldPos + 'px';
+        oldTimeEl.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+
+        if ((oldPos >= p1 && oldClicks === 0) ||
+            (oldPos >= p2 && oldClicks === 1) ||
+            (oldPos >= p3 && oldClicks === 2)) {
+          clearInterval(oldTimer);
+          oldStatus.textContent = "BLOCKED (WAITING HUMAN)";
+          simPopup.style.display = "block";
+        } else if (oldPos >= trackWidth) {
+          oldPos = trackWidth;
+          oldRunner.style.left = oldPos + 'px';
+          clearInterval(oldTimer);
+          oldStatus.textContent = "COMPLETED (人类已累倒)";
+          const totalOld = ((Date.now() - startTime) / 1000).toFixed(1);
+          oldTimeEl.textContent = totalOld + 's';
+          if (newFinishedTime > 0) {
+            const speedup = (totalOld / newFinishedTime).toFixed(1);
+            speedupLabel.textContent = `${speedup}x 提速`;
+          }
+        }
+      }, 50);
+    }
+
+    function approveOldStep() {
+      oldClicks++;
+      oldClicksEl.textContent = oldClicks + ' 次';
+      
+      const fatigue = oldClicks === 1 ? '35% (烦躁)' : oldClicks === 2 ? '70% (麻木)' : '98% (闭眼乱点)';
+      oldFatigueEl.textContent = fatigue;
+      oldFatigueEl.style.color = oldClicks >= 2 ? 'var(--rose)' : 'var(--amber)';
+
+      simPopup.style.display = "none";
+      oldStatus.textContent = "RUNNING";
+      stepOldRunner();
+    }
+
+    function resetSimulation() {
+      clearInterval(oldTimer);
+      clearInterval(newTimer);
+      isRunning = false;
+      oldPos = 10;
+      newPos = 10;
+      oldClicks = 0;
+      oldRunner.style.left = '10px';
+      newRunner.style.left = '10px';
+      simPopup.style.display = 'none';
+
+      oldClicksEl.textContent = '0 次';
+      oldFatigueEl.textContent = '0% (正常)';
+      oldFatigueEl.style.color = 'var(--text)';
+      oldTimeEl.textContent = '0.0s';
+      newTimeEl.textContent = '0.0s';
+      speedupLabel.textContent = '--';
+
+      oldStatus.textContent = "WAITING";
+      newStatus.textContent = "WAITING";
+      oldStatus.style.color = "var(--rose)";
+      newStatus.style.color = "var(--cyan)";
+    }
+  </script>
+</body>
+</html>

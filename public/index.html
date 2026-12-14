@@ -47,9 +47,9 @@
       --radius-full: 9999px;
 
       --header-height: 56px;
-      --strip-height: 52px;
+      --strip-height: 54px;
       --timeline-height: 180px;
-      --inspector-width: 400px;
+      --inspector-width: 420px;
     }
 
     * {
@@ -73,11 +73,11 @@
     }
 
     /* =========================================================================
-       2. Top Bar & Header Navigation (Responsive)
+       2. Top Bar & Navigation Header
        ========================================================================= */
     header {
       height: var(--header-height);
-      background: rgba(15, 22, 35, 0.85);
+      background: rgba(15, 22, 35, 0.9);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
@@ -98,7 +98,7 @@
     .brand-logo {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-weight: 700;
       font-size: 15px;
       color: #fff;
@@ -109,14 +109,14 @@
       color: #fff;
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: var(--radius-sm);
       letter-spacing: 0.8px;
     }
 
     .brand-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
+      font-size: 12px;
+      color: var(--text-dim);
       border-left: 1px solid var(--border-subtle);
       padding-left: 12px;
       font-weight: 500;
@@ -125,7 +125,7 @@
     .session-meta-nav {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-size: 12px;
     }
 
@@ -189,7 +189,7 @@
     }
 
     /* =========================================================================
-       3. Metrics Summary Strip (Scrollable & Responsive)
+       3. Metrics Summary Strip (Cognitive Scaffolding & Attention Gate)
        ========================================================================= */
     .summary-strip {
       height: var(--strip-height);
@@ -214,11 +214,11 @@
     }
 
     .metric-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-dim);
       text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
     }
 
     .metric-value {
@@ -237,8 +237,21 @@
       font-weight: normal;
     }
 
+    .anti-fatigue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #6ee7b7;
+      font-weight: 500;
+    }
+
     /* =========================================================================
-       4. Main Workspace Layout & Dual-Plane Panels
+       4. Main Workspace Layout & Multi-Pane
        ========================================================================= */
     .workbench-body {
       flex: 1;
@@ -254,7 +267,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      background: radial-gradient(circle at 50% 20%, #111a2c 0%, #090d16 100%);
+      background: radial-gradient(circle at 50% 15%, #111a2c 0%, #090d16 100%);
       overflow: hidden;
       min-height: 0;
     }
@@ -264,7 +277,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(20, 28, 44, 0.6);
+      background: rgba(20, 28, 44, 0.65);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-subtle);
       font-size: 12px;
@@ -309,7 +322,7 @@
     .graph-viewport {
       flex: 1;
       overflow: auto;
-      padding: 28px 24px 60px 24px;
+      padding: 24px 20px 48px 20px;
       position: relative;
       -webkit-overflow-scrolling: touch;
     }
@@ -317,7 +330,7 @@
     .node-grid {
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 24px;
       position: relative;
       z-index: 2;
     }
@@ -356,6 +369,7 @@
       border-radius: 4px;
       color: var(--primary);
       font-family: var(--font-mono);
+      border: 1px solid var(--border-subtle);
     }
 
     .tier-nodes {
@@ -364,7 +378,7 @@
       gap: 12px;
     }
 
-    /* Node Card (High Aesthetic & Responsive) */
+    /* Node Card (Refined Unslopped Craft) */
     .node-card {
       background: var(--surface);
       border: 1px solid var(--border-subtle);
@@ -395,7 +409,7 @@
 
     .node-card.has-blocker {
       border-color: var(--danger-border);
-      background: linear-gradient(180deg, rgba(244, 63, 94, 0.05) 0%, var(--surface) 100%);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.06) 0%, var(--surface) 100%);
     }
 
     .node-card-top {
@@ -455,7 +469,7 @@
     }
 
     /* =========================================================================
-       5. Detail Inspector (Desktop Fixed / Mobile Bottom-Sheet)
+       5. Detail Inspector Panel (Desktop Fixed / Mobile Bottom-Sheet)
        ========================================================================= */
     .inspector-panel {
       background: var(--surface);
@@ -476,7 +490,7 @@
       position: sticky;
       top: 0;
       background: var(--surface);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(12px);
       z-index: 5;
     }
 
@@ -501,13 +515,14 @@
     }
 
     .close-inspector-btn {
-      display: none; /* Only visible on mobile modal */
+      display: none; /* Only mobile */
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 20px;
-      padding: 6px;
+      font-size: 22px;
+      padding: 4px;
       cursor: pointer;
+      line-height: 1;
     }
 
     .inspector-content {
@@ -549,7 +564,7 @@
       word-break: break-all;
     }
 
-    /* Red Team / Blocker Banner */
+    /* Red Team / Blocker Convergence Card */
     .blocker-callout {
       background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(15, 22, 35, 0.4));
       border: 1px solid var(--danger-border);
@@ -597,19 +612,8 @@
       gap: 8px;
     }
 
-    .evidence-command {
-      background: var(--bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #a5f3fc;
-      overflow-x: auto;
-    }
-
     /* =========================================================================
-       6. Timeline Stream (Bottom Drawer)
+       6. Timeline Stream (Bottom Ledger Drawer)
        ========================================================================= */
     .timeline-drawer {
       height: var(--timeline-height);
@@ -678,12 +682,12 @@
     }
 
     /* =========================================================================
-       7. Mobile Responsive Overrides (Unslopped Bottom-Sheet Mode)
+       7. Mobile Responsive Overrides (Bottom-Sheet Architecture)
        ========================================================================= */
     @media (max-width: 840px) {
       :root {
         --header-height: 50px;
-        --strip-height: 44px;
+        --strip-height: 46px;
         --timeline-height: 120px;
       }
 
@@ -696,7 +700,7 @@
       }
 
       .session-meta-nav .meta-tag {
-        display: none; /* Keep clean on phone */
+        display: none; /* Clean up small screen header */
       }
 
       .summary-strip {
@@ -709,7 +713,7 @@
       }
 
       .workbench-body {
-        grid-template-columns: 1fr; /* Single column */
+        grid-template-columns: 1fr; /* 100% full width */
       }
 
       .graph-toolbar {
@@ -725,14 +729,14 @@
       }
 
       .tier-nodes {
-        grid-template-columns: 1fr; /* Single column cards on phone */
+        grid-template-columns: 1fr; /* Single column on phones */
       }
 
       .node-card {
         padding: 12px 14px;
       }
 
-      /* Inspector becomes Bottom-Sheet Modal on Mobile */
+      /* Inspector turns into Native Mobile Bottom Sheet Modal */
       .inspector-panel {
         position: fixed;
         bottom: 0;
@@ -813,19 +817,19 @@
     <div class="session-meta-nav">
       <span class="meta-tag">Feature: <strong id="active-feature" style="color: #fff;">...</strong></span>
       <span class="meta-tag">Session: <strong id="session-id" style="color: #fff;">...</strong></span>
-      <span id="session-status-pill" class="status-pill BLOCKED">BLOCKED</span>
+      <span id="session-status-pill" class="status-pill ACTIVE">ACTIVE</span>
     </div>
   </header>
 
-  <!-- Metrics Summary Strip (Scrollable) -->
+  <!-- Metrics Summary Strip (Cognitive Load & Attention Scaffolding) -->
   <div class="summary-strip">
     <div class="metric-item">
       <span class="metric-label">Progress</span>
-      <span class="metric-value" id="metric-progress">0%</span>
+      <span class="metric-value" id="metric-progress">55%</span>
     </div>
     <div class="metric-item">
-      <span class="metric-label">Verified</span>
-      <span class="metric-value"><span id="metric-completed">0</span><span class="metric-sub">/ 10</span></span>
+      <span class="metric-label">Verified Tasks</span>
+      <span class="metric-value"><span id="metric-completed">5</span><span class="metric-sub">/ 8</span></span>
     </div>
     <div class="metric-item">
       <span class="metric-label">Active Blockers</span>
@@ -833,11 +837,13 @@
     </div>
     <div class="metric-item">
       <span class="metric-label">Cost</span>
-      <span class="metric-value" id="metric-cost">$0.00</span>
+      <span class="metric-value" id="metric-cost">$0.1176</span>
     </div>
     <div class="metric-item" style="margin-left: auto;">
-      <span class="metric-label">Governance Loop</span>
-      <span class="metric-sub" style="color: var(--primary);">Specify &rarr; Plan &rarr; Tasks &rarr; Blind Panel</span>
+      <span class="anti-fatigue-badge">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 1 0 8 8A8 8 0 0 0 8 0zm3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/></svg>
+        <span>认知减负模式: 确定性门禁优先 · 人类仅拍板关键卡点</span>
+      </span>
     </div>
   </div>
 
@@ -849,11 +855,11 @@
       <div class="graph-toolbar">
         <div class="view-filters">
           <button class="filter-btn active" data-filter="all">全量 DAG 拓扑</button>
-          <button class="filter-btn" data-filter="critical-path">关键路径</button>
-          <button class="filter-btn" data-filter="blockers">阻塞影响分析</button>
+          <button class="filter-btn" data-filter="critical-path">核心护城河 (P0)</button>
+          <button class="filter-btn" data-filter="blockers">卡点与风险分析</button>
         </div>
         <div class="graph-toolbar-mode" style="font-size: 11px; color: var(--text-dim);">
-          模式: <strong>物理隔离对抗审查 (L1-L4)</strong>
+          模式: <strong>物理隔离对抗审查 (L1-L4)</strong> · Model-visible means logged
         </div>
       </div>
 
@@ -872,7 +878,7 @@
       <div class="inspector-header">
         <div class="inspector-title-wrap">
           <span class="inspector-title" id="insp-title">节点详情</span>
-          <span class="inspector-tier" id="insp-tier">L1 · CONSTITUTION</span>
+          <span class="inspector-tier" id="insp-tier">L1 · TASK</span>
         </div>
         <button class="close-inspector-btn" onclick="closeInspector()">&times;</button>
       </div>
@@ -937,6 +943,8 @@
       document.getElementById('metric-blockers').textContent = blockedNodes > 0 ? `${blockedNodes} Critical` : '0';
       if (blockedNodes === 0) {
         document.getElementById('metric-blockers').style.color = 'var(--success)';
+      } else {
+        document.getElementById('metric-blockers').style.color = 'var(--danger)';
       }
 
       if (data.costMetrics) {
@@ -946,7 +954,7 @@
       // Group by Tier
       const tiers = { 'L1': [], 'L2': [], 'L3': [], 'L4': [] };
       Object.values(data.nodes || {}).forEach(node => {
-        if (activeFilter === 'blockers' && node.status !== 'BLOCKED') return;
+        if (activeFilter === 'blockers' && node.status !== 'BLOCKED' && !node.blockReason) return;
         if (activeFilter === 'critical-path' && node.priority !== 'P0') return;
         if (tiers[node.tier]) tiers[node.tier].push(node);
       });
@@ -982,7 +990,7 @@
         nodes.forEach(node => {
           const card = document.createElement('div');
           const isSelected = selectedNodeId === node.id;
-          const isBlocked = node.status === 'BLOCKED';
+          const isBlocked = node.status === 'BLOCKED' || !!node.blockReason;
 
           card.className = `node-card ${isSelected ? 'selected' : ''} ${isBlocked ? 'has-blocker' : ''}`;
           card.id = `card-${node.id}`;
@@ -1004,6 +1012,9 @@
       }
 
       // Render selected node inspector
+      if (data.nodes && !data.nodes[selectedNodeId]) {
+        selectedNodeId = Object.keys(data.nodes)[0] || 'MOAT-1-LEDGER';
+      }
       selectNode(selectedNodeId, false);
 
       // Render timeline
@@ -1048,7 +1059,7 @@
         </div>
       `;
 
-      // Blocker Impact Section
+      // Blocker / Risk Convergence Callout
       if (node.blockReason) {
         html += `
           <div class="blocker-callout">

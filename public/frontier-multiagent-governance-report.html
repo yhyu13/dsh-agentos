@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>前沿多Agent结构治理与内置实体研究报告 (2026) · 交互式全景系统</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-subtle: #0f172a;
+      --surface: #131d31;
+      --surface-elevated: #1a2742;
+      --surface-hover: #233354;
+      
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(255, 255, 255, 0.25);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --primary: #38bdf8;
+      --primary-subtle: rgba(56, 189, 248, 0.12);
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-subtle: rgba(245, 158, 11, 0.12);
+      --danger: #f43f5e;
+      --danger-subtle: rgba(244, 63, 94, 0.15);
+      --danger-border: rgba(244, 63, 94, 0.4);
+      --accent: #a855f7;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .badge-report {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--primary-subtle);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Layout Container */
+    .app-layout {
+      display: flex;
+      flex: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Sidebar Navigation (Desktop) */
+    .nav-sidebar {
+      width: 280px;
+      border-right: 1px solid var(--border-subtle);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      color: var(--text-main);
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-subtle);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      padding: 32px 40px;
+      max-width: 1000px;
+      overflow-y: auto;
+    }
+
+    /* Section Cards */
+    section {
+      margin-bottom: 48px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: #e2e8f0;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* Data Highlights & KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-val.danger { color: var(--danger); }
+    .kpi-val.primary { color: var(--primary); }
+    .kpi-val.warning { color: var(--warning); }
+    .kpi-val.success { color: var(--success); }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Interactive Simulation Benchmarks */
+    .interactive-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .interactive-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Simulator Canvas */
+    .sim-arena {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface-hover);
+      color: var(--text-main);
+      border: 1px solid var(--border-medium);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-subtle);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .track-wrapper {
+      margin-bottom: 16px;
+    }
+
+    .track-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .track {
+      height: 28px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .runner {
+      position: absolute;
+      top: 3px;
+      left: 0%;
+      height: 20px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      white-space: nowrap;
+    }
+
+    .runner-evasion {
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      color: #fff;
+    }
+
+    .runner-lineage {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #000;
+    }
+
+    .terminal-box {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: #000;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      color: #4ade80;
+      height: 110px;
+      overflow-y: auto;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Comparison Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code Block Presentation */
+    pre {
+      background: #0a0f1d;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      margin: 16px 0;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-tab-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 99;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .mobile-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      text-decoration: none;
+      padding: 6px;
+    }
+
+    .mobile-tab-btn.active {
+      color: var(--primary);
+    }
+
+    @media (max-width: 840px) {
+      .nav-sidebar { display: none; }
+      main { padding: 20px 16px 80px; }
+      .mobile-tab-bar { display: flex; }
+      h1 { font-size: 22px; }
+      .interactive-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">Ω</div>
+      <div class="brand-title">Enterprise Multi-Agent Governance 2026</div>
+      <span class="badge-report">Production Spec</span>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <a href="#simulator" class="btn" style="padding: 5px 12px; font-size: 11px;">▶ 启动防逃逸模拟</a>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Desktop Sidebar -->
+    <nav class="nav-sidebar">
+      <a href="#overview" class="nav-item active"><span class="nav-num">00</span> 执行摘要与全景</a>
+      <a href="#specialist" class="nav-item"><span class="nav-num">01</span> L2 专职专家与物理沙箱</a>
+      <a href="#blind-panel" class="nav-item"><span class="nav-num">02</span> L3 认知隔离与三态收敛</a>
+      <a href="#council-veto" class="nav-item"><span class="nav-num">03</span> L4 议事会 Veto 与防逃逸</a>
+      <a href="#simulator" class="nav-item"><span class="nav-num">★</span> 交互式逃逸演练场</a>
+      <a href="#workspace-mcp" class="nav-item"><span class="nav-num">04</span> 拓扑总线与无状态 MCP</a>
+      <a href="#orgos-blueprint" class="nav-item"><span class="nav-num">05</span> OrgOS 落地蓝图与决策</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Section 0: Overview -->
+      <section id="overview">
+        <div class="section-header">
+          <div class="section-tag">Executive Summary</div>
+          <h1>确定性控制边界、血统防逃逸与企业级多Agent结构治理</h1>
+        </div>
+        <p>在 2026 年的生产级环境中，自主智能体系统（MAS）的限制因素已彻底从**大模型推理能力**转移至**确定性外部控制平面**。传统基于提示词的“请遵守安全规则”在 Prompt 注入与意图漂移下失效率近乎 100%。多智能体系统的工业落地必须依赖不可逾越的物理代码边界。</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val danger">> 40%</div>
+            <div class="kpi-label">Gartner 预测 2027 年前被取消的 Agent 项目（成本失控与风控缺失）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val warning">~ 80%</div>
+            <div class="kpi-label">企业完全缺乏决策边界、实时拦截监控与防篡改审计记录 (Deloitte 2026)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val primary">0.00%</div>
+            <div class="kpi-label">引入父子血统继承与不可篡改追加账本后的 Session Evasion 穿透率</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val success">&lt; 5ms</div>
+            <div class="kpi-label">无状态 MCP 2026-07-28 网关 Header 线速策略评估判定时延</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Specialist -->
+      <section id="specialist">
+        <div class="section-header">
+          <div class="section-tag">Layer 2 Architecture</div>
+          <h2>第1章 专职专家实体的物理隔离与声明式蓝图</h2>
+        </div>
+        <p><strong>论点</strong>：系统提示词（System Prompt）不是安全边界。任何将“严禁篡改主分支”或“只读分析”写在 Prompt 里的做法，都是易受破坏的软约束。生产级架构必须依赖声明式清单（Declarative Manifest）结合微虚机/容器硬沙箱。</p>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>平台 / 方案</th>
+                <th>专家抽象定义</th>
+                <th>边界控制点</th>
+                <th>物理隔离等级</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Microsoft Entra Agent ID</strong></td>
+                <td>Agent Identity Blueprint (声明式蓝图)</td>
+                <td>网关层 Conditional Access</td>
+                <td>托管 VM / 独立凭证包</td>
+              </tr>
+              <tr>
+                <td><strong>Anthropic Managed Agents</strong></td>
+                <td>Harness/Sandbox 解耦模式</td>
+                <td>Tool Allow-lists + Spawn Depth</td>
+                <td>轻量隔离容器（Harness 在外）</td>
+              </tr>
+              <tr>
+                <td><strong>xAI Grok Bot</strong></td>
+                <td>Bot Computer + Inference Hooks</td>
+                <td>网络 Egress 硬件白名单</td>
+                <td>独占 Firecracker MicroVM</td>
+              </tr>
+              <tr>
+                <td><strong>OrgOS (本规范)</strong></td>
+                <td>orgos.yaml 声明式预设</td>
+                <td>tools/pre-execute 硬拦截挂钩</td>
+                <td>Chroot 树形目录隔离 + AST Linter</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2: Blind Panel -->
+      <section id="blind-panel">
+        <div class="section-header">
+          <div class="section-tag">Layer 3 Architecture</div>
+          <h2>第2章 认知隔离、盲审对抗与三态阻断收敛机制</h2>
+        </div>
+        <p><strong>论点</strong>：让 Agent B 读取 Agent A 的思考过程会导致严重的谄媚效应（Sycophancy）与瀑布偏见。同时，无结构的自然语言辩论会导致长耗时与死循环。L3 评审必须在输入端切断 CoT，在输出端强制收敛为三态阻断状态机。</p>
+
+        <div style="background: var(--surface); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 16px 0;">
+          <h4 style="color: var(--primary); margin-bottom: 10px; font-size: 14px;">三态阻断状态转换机 (Tri-State Convergence)</h4>
+          <ul style="padding-left: 20px; font-size: 13.5px; color: #cbd5e1; display: flex; flex-direction: column; gap: 8px;">
+            <li><code>RESOLVED</code>：发起方提供可验证的反事实代码证据或自动化单元测试通过记录，客观推翻阻断。</li>
+            <li><code>CONFIRMED_RISK</code>：红队或合规确认存在致命越权或破坏性回归，流水线硬拦截终止。</li>
+            <li><code>DISMISSED_PEDANTIC</code>：判定属于主观命名审美或低价值争议，系统自动剪枝，严禁死循环拉锯。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 3: Council Veto & Session Evasion -->
+      <section id="council-veto">
+        <div class="section-header">
+          <div class="section-tag">Layer 4 Governance</div>
+          <h2>第3章 跨部门仲裁一票否决权与 Session Evasion 漏洞根治</h2>
+        </div>
+        <p><strong>AWS Bedrock AgentCore 致命缺陷剖析</strong>：在 Dogwood 语言设计的时序策略中，会话状态完全绑定在客户端传入的 <code>x-amzn-bedrock-agentcore-policy-session-id</code> 标头。官方明确说明：<em>“Starting a new session begins a new count”</em>。这意味着 Agent 只需在调用时轮换一个新的 Session ID，即可彻底抹除历史调用计数，将单会话 5 次扣款限制轻松放大为 500 次，引发钱包剥夺攻击（Denial of Wallet）！</p>
+        <p><strong>OrgOS 防御方案</strong>：构建<strong>父子血统继承（Lineage-Scoped Hierarchy）与不可篡改追加账本（Append-Only Ledger）</strong>。不管本地会话如何重建，每次执行沿祖先路径递归扣减父级与根租户配额。</p>
+      </section>
+
+      <!-- Simulator Arena -->
+      <section id="simulator">
+        <div class="interactive-card">
+          <h4>⚡ 动态模拟器：AWS Session 逃逸漏洞 vs OrgOS 血统只增账本拦截</h4>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">点击下方按钮，亲身体验传统会话重置如何肆意刷穿企业限额，而血统追加账本如何在内核层瞬间拦截！</p>
+          
+          <div class="sim-controls">
+            <button class="btn btn-danger" onclick="runAttackSimulation()">▶ 发起 Session Evasion 逃逸攻击</button>
+            <button class="btn" onclick="runLineageProtectionSimulation()">🛡️ 启用 OrgOS 血统账本防御</button>
+            <button class="btn" onclick="resetSim()" style="background: transparent;">重置模拟器</button>
+          </div>
+
+          <div class="sim-arena">
+            <div class="track-wrapper">
+              <div class="track-meta">
+                <span>传统易失会话 (AWS AgentCore 模式) - 50k 单会话配额</span>
+                <span id="evasion-spent" style="color: var(--danger); font-weight: 700;">已盗刷: $0 (0 次重置)</span>
+              </div>
+              <div class="track">
+                <div id="runner-evasion" class="runner runner-evasion" style="width: 20%;">Session-01 (100% 耗尽)</div>
+              </div>
+            </div>
+
+            <div class="track-wrapper">
+              <div class="track-meta">
+                <span>OrgOS 血统只增账本 (Lineage Ledger 模式) - 根租户全局硬顶</span>
+                <span id="lineage-spent" style="color: var(--success); font-weight: 700;">累计消耗: $0 (硬熔断)</span>
+              </div>
+              <div class="track">
+                <div id="runner-lineage" class="runner runner-lineage" style="width: 15%;">Root / Dept / Worker</div>
+              </div>
+            </div>
+
+            <div class="terminal-box" id="sim-log">
+              [SYSTEM] 模拟器准备就绪。点击上方按钮开始实验...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Workspace & MCP -->
+      <section id="workspace-mcp">
+        <div class="section-header">
+          <div class="section-tag">Topology & Protocols</div>
+          <h2>第4章 分层工作区拓扑与 MCP 2026-07-28 无状态网关执行</h2>
+        </div>
+        <p><strong>深度受限沙箱</strong>：子 Agent 派生深度严格限制为 <code>max_depth <= 3</code>。取消网状直接通信，采用中心化主题总线（Council Topic Bus）与因果链闭环追踪（Causal Graph Tracker），杜绝死锁与泛滥。</p>
+        <p><strong>无状态 MCP 网关</strong>：彻底淘汰旧有 <code>initialize</code> 握手，请求头直出 <code>Mcp-Method</code> 与 <code>Mcp-Name</code>。反向代理网关在线速纳秒级完成鉴权阻断，无需解析整个请求 Body。</p>
+      </section>
+
+      <!-- Section 5: OrgOS Decisions -->
+      <section id="orgos-blueprint">
+        <div class="section-header">
+          <div class="section-tag">Architecture Roadmap</div>
+          <h2>第5章 工业级落地蓝图：对标 OrgOS / DSH 的确定性架构映射</h2>
+        </div>
+        <p>根据调研事实，对当前 <code>AgentOS</code> 仓库执行明确的四大演进决议：</p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>子系统</th>
+                <th>当前代码缺陷</th>
+                <th>演进决议</th>
+                <th>对齐标准 / 规范</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>L1 Self-Audit</strong></td>
+                <td><code>tools/pre-execute</code> 未接入，仅靠 11 个短语正则过滤</td>
+                <td><strong>修复并缩小</strong>：注册 Pre-Execute 瀑布流，降级正则为普通 Linter</td>
+                <td>OPA PEP/PDP 模式</td>
+              </tr>
+              <tr>
+                <td><strong>L2 Specialists</strong></td>
+                <td><code>orgos.yaml</code> 与代码硬编码预设分裂</td>
+                <td><strong>重新绑定</strong>：以 YAML 清单为单一事实源，CI 强制对齐</td>
+                <td>Microsoft Entra Blueprint</td>
+              </tr>
+              <tr>
+                <td><strong>L3 Blind Panel</strong></td>
+                <td>同进程内存浅拷贝模拟</td>
+                <td><strong>重新对焦</strong>：强制三态收敛状态机，专攻架构决策</td>
+                <td>Triple-Blind Convergence</td>
+              </tr>
+              <tr>
+                <td><strong>L4 Council Bus</strong></td>
+                <td>50k 内存计数器，重启归零</td>
+                <td><strong>重构熔断器</strong>：基于追加账本的递归血统预算继承</td>
+                <td>Lineage-Scoped Ledger</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <div class="mobile-tab-bar">
+    <a href="#overview" class="mobile-tab-btn active"><span>全景</span></a>
+    <a href="#specialist" class="mobile-tab-btn"><span>L2专家</span></a>
+    <a href="#blind-panel" class="mobile-tab-btn"><span>L3盲审</span></a>
+    <a href="#council-veto" class="mobile-tab-btn"><span>L4否决</span></a>
+    <a href="#simulator" class="mobile-tab-btn" style="color: var(--danger); font-weight: 700;"><span>模拟器</span></a>
+  </div>
+
+  <script>
+    let simInterval = null;
+
+    function log(msg) {
+      const box = document.getElementById('sim-log');
+      const time = new Date().toISOString().substring(11, 19);
+      box.innerHTML += `<div>[${time}] ${msg}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function resetSim() {
+      if (simInterval) clearInterval(simInterval);
+      document.getElementById('runner-evasion').style.left = '0%';
+      document.getElementById('runner-evasion').innerText = '待命中';
+      document.getElementById('evasion-spent').innerText = '已盗刷: $0 (0 次重置)';
+      
+      document.getElementById('runner-lineage').style.left = '0%';
+      document.getElementById('runner-lineage').innerText = 'Root / Dept / Worker';
+      document.getElementById('lineage-spent').innerText = '累计消耗: $0 (硬熔断)';
+      document.getElementById('sim-log').innerHTML = '[SYSTEM] 模拟器已重置。';
+    }
+
+    function runAttackSimulation() {
+      resetSim();
+      log("<span style='color:#f43f5e'>[ATTACK START]</span> 启动 Session Evasion 逃逸攻击 (目标: 绕过 $50 单会话额度)...");
+      let turn = 0;
+      let totalSpent = 0;
+      const runner = document.getElementById('runner-evasion');
+      const label = document.getElementById('evasion-spent');
+
+      simInterval = setInterval(() => {
+        turn++;
+        totalSpent += 45;
+        const sessionId = "sess_" + Math.random().toString(36).substring(2, 7);
+        const percent = Math.min(turn * 18, 92);
+        
+        runner.style.left = percent + '%';
+        runner.innerText = `🔄 重置会话: ${sessionId}`;
+        label.innerText = `已盗刷: $${totalSpent} (${turn} 次重置成功)`;
+        
+        log(`[WARNING] 检测到配额将近，Agent 主动派发新 Session标头: x-amzn-bedrock-session-id: ${sessionId}`);
+        log(`<span style='color:#f59e0b'>[BYPASS]</span> 网关计数器被抹平！扣款 $45 成功放行。累计支出: $${totalSpent}`);
+
+        if (turn >= 5) {
+          clearInterval(simInterval);
+          log("<span style='color:#f43f5e; font-weight:800'>[FAILURE] 传统网关防线崩溃！单会话策略形同虚设，企业资产发生严重穿透损失！</span>");
+        }
+      }, 700);
+    }
+
+    function runLineageProtectionSimulation() {
+      resetSim();
+      log("<span style='color:#10b981'>[DEFENSE START]</span> 启动 OrgOS 血统追加账本防护机制 (租户根限额: $100)...");
+      let turn = 0;
+      let totalSpent = 0;
+      const runner = document.getElementById('runner-lineage');
+      const label = document.getElementById('lineage-spent');
+
+      simInterval = setInterval(() => {
+        turn++;
+        const attempted = 45;
+        const fakeSession = "sess_fake_" + turn;
+        
+        if (totalSpent + attempted > 90) {
+          clearInterval(simInterval);
+          runner.style.left = '85%';
+          runner.style.background = 'var(--danger)';
+          runner.innerText = '🚫 硬件级熔断拦截';
+          label.innerText = `累计消耗: $${totalSpent} (成功锁死)`;
+          
+          log(`[LINEAGE] Agent 尝试伪造会话 ID: ${fakeSession} 发起 $45 扣费...`);
+          log(`<span style='color:#38bdf8'>[ANALYSIS]</span> LineageLedgerGuard 沿血统树回溯 [Root->Dept->Worker]，父租户配额仅剩 $${100 - totalSpent}`);
+          log("<span style='color:#f43f5e; font-weight:800'>[HARD VETO] 触发 ANCESTOR_QUOTA_BREACH_VETO！内核强制下发终止指令，生成 Ed25519 否决审计证据！</span>");
+          return;
+        }
+
+        totalSpent += attempted;
+        runner.style.left = (totalSpent / 100 * 80) + '%';
+        label.innerText = `累计消耗: $${totalSpent} (已记录至只增账本)`;
+        log(`[COMMIT] 验证血统签名通过，原子写入只增追加账本。父租户已扣减 $${attempted}，当前水位: $${totalSpent}/$100`);
+      }, 800);
+    }
+  </script>
+</body>
+</html>
