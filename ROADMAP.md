@@ -1,116 +1,97 @@
-# AgentOS vision and roadmap: who can declare the work done?
+# AgentOS vision: verify the handoff, not the conversation
 
 **Strategy proposal · 2026-12-14 · DSH AgentOS (OrgOS)**
 
-Source baseline: [`67a851c`](https://github.com/yhyu13/dsh-agentos/tree/67a851c0d237619868ee4531ee39cde0ba630058). This document proposes a direction, not a release or a claim of runtime readiness.
+**An agent can submit work. It cannot certify its own success.** The person responsible for accepting a change needs to know which requirements were actually met by the artifact in front of them, which objections survived delegation, and who is authorized to decide what remains.
 
-**An agent can submit work. It cannot certify its own success.**
+Start with a read-only report for one engineering handoff that spans a build system, a test service and a restarted agent session. Do not build another agent runtime. If a configured CI check and an attestation verifier answer the same question at lower total effort, use them instead.
 
-Build AgentOS for the maintainer who delegates an engineering task and must decide whether to accept the result. Give that maintainer a short answer tied to the exact revision: what was required, what independent evidence establishes, which objections remain, and who can make the next decision.
+[Run the current demo](USER_MANUAL.md) · [Reproduce the limitations](TECHNICAL_MANUAL.md) · [Engineering handoff](HANDOFF.md)
 
-The long-term goal is to let one person supervise more work without accepting more incorrect outcomes. Start with a single DSH task and an existing CI system. A team should not have to move its agents, builds or reviews into a new platform to try this.
+## 1. Why the first example needed to change
 
-## 1. The first product: a completion report
+A green build on one revision and stale tests on another are already good reasons to require checks against the current commit. That is a case for better CI, not a case for AgentOS. A more demanding test is whether evidence from different systems still describes the *same deliverable* after work changes hands.
 
-Imagine an agent reports that it made Android packaging faster without regressions. The build passed and reviewers agree with the approach. The maintainer still needs to know whether the speedup was measured on the submitted code.
+### PACK-17: one commit, two artifacts, a restarted session
 
-**Illustrative report — task `PACK-17`, revision `r42`, acceptance contract `v3`**
+Illustrative case, not project telemetry. A maintainer wants at least 10% faster Android packaging without a regression or a change to compression. The root contract `v3` pins the baseline, cache conditions, test suite and compression setting. CI builds package `A` from commit `r42`. A child agent sends it to a device lab. A reviewer raises `B7` about the benchmark cache. After the parent restarts, another build from `r42` produces a different package `B`, now offered for acceptance. `A` and `B` abbreviate distinct artifact digests.
 
-| Required claim | Evidence available to the verifier | Verdict |
+| Required fact for package B | Evidence after restart | Proposed result |
 | --- | --- | --- |
-| The target builds | Trusted CI job `build-81`, Android, `r42`, exit 0 | PASS |
-| The regression suite passes | Job `suite-82` passed on `r41`, before the final change | UNKNOWN |
-| Packaging time fell by at least 10% | Candidate run only; no comparable baseline | UNKNOWN |
-| Objection `B7`: cache settings differ | A reviewer requested matching cache conditions; no recheck recorded | OPEN |
+| Build corresponds to `r42` and the approved configuration | Trusted builder attests to B and the pinned configuration | PASS |
+| Regression suite passed on B | The lab signed a passing result for A only | UNKNOWN |
+| At least 10% faster under equivalent conditions | The comparison used a warm cache only for the candidate | UNKNOWN |
+| `B7` was independently resolved | A different child session marked a different objection closed | OPEN |
 
-**Decision: BLOCKED.** Re-run the suite on `r42` and compare baseline and candidate under the same cache conditions. Bring the comparison back to the reviewer for `B7`. Closing `B7` alone cannot prove the speedup. A maintainer need not read the conversation to identify the next action.
+**Decision: BLOCKED by B7.** Send B to the lab, repeat the matched benchmark and request an authorized disposition of B7. Closing B7 alone would leave the evidence `INCOMPLETE`. If the lab later records a valid failure for B, a subsequent green retry must not erase it.
 
-The first version should produce this report from existing evidence, read-only. It should not run a build, merge a pull request or ask another model to guess whether missing tests would pass.
+A CI aggregator could also do this. The product hypothesis is that a reusable task record reduces the work of joining artifact identities, test attempts and non-PR objections across systems. The experiment must include such an aggregator, not compare against an unconfigured repository.
 
-## 2. What makes the problem hard
+## 2. What to adopt and what to test
 
-| Observation | Product decision | What would disprove the bet |
+| Existing mechanism | Use it for | Remaining question |
 | --- | --- | --- |
-| Permission to run a tool says nothing about the result. A successful command can also target the wrong revision. | Check authorization before an action and evidence after it. Keep those verdicts separate. | Existing CI already binds every required claim to the right artifact and reviewers never reconstruct that link. |
-| Delegation splits evidence across sessions, but responsibility stays with the task owner. | Carry the root task, contract and unresolved obligations through every handoff. | A restart or child session can lose an objection or restore spent authority. |
-| More reviewers can produce more reading without resolving a disagreement. | Ask for a specific counterexample or missing test. Track the objection until someone authorized disposes of it. | Panels cost more than deterministic checks without catching additional consequential errors. |
-| A dashboard can agree with the agent and still be wrong. | Derive the report and workbench from the same recorded facts. Never use display state as proof. | The same evidence can yield different acceptance verdicts in CI and the workbench. |
+| [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and an aggregate status check | Require current checks, trusted sources, independent review and resolved conversations | Can the existing aggregator already join lab evidence and objections outside the PR? |
+| [in-toto statements](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) and [SLSA provenance](https://slsa.dev/provenance/v1) | Reuse artifact digests and builder provenance instead of inventing a signature format | Do those statements cover the required tests, complete attempt history and approval scope? Build provenance alone does not establish a speedup. |
+| [LangGraph checkpoints](https://docs.langchain.com/oss/python/langgraph/use-time-travel) and [Mastra approvals](https://mastra.ai/docs/agents/human-in-the-loop) | Workflow recovery and human approval | Does recovery preserve outstanding obligations without re-executing side effects? |
+| [Microsoft Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit) and [AWS AgentCore temporal policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-temporal.html) | Reuse action controls and audit records | Which obligations follow the root task rather than a caller-selected session? |
+| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) (preview) | Simulate policy changes against recorded calls where applicable | Even if all actions were permitted, is the deliverable acceptable? Keep Policy Replay as a diagnostic, not the product identity. |
 
-These are hypotheses about engineering teams, not market findings. The first discovery question is which recent handoff forced a reviewer to reconstruct the truth from scattered logs. If the answer is consistently “none,” do not build another review surface.
+These are publisher descriptions, not a competitive benchmark or evidence of unique functionality. A signed statement can establish who said what about a digest; the maintainer still has to decide which issuers and checks to trust.
 
-## 3. Where existing tools already help
+## 3. What the repository demonstrates today
 
-The earlier roadmap put **Policy Replay** at the center. Keep it as a diagnostic feature, not the product identity. AWS already documents testing proposed rules against recorded calls. The more useful question for AgentOS is whether an allowed sequence of actions actually met a delegated obligation.
+Code baseline [`67a851c`](https://github.com/yhyu13/dsh-agentos/tree/67a851c0d237619868ee4531ee39cde0ba630058); local probes used `b3f2431`, which only added the previous roadmap. The build and 8 unit tests passed. The current CLI generates a fixture snapshot; **there is no live ledger reader, completion verifier or verdict command.** No live DSH host was tested.
 
-| Existing capability, according to its publisher | What to reuse | What AgentOS should add |
+| Component | Evidence and consequence |
+| --- | --- |
+| L1 | [The filter](src/l1-kernel/self-audit.ts#L64-L87) accepts a matching tool with exit code 0 **or** defined output, even `FAILED` with exit code 1. The [plugin](src/plugin/index.ts#L110-L126) registers `agent/pre-step`, not `tools/pre-execute`. Treat this as a hint, not enforcement. |
+| L2 | [orgos.yaml](orgos.yaml#L16-L34) lists 12 absent resource paths and no tool rules. The [three presets](src/l2-preset/expert.ts#L15-L40) are separate code. |
+| L3 | [Fixed drafts](src/l3-panel/blind-panel.ts#L37-L95) are not independent reviewers. Add specialist review only for a concrete objection or consequential judgment. |
+| L4 | The [handler](src/plugin/index.ts#L92-L97) creates a [new council](src/l4-council/council-bus.ts#L29-L92) per vote. Empty votes or `REJECT` alone returned `APPROVED` in a mock host. This is not authorization. |
+| Workbench | The [CLI](src/projection/cli.ts#L28-L83) supplies sample events. The [projector](src/projection/projector.ts#L127-L141) marks a review complete even with no events. The proposed governance slider is not an enforcement control. |
+
+The [project research](https://github.com/yhyu13/agentos-research/blob/b2571e5b65bcce8fc6c218445b3edd3771fa3141/docs/05-orgos-decisions.md) and [Spec 002](specs/002-deterministic-governance-refactor/spec.md) motivate three foundations: a shared record, persistent objections and inherited responsibility. These are engineering hypotheses. Making them visible in a demo does not demonstrate them.
+
+## 4. Proposed acceptance rule — not implemented
+
+Build a separate verifier and evidence adapters, not a larger language filter. Keep the executor, evidence producer, verifier and approval authority distinct. A report cannot authorize a merge, deployment or additional tool access.
+
+1. **Freeze the obligations.** A trusted maintainer pins a nonempty contract, required approvals, verification code, harness and suite digests, benchmark settings and trusted identities outside the executor's write scope. An agent cannot approve a weaker check, skip part of the suite or change the baseline. Authorized changes create a new contract and require reevaluation.
+2. **Authenticate and bind.** The verifier retrieves signed evidence and a complete inventory of attempts directly from trusted services. Validate issuer, signature, allowed signer–builder pair, workflow identity, subject digest, source revision, root task, contract, criterion, environment and validity window. A host-assigned parent link connects child work; a session ID alone is not proof. Reject self-asserted roles. Record references, not secrets or raw prompts, in the report.
+3. **Preserve adverse evidence.** For one subject and frozen contract, any authenticated applicable failure wins over later passes. Only a separately authorized, signed invalidation of a demonstrably faulty run can exclude it; retain the reason and original record. A valid replacement is still required. Missing attempts, an invalid signature, stale inputs, incompatible settings or unresolved record conflicts cannot support a pass. An incomplete history yields `UNKNOWN` unless a valid failure already establishes `FAIL`.
+4. **Carry objections across retries.** An unresolved objection follows the root task until an authorized non-executor human signs a disposition bound to the task, objection ID, contract and current subject. `RESOLVED` needs recheck evidence; `DISMISSED_PEDANTIC` needs a reviewable reason. `CONFIRMED_RISK` remains open. A new subject requires fresh applicable checks and revalidation of prior dispositions. No vote overrides a mandatory failure. Vetoes require explicit authenticated withdrawal by the authorized veto authority.
+5. **Decide in order.** A required `FAIL`, open objection or active veto yields `BLOCKED`. Otherwise a missing or invalid contract, incomplete inventory, `UNKNOWN`, incomplete lineage or missing approval yields `INCOMPLETE`. Only all required checks passing, complete authenticated history, no remaining objections or vetoes and all required independent approvals yield `VERIFIED`. Scope the verdict to the exact subject and evaluation cutoff; a new event requires recomputation before use.
+
+For subjective requirements verify that an authorized person used the agreed rubric, not that their judgment is objectively true. A compromised trusted builder or signer remains outside this guarantee. The system must expose unsupported scopes rather than imply universal coverage.
+
+## 5. Investment decisions
+
+| Stage | Smallest useful deliverable | Continue only when |
 | --- | --- | --- |
-| [LangGraph checkpoints](https://docs.langchain.com/oss/python/langgraph/use-time-travel) and [Mastra approvals](https://mastra.ai/docs/agents/human-in-the-loop) | Workflow execution, pause and resume | Reconstruct the acceptance decision from existing evidence without rerunning a workflow or its side effects. |
-| [Microsoft Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit) and [AWS AgentCore temporal policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-temporal.html) | Policy decisions, action interception and audit inputs | Relate decisions to a root task across delegated sessions. AgentCore documents that a new policy session starts a new count. |
-| [AWS Greenlight for Agents](https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html) (preview) | Historical policy simulation and formal checks where applicable | Explain which task obligations remain unproven even if every tool call was permitted. |
-| [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) | Required checks, review and merge enforcement | Supply one revision-specific check with reasons and evidence links. Leave merge authority with the repository. |
+| M0 · Test the need | A solo maintainer can reconstruct one disputed handoff using protected branches, required head checks, attestations, review resolution and an aggregate check. Record time and gaps. | Before funding a new verifier, recruit a second maintainer. Each must reproduce the same material gap on at least two independent handoffs after configuring the baseline. Otherwise improve CI or stop. |
+| M1 · Establish trustworthy inputs | [T2-01 through T2-04](specs/002-deterministic-governance-refactor/tasks.md#L6-L13): prove host interception, define missing manifest rules and ingest real events separately from samples. | A harmless control executes once when allowed and never when denied. Real evidence is scoped, redacted and distinguishable from fixtures. Both manuals agree with the tested host version and limitations. |
+| M2 · Verify one handoff | One contract, adapters for the builder, lab and objection source, an independent verifier and a read-only report. | Reproduce PACK-17. Reject stale digests, a modified harness, a hidden retry, self-approval, unrelated resolution and an empty contract. Verify one complete positive control deterministically. |
+| M3 · Survive delegation | T2-05 and T2-06: recover open obligations and root resource limits after restart. | Concurrent children cannot overspend an atomic reservation; duplicate events cannot double-charge. Missing parentage cannot restore authority. Restart does not close B7. |
+| M4 · Evaluate adoption | Advisory reports only. Compare with strong alternatives on frozen cases. | A discovery pilot justifies at most a larger evaluation. Never promote this to a required check from the pilot alone. |
 
-This is a comparison of documented capabilities, not a benchmark or a claim of uniqueness. **The cheapest alternative is a CI checklist.** Prefer it when one repository, one revision and one pipeline contain all the evidence. AgentOS must earn its place when the evidence and decisions span tools, agents or restarts.
+The M0 decision governs new product investment, not whether to correct misleading guidance or fix an existing control. Defer a second host, workspace hierarchies and model routing until another team can reuse a proven contract without rewriting its rules.
 
-## 4. What is real at the baseline
+## 6. Test decisions, not agent eloquence
 
-[Spec 002](specs/002-deterministic-governance-refactor/spec.md) is on `main`. Its [task list](specs/002-deterministic-governance-refactor/tasks.md#L6-L13) still lists the implementation work as open. The following is a source inspection, not a live DSH verification.
+**Team-only discovery pilot, not measured results.** The maintainer leading the trial owns enrollment and costs. An independent adjudicator sets the reference decision against frozen criteria and full primary evidence *before* reviewers see any reports. Record uncertain cases separately. If independent staffing is unavailable, restrict work to M0; self-review cannot establish effectiveness.
 
-| Area | What the repository shows | Consequence |
-| --- | --- | --- |
-| L1: evidence and actions | The [evidence check](src/l1-kernel/self-audit.ts#L64-L87) accepts output from a matching tool name. The [plugin](src/plugin/index.ts#L110-L126) registers `agent/pre-step`, not the `tools/pre-execute` boundary described in the [technical manual](TECHNICAL_MANUAL.md#L17-L27). | Treat the filter as a hint. Prove both that a denied action never ran and that a successful result supports the specific claim. |
-| L2: authority | [Declared roles](orgos.yaml#L21-L34) and [TypeScript presets](src/l2-preset/expert.ts#L15-L40) are separate lists. | A manifest edit is not proof of a runtime permission change. Test their agreement. |
-| L3: review | The [panel](src/l3-panel/blind-panel.ts#L37-L85) constructs fixed drafts in one process. | Useful as a fixture, not evidence of independent review. |
-| L4: budget | The [council](src/l4-council/council-bus.ts#L29-L68) uses an in-memory counter and simulated usage. The [vote handler](src/plugin/index.ts#L92-L97) creates a new council on each call. | Do not claim that a task's budget survives a restart or delegation. |
-| Workbench | The [CLI](src/projection/cli.ts#L28-L83) supplies sample events. The projector assigns a [completed review and exit code](src/projection/projector.ts#L127-L141) and a [starting token count](src/projection/projector.ts#L199-L233). | Clearly separate demonstrations from recorded runs. A displayed check is not an attestation. |
+Capture one output and evidence bundle per task for 30 distinct engineering tasks. Do not rerun the agent per arm. A uses normal CI, B adds prompt-based critique of the frozen output, C uses configured protected-branch checks plus attestations and a CI aggregator, D adds the proposed AgentOS report to C. Keep evidence access equal. Report format reveals the arm to the reviewer; only the reference adjudication is blinded.
 
-The [handoff](HANDOFF.md#L33-L42) identifies three foundations: a shared ledger, blocker resolution and inherited responsibility. The [pinned research](https://github.com/yhyu13/agentos-research/blob/b2571e5b65bcce8fc6c218445b3edd3771fa3141/docs/05-orgos-decisions.md) argues against rebuilding commodity infrastructure. The proposal below turns those foundations into one decision a user can verify.
+Minimum staffing: four reviewers plus a separate reference adjudicator. If unavailable, stop at M0. Predeclare a Latin-square rotation: randomize case order within task types, interleave the types, then rotate A/B/C/D by one position across the four reviewers after each case. Each case gets four decisions, one per arm, from different people. Across 120 decisions each reviewer sees each arm seven or eight times and never sees the same case twice. Keep decisions private until collection ends.
 
-## 5. The acceptance rule
+| Measure | Definition and decision use |
+| --- | --- |
+| Wrong acceptance | Maintainer accepted a case the reference required withholding. Report paired case counts, rates over adjudicated attempts and critical escapes. The report cannot change what the agent declared. |
+| False hold vs missing evidence | Count incorrect holds only among fully evidenced, approvable cases. Separately report justified `INCOMPLETE`, erroneous `INCOMPLETE`, abstentions and timeouts. Do not reward withholding every case. |
+| Net supervision | Include per-task contract authoring, review, escalations, evidence recovery and recurring maintenance. Report minutes per case and total person-hours. Separate one-time template, CI and adapter setup but include it in the pilot total. |
+| Total cost | Use predeclared labor rates plus model, runner, storage and integration costs for each arm. Show actual pilot totals and any reuse assumptions separately. Do not substitute token count for cost. |
 
-The [technical manual's blocker rule](TECHNICAL_MANUAL.md#L123-L136) is necessary but insufficient. A task with no objections and no tests would satisfy a blocker-only rule. Require positive evidence as well.
+Before enrollment, freeze the sample, critical-error definitions, time limits, cost rates and expected case volume. For **discovery** only, investigate expansion if D avoids at least two more wrong acceptances than it introduces versus C, with no additional false holds, no critical escape and no increase in mean recurring labor or cost per case. A single critical escape stops expansion. Report paired disagreements, denominators, exclusions and inconclusive cases; if missing decisions could reverse the result, draw no conclusion. One error instead of two is not sufficient.
 
-1. **Agree on the contract before execution.** A maintainer or trusted repository policy names the required claims, acceptable evidence sources, target, thresholds and approval roles. Reject an absent or empty contract. Version changes require authorization and a fresh evaluation; the executor cannot weaken the contract.
-2. **Bind proof to the subject.** Record the root task ID, revision or artifact digest, criterion ID, relevant environment, producer identity, event ID and a durable evidence reference. Verify provenance through a trusted runner or independent reviewer. A pasted log, a model summary or an agent-supplied exit code alone is not sufficient.
-3. **Evaluate each claim.** `PASS` requires matching evidence. `FAIL` means a valid check contradicted the claim. Missing, stale, conflicting or unverifiable evidence is `UNKNOWN` until resolved. Never convert unknown into success. A new revision invalidates dependent results unless an explicit reuse rule proves equivalence.
-4. **Resolve objections by ID.** Keep each objection open until an authorized reviewer records `RESOLVED` with evidence or `DISMISSED_PEDANTIC` with a reason. `CONFIRMED_RISK` stays blocking. A resolution for another task, blocker or superseded revision has no effect. Preserve dissent and any veto; majority agreement is not a substitute for proof.
-5. **Issue a scoped verdict.** A failed required check, open objection or active veto means `BLOCKED`. Otherwise missing evidence, an invalid contract or a missing required approval means `INCOMPLETE`. Only a valid contract with every required check passing, all objections closed and required independent approvals present yields `VERIFIED`. This is a finding about that revision, not permission to deploy it.
-
-For subjective requirements, the evidence may be an authorized person's recorded judgment against a rubric. The verifier checks that the judgment exists and applies; it does not turn taste into a mathematical fact.
-
-### How the three foundations work together
-
-- **Shared record:** the host records ordered, uniquely identified events. Agents, checks and the workbench read permission-appropriate views of those facts. Keep raw prompts and sensitive payloads out of shared reports. An append-only file alone does not authenticate its writers.
-- **Persistent objections:** the workbench shows the failing criterion, owner, affected tasks and next check. Escalate a decision to a person when it needs authority or a trade-off, not on every retry. Never hide an exhausted budget or missing approval behind automated retries.
-- **Inherited responsibility:** the host assigns parentage, not the child. Child permissions cannot exceed the parent's. Reserve budget atomically before work, reconcile actual usage once and charge the root across restarts. Missing parentage must not create a fresh allowance.
-
-The [L1–L4 effort control](USER_MANUAL.md#L22-L31) can add specialist review or a council for higher-risk work. It must never lower mandatory permissions or acceptance criteria. Delay deeper workspace hierarchies and model routing until a simple parent–child handoff works reliably.
-
-## 6. Delivery sequence
-
-These are proposed exit criteria, not dates. Keep [Spec 002's action-boundary priority](HANDOFF.md#L98-L114). Its engineering work and the advisory report solve different problems; shipping one does not certify the other.
-
-| Stage | Deliverable and dependencies | Evidence needed to advance |
-| --- | --- | --- |
-| M0 · Find the failure | Two maintainers each bring a recent, redacted example of disputed completion. Compare against a plain CI checklist. | Identify a material error or repeated manual check the checklist misses. Establish who owns the criteria and which sources are trustworthy. Otherwise stop here. |
-| M1 · Establish trustworthy inputs | T2-01–T2-03: intercept actions and validate role policy. T2-04: ingest real events, keeping fixtures separate. | In a DSH integration test a denied call produces no side effect; an allowed control does. The workbench can point to a real recorded event. A fixture cannot produce a verified report. |
-| M2 · Verify one task | Proposed next spec: one versioned contract, one CI adapter, one independent verifier and one read-only report. No new agent runtime. | Reproduce `PACK-17`. Reject wrong revision, unrelated successful command, missing baseline, self-approval and empty contract. A complete positive case passes. Replaying identical inputs yields identical verdicts and evidence IDs. |
-| M3 · Survive delegation | T2-05 and T2-06 plus a parent–child acceptance test. Persist objections and resource accounting, then repeat after restart. | Duplicate events do not double-charge. Concurrent children cannot overspend. An unrelated decision cannot clear `B7`. A lost parent link cannot expand access. |
-| M4 · Earn adoption | Publish advisory PR reports in a pilot. Compare against existing CI and prompt-based review. | Meet the pilot thresholds below before considering required checks. Keep a way to disable the integration without losing prior decisions. |
-
-**Later, only if justified:** add policy replay to explain how proposed rules would change recorded decisions. Use only facts available at the time. Once a decision diverges, subsequent recorded events cannot establish what would have happened instead. Add a second agent host only after another team can reuse the same contract and verifier without rewriting the rules.
-
-## 7. Measure whether supervision improved
-
-Run a proposed pilot on **30 distinct engineering tasks**, including routine changes, regressions and delegated tasks. Compare the same tasks under A: existing CI and normal agent reporting; B: A plus prompt-based self-review; C: A plus AgentOS. Hold the starting revision, task instructions, model and budget constant. Use isolated runs and rotate reviewer assignments to reduce learning effects. Have an independent maintainer adjudicate the results against frozen criteria without seeing the treatment label.
-
-| Measure | Definition | Proposed threshold for C |
-| --- | --- | --- |
-| False completion | Incorrectly declared complete / all tasks attempted, including incomplete runs | At least 50% lower than A; if A has zero errors, report counts and make no reduction claim |
-| Human verification time | Median active review minutes per attempted task, including escalations | At least 30% lower than A |
-| False holds | Correct deliverables incorrectly withheld / independently correct deliverables | Under 5%; report numerator and denominator |
-| Cost | Total model tokens per attempted task, including reviewers and retries | No more than 15% above A; report infrastructure cost separately |
-| Critical escapes | Accepted tasks with an unresolved critical objection or a failed mandatory check | Zero; halt promotion on the first escape |
-
-Report raw counts, incomplete cases and results by task type for all three groups. An empty denominator is inconclusive. This pilot can reveal failure modes, not establish general reliability. If B performs as well as C at lower cost, keep the simpler approach. If missing evidence dominates, improve capture before adding reviewers. If only one pipeline benefits, ship a narrow CI integration rather than a general platform.
-
-**Next decision:** after M0, select one representative task and write its acceptance contract before implementing another reviewer. The test of AgentOS is whether a maintainer can accept or return that work for the right reason without reconstructing an agent conversation.
+Report setup and all-in totals even though the operating comparison is per case. Estimate break-even cases as `ceil(additional one-time D cost / recurring savings per case vs C)` for positive costs and savings. No added setup means immediate break-even if recurring costs do not rise; no positive savings with added setup means no financial payback. Do not recommend adoption beyond plausible reuse volume. If B or C matches D more cheaply, use the simpler solution. A larger independent study must set its own sample size and safety limits before enforcement.
