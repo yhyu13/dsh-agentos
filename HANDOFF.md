@@ -1,114 +1,56 @@
-# HANDOFF.md — OrgOS / DSH_Plugin Project Handoff
+# AgentOS handoff: reproduce the demo, then test the boundary
 
-**Timestamp:** 2026-12-14 16:15 (GMT+8)  
-**Active Branch:** `feat/spec-002-moats`  
-**Latest Milestone Commit:** `b60d169` (`feat(spec-002): define three moats, spec 002 refactor tasks, and dual-spec projection workbench`)  
-**Workspace Directory:** `C:/Git-repo-AI/6_Dev/DSH_Plugin/AgentOS`  
-**GitHub Repos:**
-- Main Repo: [yhyu13/dsh-agentos](https://github.com/yhyu13/dsh-agentos)
-- Submodule Repo: [yhyu13/agentos-research](https://github.com/yhyu13/agentos-research) (`research/`)
+**2026-12-14 · Code baseline `67a851c` · Documentation review input `b3f2431`**
 
----
+AgentOS (OrgOS on DeepSeek Harness) currently demonstrates governance concepts. It does not certify deliverables or enforce production permissions. The first engineering decision is whether the target DSH host can stop a denied action before the tool runs. The first product decision is whether reviewers repeatedly lose evidence across handoffs despite configured CI. Test these independently.
 
-## 1. Executive Summary & Latest Architecture Pivot
+## Start here
 
-The project is **OrgOS (AgentOS on DeepSeek Harness)** — an adversarial governance agent operating system engineered on the Cordis micro-kernel framework.
+| Reader | Document | Use it for |
+| --- | --- | --- |
+| Operator | [USER_MANUAL.md](USER_MANUAL.md) | Local demo, correct interpretation of counters and safe limits |
+| Integrator | [TECHNICAL_MANUAL.md](TECHNICAL_MANUAL.md) | Compiled plugin probes, current contracts and proposed acceptance tests |
+| Maintainer | [ROADMAP.md](ROADMAP.md) | Product hypothesis, comparison with CI, evidence rules and pilot design |
+| Implementer | [Spec 002 tasks](specs/002-deterministic-governance-refactor/tasks.md) | Open engineering work, not a release checklist already passed |
 
-During the latest engineering cycles, the architecture converged on five foundational pillars:
-1. **Anti-Toasting Self-Healing Council**:
-   - Strictly prohibits popping up ungrounded error toasts to human users before the system has exhausted its internal self-healing hierarchy (L1 code retry -> L2 hypothesis testing -> L3 blind panel convergence).
-   - Only actionable, irreducible business trade-offs (`CONFIRMED_RISK`) are elevated as Decision Packets.
-2. **Governance Effort Slider (L1~L4)**:
-   - A single UI slider allowing users to dial governance effort analogous to LLM "Reasoning Effort" (L1 Solo Kernel 🛡️ -> L2 Dedicated Specialist 🔬 -> L3 Blind Panel ⚖️ -> L4 Council Board 🏛️).
-3. **Multi-Model Hierarchical Matrix (Right Model for Right Job)**:
-   - Fully calibrated to late-2026 frontier models: **Leader Models** (o3, Claude 3.7 Thinking, DeepSeek-R1), **Reviewer Models** (Claude 3.5 Sonnet, GPT-4o, DeepSeek-V3), and **Exec Models** (DeepSeek-V3, Qwen-2.5-Coder-32B, GPT-4o-mini).
-4. **9-Level Hierarchical Sub-Workspaces & Topic Bus**:
-   - Supports recursive sub-workspace tree decomposition up to 9 levels deep.
-   - Enforces Parent Downward Visibility, Sibling Lateral Topic Broadcasts, and Lineage-traced deadlock-free cross-session RPC.
-5. **Living Execution Workbench (`public/index.html`)**:
-   - Responsive, unslopped mobile & desktop visualization displaying the live DAG topology, blocker impact analysis, and immutable session event timeline.
+## Locate the actual checkout
 
----
+Use the checkout containing this file and [package.json](package.json). Do not copy a previous engineer's machine path or assume a branch name. Run these from that root:
 
-## 2. Core Architecture: The Three Moats (Spec 002)
-
-Following teardowns of Microsoft Agent Framework 1.0, Mastra, xAI Grok Bot, and AWS AgentCore, common agent harness features (context compaction, file memory, todo tracking, plan/execute modes) are commoditized. OrgOS focuses on three structural moats:
-
-1. **Moat 1: Dual-Purpose Ledger (`MOAT-1-LEDGER`)**:
-   - *Model-visible means logged*. One append-only stream (`.jsonl`) serves both LLM reasoning context (`getEvents()`) and policy engine evaluation.
-2. **Moat 2: Blocker Convergence (`MOAT-2-BLOCKER`)**:
-   - Replaces endless multi-agent chat debate with tri-state convergence: `RESOLVED`, `CONFIRMED_RISK`, `DISMISSED_PEDANTIC`.
-3. **Moat 3: Lineage-Scoped Enforcement (`MOAT-3-LINEAGE`)**:
-   - Replaces in-memory caller-supplied `sessionId` counters with immutable ancestral tree validation from the persisted ledger, preventing session-reset quota evasion.
-
----
-
-## 3. Current Documentation & Manuals Suite
-
-The project documentation has been fully structured and aligned:
-- **`USER_MANUAL.md`**: Complete user manual covering one-sentence prompt initiation, L1~L4 Governance Slider usage, anti-toasting principles, and 9-level workspace operation.
-- **`TECHNICAL_MANUAL.md`**: Comprehensive technical manual detailing Cordis micro-kernel extension points, `tools/pre-execute` action boundary, heterogeneous model matrix, and Session Topic Bus protocol.
-- **`HANDOFF.md`**: Authoritative engineering transfer specification (this document).
-- **`specs/001-adversarial-council-sdd/`**: Completed v1.0.0 baseline specification and task audit.
-- **`specs/002-deterministic-governance-refactor/`**: In-progress specification defining physical boundary refactoring and moat implementation.
-- **`research/`**: 17k words monograph, 67 primary citations, and 5 ADRs (`research/adr/`).
-
----
-
-## 4. Current Repository State
-
-```
-AgentOS/
-├── .speckit/                    # Governance principles & constitution
-├── .workbuddy/memory/           # Work logs (2026-12-14.md) & curated MEMORY.md
-├── USER_MANUAL.md               # User operation manual (New)
-├── TECHNICAL_MANUAL.md          # In-depth technical architecture manual (New)
-├── HANDOFF.md                   # Engineering handoff document (Updated)
-├── orgos.yaml                   # Single source of truth organizational manifest
-├── cordis.patch.yml             # DSH Cordis patch configuration
-├── package.json                 # Project dependencies & build scripts
-├── public/
-│   ├── index.html               # Responsive Execution Workbench
-│   ├── workbench.state.json     # Live session state snapshot for Spec 002
-│   └── deterministic-gate-animation.html # Visual simulator & comparison
-├── research/                    # Submodule: agentos-research (clean, main @ b6a2bb0)
-│   ├── docs/ (00 to 06)         # Deep research monograph
-│   ├── adr/ (0001 to 0005)      # Architecture decision records
-│   ├── data/ (sources.yaml)     # 67 verified primary citations
-│   └── evidence-network.html    # Interactive D3 evidence network
-├── specs/
-│   ├── 001-adversarial-council-sdd/  # Baseline spec (Completed)
-│   └── 002-deterministic-governance-refactor/ # Active spec (In Progress)
-│       ├── spec.md
-│       ├── plan.md
-│       └── tasks.md
-├── src/
-│   ├── l1-kernel/               # Self-audit & sycophancy filters
-│   ├── l2-preset/               # Scoped agent presets
-│   ├── l3-panel/                # Subagent blind reviews & blocker convergence
-│   ├── l4-council/              # Council bus, veto gates, budget breakers
-│   ├── plugin/index.ts          # Cordis plugin entrypoint (Needs T2-01 hook)
-│   ├── projection/              # deriveWorkbenchGraph pure projection engine
-│   └── types/                   # events.ts, workbench.ts
-└── test/                        # Node test runner suite
+```powershell
+git rev-parse --show-toplevel
+git status --short --branch
+git rev-parse HEAD
+git submodule status
+git ls-tree HEAD research
 ```
 
----
+At review time the local checkout for [PR #1](https://github.com/yhyu13/dsh-agentos/pull/1) was `docs/agentos-vision`; `git merge-base origin/main b3f2431` returned `67a851c`. The [council review](COUNCIL_REVIEW.md) records the objections and dispositions. The research gitlink is [`b2571e5`](https://github.com/yhyu13/agentos-research/tree/b2571e5b65bcce8fc6c218445b3edd3771fa3141), not `b6a2bb0`. A leading `-` in submodule status means it is not initialized locally; the demo does not require it. Treat the checked-out SHA and gitlink as authoritative. No specific model roster, external provider or real host version has been validated for this plugin.
 
-## 5. Pending Tasks & Immediate Next Steps
+## Evidence from the review
 
-According to `specs/002-deterministic-governance-refactor/tasks.md`:
+In a disposable Git archive of `b3f2431`, Windows, Node.js 24.22.3 and npm 11.19.1: locked install with scripts disabled, TypeScript build, all 8 unit tests and sample projection passed. The static service returned HTTP 200; Playwright exercised both filters and the lineage inspector. Reproduce with the [operator steps](USER_MANUAL.md). `npm.cmd run project` replaces a tracked snapshot. Keep generated changes out of documentation PRs.
 
-| Task ID | Description | Priority | File / Location | Complexity |
-| :--- | :--- | :--- | :--- | :--- |
-| **T2-01** | **Wire `tools/pre-execute` waterfall hook** | **P0 (Highest ROI)** | `src/plugin/index.ts:110-127` | ~0.5 - 1 day |
-| **T2-02** | Add invariant tests for physical tool interception | P0 | `test/action-boundary.test.ts` | ~0.5 day |
-| **T2-03** | Refactor L2 to parse `orgos.yaml` manifest as truth | P1 | `src/l2-preset/expert.ts` | ~0.5 day |
-| **T2-04** | Connect Workbench projection engine to live `.jsonl` | P1 | `src/projection/cli.ts` | ~1 - 2 days |
-| **T2-05** | Rebuild L4 budget breaker over persisted lineage ledger | P0 | `src/l4-council/council-bus.ts` | ~2 days |
-| **T2-06** | End-to-end atomic verification across L1-L4 | P0 | `test/` | ~1 day |
-| **T2-07** | Tag release `v1.1.0-moat-baseline` and push | P0 | Git repository | ~0.5 hour |
+| Check | Observed on this baseline | What it means |
+| --- | --- | --- |
+| Fake host registration | Three tools, only `agent/pre-step` | No `tools/pre-execute` registration here. A mock is not a host integration test. |
+| Failed test with nonempty output | L1 accepted the success claim | Tool presence is not evidence of correctness. |
+| Two unrelated proposals | Identical L3 draft arrays | The built-in panel is a fixture, not the independent document review. |
+| Empty votes or a lone `REJECT` | Both returned `APPROVED` | Never connect this verdict directly to deployment or merge. |
+| Five tool calls | Each reported 12,000 simulated tokens | Per-instance accounting is not a durable task limit. |
+| No events or artifacts | L3 node still completed; 42,800 tokens | Workbench status cannot be used as a release check. |
 
-### Recommended Action for Next Execution Turn:
-**Execute T2-01**: Implement the missing `tools/pre-execute` hook in `src/plugin/index.ts`.  
-*Context:* Wire Cordis `ctx.waterfall('tools/pre-execute', ...)` to enforce physical tool filtering based on `orgos.yaml`.
+These counterexamples describe existing behavior. The documentation change fixes no runtime defect. No live DSH execution, independent delivery validator, production policy, release or user pilot is implied.
+
+## Next engineering handoff
+
+1. **Host integration owner — T2-01 and T2-02.** Record the exact host build, event signature and cancellation semantics first. Use a harmless counter tool. Assert one invocation on allow, none on deny or missing identity, and record the decision and observed invocation count. If the hook cannot prevent dispatch, stop and move the check to the host's actual dispatch boundary. Do not substitute a prompt warning.
+2. **Policy owner — T2-03.** The manifest points to 12 absent resources and has no tool rules. Define the minimum schema and a validated role before relying on it. Keep default denial independent of any proposed effort slider.
+3. **Evidence owner — T2-04 and T2-05.** Mark sample data explicitly, scope events to authenticated task lineage, then test deduplication, restart and concurrent reservations. Do not load raw external logs into the current demo page.
+4. **Integration owner — T2-06.** Run host-level controls and the cross-session scenario in the roadmap; retain evidence references, failures, uncovered paths and the matching documentation revision. T2-07 is a separate release decision, not authorized by this handoff.
+
+**Parallel discovery, not a prerequisite for correcting overstated controls:** one maintainer can collect a disputed handoff and attempt to solve it with protected-branch checks and attestations. Require independent replication before funding a new verifier. If ordinary CI suffices, keep the simpler integration.
+
+## Continuity of earlier designs
+
+The original [user guide](https://github.com/yhyu13/dsh-agentos/blob/67a851c0d237619868ee4531ee39cde0ba630058/USER_MANUAL.md) and [technical design](https://github.com/yhyu13/dsh-agentos/blob/67a851c0d237619868ee4531ee39cde0ba630058/TECHNICAL_MANUAL.md) preserve the effort slider, escalation policy, model tiers and workspace bus as design history. They are not operating instructions. Preserve [the constitution](.speckit/constitution.md)'s separation of control, record and display; do not treat a visual state as proof.
