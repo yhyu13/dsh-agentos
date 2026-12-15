@@ -1,18 +1,27 @@
 # AgentOS：使用手册
 
-> 2026-12-14 · 当前可用：已装入独立 DSH profile 的本地 CSV 夹具。后续章节保留 `b3f2431` 历史演示。两者均不是生产审批系统，也不代表真实模型委托已验收。
+> 2026-12-15 · 当前可用：已装入独立 DSH profile 的本地 CSV 夹具。后续章节保留 `b3f2431` 历史演示。两者均不是生产审批系统，也不代表真实模型委托已验收。
 
-本轮原生委托进度见 [Spec 003 工作台](specs/003-native-delegation/workbench.html)。这是单文件只读工程快照，直接打开即可，不是旧版样例，也不是 DSH 控制台。A1 尚未完整验收：不要把默认 DSH profile 用作测试，不要依据离线截图、构建或代码评审认定可以自主执行真实项目。
+本轮原生委托进度见 [工程工作台](https://github.com/yhyu13/dsh-agentos/blob/main/public/workbench.html)（也可在仓库根运行 `npm.cmd run workbench` 后打开本机页面）。这是独立的只读工程快照，不是旧版样例，不是 DSH 控制台，也不是 A1 运行依赖。A1 尚未完整验收：不要把默认 DSH profile 用作测试，不要依据离线截图、构建或代码评审认定可以自主执行真实项目。
 
-## 启动已安装的 AgentOS 本地夹具
+## 在本机验收并启动隔离 DSH 夹具
 
-本机安装保存在 `C:\Users\User\AppData\Local\Temp\kilo\agentos-v1-install-x1svcL\home`，profile 为 `agentos-v1`。从项目根运行以下命令，在本机浏览器打开终端给出的地址。地址含临时登录凭据，只在本机使用，不要复制到报告或发给他人。终端 `Ctrl+C` 停止对应 Web 进程；不会卸载插件。安装路径若被系统清理，则从项目根执行 `npm.cmd run check:dsh-web` 创建并验收一个新隔离实例，并使用新输出的目录。
+先在**包含 `package.json` 的仓库根**准备依赖并运行随仓库提供的无模型验收。`npm.cmd run check:dsh-web` 会创建一个全新的隔离 `DSH_HOME`/`agentos-v1` profile，通过官方 `dsh plugin add` 安装本地包并执行浏览器检查；它不修改默认 profile，不使用模型 provider。终端会打印 `Retained run directory: <目录>`。
 
 ```powershell
-node.exe "C:\Git-repo-AI\DSH_Plugin\dsh-agentos\scripts\install-dsh-v1.mjs" --serve "C:\Users\User\AppData\Local\Temp\kilo\agentos-v1-install-x1svcL"
+npm.cmd ci --ignore-scripts --no-audit --no-fund
+npm.cmd run build
+npm.cmd test
+npm.cmd run check:dsh-web
 ```
 
-在原生会话输入 `/agentos-delegate`，从命令菜单选择它，然后输入 `Fix the duplicate transaction IDs in the CSV exporter. Keep the columns unchanged. Do not push.`。同一会话按显示的 `/agentos-approve` 指令确认范围。**从源码重新安装的 W03 版本**会立即返回 `ACCEPTED`（已接收，不是已验证），允许在同一个输入框使用 `/agentos-status` 查看进度，或在执行中使用 `/agentos-stop`；已完成结果不会被停止改写。上方保留的旧安装路径仍是早期包，若要使用 W03，先运行 `npm.cmd run check:dsh-web` 生成新安装，之后用其 `Retained run directory` 启动。它只修改临时 CSV 夹具，不会调用模型或执行一般项目。**活跃 Web 停止已在无模型夹具中通过，活跃模型对话中的停止尚未验收。** 本地夹具任务控制在进程内，不是 V2 重启恢复功能。
+要再次打开该隔离夹具，把下方 `<Retained run directory>` 替换为上面终端打印的目录后运行；然后在本机浏览器打开终端给出的地址。地址含临时登录凭据，只在本机使用，不要复制到报告或发给他人。终端 `Ctrl+C` 停止对应 Web 进程；不会卸载插件。
+
+```powershell
+node.exe scripts/install-dsh-v1.mjs --serve "C:\path\to\retained-run"
+```
+
+在原生会话输入 `/agentos-delegate`，从命令菜单选择它，然后输入 `Fix the duplicate transaction IDs in the CSV exporter. Keep the columns unchanged. Do not push.`。同一会话按显示的 `/agentos-approve` 指令确认范围。当前夹具会立即返回 `ACCEPTED`（已接收，不是已验证），允许在同一个输入框使用 `/agentos-status` 查看进度，或在执行中使用 `/agentos-stop`；已完成结果不会被停止改写。它只修改临时 CSV 夹具，不会调用模型或执行一般项目。**活跃 Web 停止已在无模型夹具中通过，活跃模型对话中的停止尚未验收。** 本地夹具任务控制在进程内，不是 V2 重启恢复功能。真实模型 A1 仍为 0/5；任何真实调用都需要明确 provider/model、费用上限和受支持最终发送边界。
 
 ## 先判断它能否回答你的问题
 
@@ -37,7 +46,7 @@ npm.cmd run project
 npm.cmd run workbench
 ```
 
-逐条执行，前一步失败就先停。基线编译成功，测试结果为 8 项通过、0 项失败。最后一条命令会保持运行。打开 <http://127.0.0.1:3000/>，结束后回到终端按 `Ctrl+C`。这是本地演示服务，不要暴露给其他机器。
+逐条执行，前一步失败就先停。基线编译成功，当前测试为 55 项通过、0 项失败（包含新增的本地服务安全测试；以实际输出为准）。最后一条命令会保持运行。打开 <http://127.0.0.1:3000/>，结束后回到终端按 `Ctrl+C`。这是本地演示服务，不要暴露给其他机器。
 
 ## 跟着一个风险看完工作台
 

@@ -74,16 +74,25 @@ test('local workbench server refuses cross-origin calls and unsafe legacy file A
   assert.equal(list.status, 403);
 });
 
-test('legacy HtmlWorkbenchService refuses cross-origin and path traversal', async (t) => {
-  const port = await freePort();
+test('legacy HtmlWorkbenchService refuses cross-origin, default-off file APIs and path traversal', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-wb-'));
   fs.writeFileSync(path.join(dir, 'ok.html'), '<p>ok</p>');
-  const service = new HtmlWorkbenchService({ port, workspaceDir: dir });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const lockedPort = await freePort();
+  const locked = new HtmlWorkbenchService({ port: lockedPort, workspaceDir: dir });
+  const lockedUrl = await locked.start();
+  try {
+    const sameOrigin = await fetch(lockedUrl + '/api/workbench/list', { headers: { Origin: lockedUrl } });
+    assert.equal(sameOrigin.status, 403);
+  } finally {
+    await locked.stop();
+  }
+
+  const port = await freePort();
+  const service = new HtmlWorkbenchService({ port, workspaceDir: dir, allowFileApi: true });
   const url = await service.start();
-  t.after(async () => {
-    await service.stop();
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
+  t.after(() => service.stop());
 
   const evil = await fetch(url + '/api/workbench/list', { headers: { Origin: 'https://attacker.example' } });
   assert.equal(evil.status, 403);

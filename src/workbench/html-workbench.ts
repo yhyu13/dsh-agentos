@@ -5,6 +5,7 @@ import path from 'node:path';
 export interface HtmlWorkbenchOptions {
   port?: number;
   workspaceDir?: string;
+  allowFileApi?: boolean;
 }
 
 function isInside(root: string, target: string): boolean {
@@ -40,10 +41,12 @@ export class HtmlWorkbenchService {
   private server: http.Server | null = null;
   private port: number;
   private workspaceDir: string;
+  private allowFileApi: boolean;
 
   constructor(options: HtmlWorkbenchOptions = {}) {
     this.port = options.port || 3030;
     this.workspaceDir = path.resolve(options.workspaceDir || process.cwd());
+    this.allowFileApi = options.allowFileApi ?? process.env.AGENTOS_WORKBENCH_FILES === '1';
   }
 
   public start(): Promise<string> {
@@ -52,6 +55,12 @@ export class HtmlWorkbenchService {
         if (!isLoopbackSameOrigin(req, this.port)) return sendJson(res, 403, { error: 'Forbidden origin' });
 
         const url = new URL(req.url || '/', `http://127.0.0.1:${this.port}`);
+
+        const isFileRoute = url.pathname === '/api/workbench/save'
+          || url.pathname === '/api/workbench/read' || url.pathname === '/api/workbench/list';
+        if (isFileRoute && !this.allowFileApi) {
+          return sendJson(res, 403, { error: 'Legacy workbench file API disabled; set allowFileApi or AGENTOS_WORKBENCH_FILES=1 to opt in' });
+        }
 
         // API 1: Save updated HTML directly back to disk (GrapesJS / Visual Editor sync)
         if (req.method === 'POST' && url.pathname === '/api/workbench/save') {
