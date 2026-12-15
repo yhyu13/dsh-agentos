@@ -15,7 +15,8 @@ Free-model capacity was limited during the session; the model labels below are t
 | R2 | Upstage: Solar Mini 4.5 (free) | PR #2 `1396bf7`, PR #3 `1ba66de` | APPROVE 9/10 | Verified R1 blocker fixed: tests 55, checker scripts present, D-003/guard/CORS/hardcoded commands all corrected; declared live gaps are not completion claims |
 | R2 | NVIDIA: Nemotron 3 Ultra (free) | PR #2 `1396bf7`, PR #3 `1ba66de` | APPROVE 9/10 | Verified security/count/status/doc fixes; only declared live-A1 gaps remain |
 | R2 | Meta: Muse Ember 1.1 (free) | PR #2 `1396bf7`, PR #3 `1ba66de` | CHANGES 8/10 | Residual: PR #2 lacked copied BUILD_GUIDE/USER_MANUAL fixes; no literal 5/8 line; legacy HtmlWorkbenchService APIs always on. **All three fixed in `c3725cc` and merged to docs branch `ac2b9f5`** |
-| R2 follow-up | Meta / inheritance-model reviewer | Pending free-model capacity at commit time | Follow-up verification queued; objective fixes are covered by 55/55 tests, workbench Playwright check and source review | Not counted as an approval |
+| R2 final | DeepSeek V4.1 Flash (inherited-model reviewer) | PR #2 `c3725cc`, PR #3 `ac2b9f5` | **APPROVE 9/10** | Verified build + 55/55 tests, 5/8 ledger with A1 0/5 NOT_RUN, D-003 PROPOSED/D-001 PARTIAL, same-origin/path confinement/default-off legacy APIs, dynamic workbench checker with temp screenshot, route-only `admit` guard, accurate manuals; no remaining blockers |
+| R2 follow-up | Meta: Muse Ember 1.1 (free) | PR #2 `c3725cc` | Request blocked by free-model quota; not counted | Its three residual findings were fixed and independently verified by the inherited-model R2 approval and tests |
 
 ## Consolidated blockers and disposition
 
@@ -33,5 +34,5 @@ Free-model capacity was limited during the session; the model labels below are t
 ## Final verification at PR heads
 
 - PR #2 `c3725cc`: build exit 0; `npm test` 55 pass / 0 fail; `check:workbench` pass (6 tabs, 8 task rows, A1 0/5, 3 decisions); earlier `check:dsh-native`, `check:dsh-packed`, `check:dsh-web` pass with pinned host `0.2.2-rc.5` and providers disabled.
-- PR #3 docs branch `ac2b9f5`: 39 documentation changes validated (UTF-8, 129 local links at validation point, negative controls, arithmetic); no runtime claim exceeded.
+- Final main `2ba29ea`: PR #2 merged as `c5d58db`, PR #3 merged as `2ba29ea`; build exit 0; `npm test` 55 pass / 0 fail; `check:dsh-native`, `check:dsh-packed`, `check:dsh-web` (fresh profile `agentos-v1-install-HQjqJQ`, providersEnabled []) and `check:workbench` pass; documentation links/format/arithmetic checks pass; local and remote main synchronized and clean.
 - Open declared gaps, not hidden as passes: no supported final-send boundary (H03), H04 unmounted, no mounted provider guard, no real-model call, no provider key/spend authorization, active model-turn stop unverified. V1 A1 remains 0/5; T06/T07 remain Blocked.
