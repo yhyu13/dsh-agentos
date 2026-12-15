@@ -1,8 +1,8 @@
 # AgentOS 技术手册：运行边界与验证方法
 
-> 2026-12-14 · 基线 `b3f2431`，运行时代码与 `67a851c` 相同。下文把本地实测、源码行为与目标设计分开。未在真实 DeepSeek Harness（DSH）或 Cordis 宿主中验证。不能用本文证明生产隔离、持久化或发布授权。
+> 2026-12-15 · Spec 003 本地工程检查点；pinned host `@deepseek-ai/dsh@0.2.2-rc.5`。最新证据见 [evidence.md](specs/003-native-delegation/evidence.md) 与 [Spec 003 tasks](specs/003-native-delegation/tasks.md)。**真实模型 A1 仍为 0/5 NOT_RUN，T06/T07 仍 Blocked。** 下文历史反例与目标设计不能当作当前插件能力或生产保证。
 
-**原生接入后续记录。** 上述 SHA 和下文反例均属历史 demo。当前 checkout 基线 `7480400`；Spec 003 将“已安装 CLI”“真实 Cordis/DSH 离线分发”“真实模型与 DSH Web 完整委托”分别记账。见 [证据账](specs/003-native-delegation/evidence.md) 和 [授权/隔离前置条件](specs/003-native-delegation/plan.md#live-run-admission)。离线验证不能证明真人可停止活跃任务、工具面已隔离或用户收到可信结果。
+**原生接入后续记录。** 上述 SHA 和下文反例均属历史 demo。Spec 003 将“已安装 CLI”“真实 Cordis/DSH 离线分发”“真实模型与 DSH Web 完整委托”分别记账。见 [证据账](specs/003-native-delegation/evidence.md) 和 [授权/隔离前置条件](specs/003-native-delegation/plan.md#live-run-admission)。离线验证不能证明真人可停止活跃任务、工具面已隔离或用户收到可信结果。当前 `npm.cmd test` 为 55 项通过；离线 seam 与本地服务安全测试不等于 live A1。
 
 在包含 `package.json` 的项目根目录编译后，运行 `npm.cmd run check:dsh-native -- "<本机 @deepseek-ai/dsh 安装目录>"`；实际目录见证据账。该命令不启动 Web、不读默认 profile、不使用模型。它分别验证真实 DSH/Cordis 包加载与分发，以及预绑定夹具根上的红绿测试、证据和停止后拒绝。追加 `--bad-expectation` 应退出 1。默认插件不注册历史演示工具；仅需复核下文旧工具注册行为时，在已编译入口显式导入 `applyLegacyDemo`，不要使用它承载真实任务。
 
