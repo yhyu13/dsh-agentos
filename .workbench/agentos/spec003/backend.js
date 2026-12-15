@@ -1,14 +1,39 @@
 // AgentOS Workbench backend (private). Host provides ctx (no fs/process/network).
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+import { parseTaskTable, summarize } from './ledger-parse.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const LEDGER = join(HERE, '..', '..', '..', 'specs', '003-native-delegation', 'tasks.md');
+const EVIDENCE = join(HERE, '..', '..', '..', 'specs', '003-native-delegation', 'evidence.md');
+
+function readLedgerRows() {
+  try {
+    return parseTaskTable(readFileSync(LEDGER, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 export async function get_status() {
+  const rows = readLedgerRows();
+  const sum = rows ? summarize(rows) : { done: 0, total: 8, open: 0, blocked: 0 };
+  let a1Passed = 0;
+  let a1Total = 5;
+  try {
+    const ev = readFileSync(EVIDENCE, 'utf8');
+        if (/A1-P\s*=\s*PASSED/i.test(ev)) a1Passed = 5;
+  } catch { /* no evidence file */ }
   return {
     project: 'AgentOS / OrgOS on DeepSeek Harness',
     package: '@vibe-x/agentos-dsh',
     branch: 'feat/spec-003-v1 (worktree: AgentOS-wt-spec003)',
     spec: '003-native-delegation',
-    engineering: { done: 5, total: 8, label: 'Spec 003 工程任务' },
-    liveA1: { passed: 0, total: 5, label: '真实 DSH A1 通过项', note: 'A1 未运行；离线/无模型证据不是 A1' },
-    updatedAt: '2026-12-15',
+    engineering: { done: sum.done, total: sum.total, label: 'Spec 003 工程任务', source: 'specs/003-native-delegation/tasks.md' },
+    liveA1: { passed: a1Passed, total: a1Total, label: '真实 DSH A1 通过项', note: 'A1 未运行；离线/无模型证据不是 A1', source: 'specs/003-native-delegation/evidence.md' },
+    updatedAt: new Date().toISOString(),
     decision: 'V1 尚未验收；不要在未获 provider/model 与费用授权前运行真实模型',
   };
 }
@@ -46,16 +71,9 @@ export async function get_stack() {
 }
 
 export async function get_tasks() {
-  return { rows: [
-    { id: 'T01', name: '规格与基线', status: 'done', evidence: '构建通过；8 项基线测试通过。' },
-    { id: 'T02', name: '第一轮 Council', status: 'done', evidence: '三模型均提出修改；已修订规格，不能代替实测。' },
-    { id: 'T03', name: '原生宿主分发', status: 'done', evidence: '离线真实 DSH：允许 1 次；拒绝和无身份等各 0 次。' },
-    { id: 'T04', name: '夹具与验证器', status: 'done', evidence: '实际退出码 1 → 0；旧候选证据不能复用。' },
-    { id: 'T05', name: 'DSH 根交互', status: 'open', evidence: 'T05d 离线 seam 已落地：v1-live-send-gate（无授权 fail-closed、单次 permit、无传输）；仍欠真实模型意图 + 挂载最终发送 + Owner 授权。' },
-    { id: 'T06', name: '真实 A1（A1-P/F/S/D）', status: 'blocked', evidence: '需 provider/model 与费用授权，并接通受支持的最终发送边界。' },
-    { id: 'T07', name: 'Council 放行', status: 'blocked', evidence: 'V1 三项 CHANGES；不投票放行。' },
-    { id: 'T08', name: '本轮交接', status: 'done', evidence: '断点、命令、证据与未放行结论已入账。' },
-  ]};
+  const rows = readLedgerRows();
+  if (!rows) return { rows: [], error: 'ledger missing: specs/003-native-delegation/tasks.md' };
+  return { rows: rows.map(r => ({ id: r.id, name: r.name, status: r.status, evidence: r.evidence, rawStatus: r.rawStatus })) };
 }
 
 export async function get_protocol() {

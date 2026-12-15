@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | 编译 | `npm run build` | exit 0 |
 | 2 | 单元/回归测试 | `npm test` | 0 fail，记录 pass 数 |
-| 3 | Workbench 验收（改 Workbench 时） | `npm run check:workbench` | exit 0，6 Tab 可切、8 行任务、390px 无溢出 |
+| 3 | Workbench 验收（**仅**改 Workbench 时必需） | `npm run check:workbench` | exit 0：6 Tab 可切、8 行任务、390px 无溢出，且任务行/状态与 `specs/<spec>/tasks.md` 解析结果一致 |
 | 4 | 任务包与证据 | `result.md` + `specs/<spec>/evidence.md` | 每条验收有命令与真实退出码 |
 
 ## 自动 push 规则

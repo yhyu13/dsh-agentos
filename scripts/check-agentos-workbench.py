@@ -21,7 +21,12 @@ def main():
         page.goto(URL)
         expect(page.get_by_role("heading", level=1)).to_be_visible()
         page.wait_for_timeout(600)
-        expect(page.locator("#m-eng")).to_have_text("5 / 8")
+        ledger = (ROOT / "specs" / "003-native-delegation" / "tasks.md").read_text(encoding="utf-8")
+        import re as _re
+        rows_expected = _re.findall(r"^\|\s*(T\d{2})\s*\|[^|]*\|[^|]*\|[^|]*\|\s*([^|]*?)\s*\|\s*$", ledger, _re.M)
+        done_expected = sum(1 for _, st in rows_expected if st.strip().lower() == "done")
+        blocked_expected = sum(1 for _, st in rows_expected if st.strip().lower() == "blocked")
+        expect(page.locator("#m-eng")).to_have_text(f"{done_expected} / {len(rows_expected)}")
         expect(page.locator("#m-a1")).to_have_text("0 / 5")
         expect(page.locator("#decision-cards .card")).to_have_count(3)
         expect(page.locator("#decision-cards")).to_contain_text("D-001")
@@ -41,11 +46,11 @@ def main():
 
         page.locator('[data-tab="tasks"]').click()
         rows = page.locator("#task-body tr")
-        expect(rows).to_have_count(8)
+        expect(rows).to_have_count(len(rows_expected))
         page.locator('button.filter[data-filter="done"]').click()
-        expect(rows.locator("visible=true")).to_have_count(5)
+        expect(rows.locator("visible=true")).to_have_count(done_expected)
         page.locator('button.filter[data-filter="blocked"]').click()
-        expect(rows.locator("visible=true")).to_have_count(2)
+        expect(rows.locator("visible=true")).to_have_count(blocked_expected)
 
         page.locator('[data-tab="stack"]').click()
         expect(page.locator("#stack-tiers table").first).to_be_visible()

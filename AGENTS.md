@@ -15,7 +15,7 @@
 - 唯一沟通面 = Workbench（`public/workbench.html`，`npm run workbench`）：进度、决策、证据写进 Tab 与 `specs/<spec>/tasks.md` / `evidence.md`。
 - 未跑命令不算完成；未在真实宿主验证的能力不得写成已完成；A1 未过不跑真实付费、不进 V2。
 - 一个变更 = 一个从 `origin/main` 切出的分支 + worktree；不直推 `main`。
-- 自动 push 最低门禁：`npm run build` + `npm test` + `npm run check:workbench`（如改动 Workbench）+ `result.md` + 无未解 blocker。
+- 自动 push 最低门禁：`npm run build` + `npm test` + `result.md` + 无未解 blocker。若改动 Workbench，另需 `npm run check:workbench`（校验 Tab 壳**并**校验数据来自 `specs/<spec>/tasks.md` 解析）。
 
 ## 文档目录约定
 

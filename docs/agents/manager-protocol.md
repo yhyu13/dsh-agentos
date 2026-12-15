@@ -40,7 +40,7 @@
    │
    ├─ 1. npm run build           (tsc, 必须 exit 0)
    ├─ 2. npm test                (node --import tsx/esm --test test/*.test.ts, 0 fail)
-   ├─ 3. npm run check:workbench (Playwright 工作台验收，如改动 Workbench)
+   ├─ 3. npm run check:workbench (Playwright 工作台验收，仅当改动 Workbench 时必需)
    ├─ 4. 填 result.md + 更新 evidence.md / tasks.md / Workbench
    │
    └─ 5. 经理（编排者）复核：build+test 绿、无未解 blocker、diff 只含本任务范围
