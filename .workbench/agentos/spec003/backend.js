@@ -24,7 +24,10 @@ export async function get_status() {
   let a1Total = 5;
   try {
     const ev = readFileSync(EVIDENCE, 'utf8');
-        if (/A1-P\s*=\s*PASSED/i.test(ev)) a1Passed = 5;
+    const rows = [...ev.matchAll(/^\|\s*V1\s*\|\s*(A1\.\d)\s*\|[^|]*\|\s*([^|]+?)\s*\|/gm)];
+    if (rows.length === a1Total) {
+      a1Passed = rows.filter(row => /^(pass|passed)$/i.test(row[2].trim())).length;
+    }
   } catch { /* no evidence file */ }
   return {
     project: 'AgentOS / OrgOS on DeepSeek Harness',

@@ -4,7 +4,7 @@
 T05d remains **in progress**; it is not live-authorized. The PR now carries tested offline admission/route seams, an honest Workbench checkpoint, and hardened local server checks. No real-model call was made.
 
 ## 改了什么
-- `.workbench/agentos/spec003/backend.js`: relabelled D-003 as a proposal awaiting owner numeric confirmation; D-001 partial; workbench described as engineering record, not product conversation/A1 dependency.
+- `.workbench/agentos/spec003/backend.js`: relabelled D-003 as a proposal awaiting owner numeric confirmation; D-001 partial; workbench described as engineering record, not product conversation/A1 dependency; A1 badge derives pass count only from evidence rows marked pass.
 - `AGENTS.md`, `docs/agents/manager-protocol.md`: reconciled Workbench snapshot vs DSH conversation and added Agentic Lifestyle docs pointers.
 - `scripts/serve.js`, `src/workbench/html-workbench.ts`, `test/serve-security.test.ts`: same-origin checks, JSON content-type/body limit, legacy file APIs opt-in only (serve.js), confined paths; added security tests for both local services.
 - `scripts/check-agentos-workbench.py`: derives A1/decision assertions from the Workbench API; screenshots default to a temp path.
