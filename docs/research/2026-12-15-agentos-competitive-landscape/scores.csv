@@ -1,0 +1,8 @@
+product,category,product_score,price_score,place_score,promotion_score,4p_total,p4_ue_fit,p4_vision_target,stars_2026_12_15,forks_2026_12_15,license,latest_release,source_ids,score_note
+AgentOS (current),Accountable delegation layer (pre-release),1,5,2,1,9,1,4,0,0,Apache-2.0 package.json / GitHub API null,package 1.0.0 pre-release,S21,"Current evidence only; vision target 4/5 not delivered"
+XAgent,Autonomous research agent framework,3,5,2,3,13,1,,8543,898,Apache-2.0,v1.0.0 2023-11-22,S01;S02,"Last release 2023; research prototype"
+PraisonAI,General multi-agent framework + early-access handover,5,4,4,5,18,2,,10487,1890,MIT,v4.9.1 2026-12-14,S03;S04;S05;S06;S07,"Broadest adjacent threat; Price 4: handover/training EA out of OSS"
+AG2,Protocol-driven multi-agent network/framework,4,5,3,4,16,2,,5129,834,Apache-2.0,v1.4.2 2026-12-13,S08;S09;S10;S11,"WAL/audit/HITL strong; v1 breaking rewrite; AgentOS name collision"
+MetaGPT,SOP software-company multi-agent generation,4,4,2,5,15,1,,71752,9156,MIT,releases list v0.8.2 2025-03-09,S12;S13;S14,"Largest brand/community; Price 4: MGX/Atoms commercial boundary; greenfield not enterprise acceptance"
+Potpie,Context graph for AI-native SDLC,3,4,4,3,14,2,,5816,701,Apache-2.0,v2.0.2 2026-12-09,S17;S18;S19,"Knowledge/retention reference; Price 4 enterprise boundary; not execution gate"
+OpenAgents,Collaboration OS for people and AI agents,4,5,4,4,17,2,,4558,493,Apache-2.0 root / MIT launcher-connector,launcher-v1.1.19 2026-12-03,S20,"Best UI inspiration; horizontal workspace not verification layer"
