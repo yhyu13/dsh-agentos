@@ -2,6 +2,8 @@
 
 Baseline: no 003 items existed at `7480400`; normalized baseline is 0/8 completed. A1 checks are tracked separately. Do not import Spec 001 simulated completion or Spec 002 release work.
 
+**Current status: 5/8 engineering tasks complete (62.5%) — T01–T04 and T08 Done; T05 In progress; T06/T07 Blocked. Live A1: 0/5 NOT_RUN. No task is currently in review; T07 council closure waits on T06.**
+
 | ID | Task | Depends on | Completion evidence | Status |
 |---|---|---|---|---|
 | T01 | Draft V1 spec and plan; establish baseline | — | Scope documented; baseline install, build and tests pass in [evidence](evidence.md) | Done |
