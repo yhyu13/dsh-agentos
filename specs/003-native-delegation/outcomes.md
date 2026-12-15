@@ -2,6 +2,8 @@
 
 **Proposed targets · 2026-12-15 · baseline `3c7a33f` · no measured product uplift yet**
 
+**Evidence boundary:** read the [research review and source records](research/evidence-review.md) and [Agentic Lifestyle operating model](../../AGENTIC_LIFESTYLE.md). No reviewed study directly validates these cutoffs for AgentOS versus ordinary DSH. F1/T1/H1 are stretch hypotheses; H2 is a local pulse question, not NASA-TLX; D1 is an adjustable intake policy, not a cognitive limit; Q1 is a stop rule, not a zero-risk estimate. Keep all six visible and never use the summary ratio to rank people.
+
 **Give a developer back a block of focused work.** They should be able to describe a bounded fix once, authorize its limits, work on something else, then accept a correct change on the first handoff. If the change depends on a judgment only they can make, bring them that decision before doing the wrong work.
 
 The first customer is the maintainer responsible for a change, not the person operating a dashboard. Track **correct first deliveries per human hour** as `60 × qualifying first deliveries / total active person-minutes across all assigned tasks`. Use the scorecard below to explain changes. Do not count agent activity, generated code, green badges or silence as value.
@@ -94,3 +96,18 @@ Measure arrivals, resolved choices, deferrals, oldest age, blocked task-hours an
 | Attention | Owner-day, decision key, arrival, presentation, disposition, affected tasks, blocked intervals, duplicate prompts, interruptions, urgency, after-hours exception, effort rating and missing responses |
 
 Do not store raw prompts, credentials, source data or personal names in the scorecard. The developer should receive the change and its consequences. The team running the experiment owns the accounting.
+
+## 6. Capability checks alongside outcomes
+
+Use [X1–X6](alignment-playbook.md) for human alignment and [M1–M7](coordination-and-memory.md) for coordination and retention. These are proposed evaluation cases, not passing A1 tests. See the [audit and corrections](research/calibration.md) for what was verified against primary material.
+
+Use the same redacted worksheet, not a new agent or a required developer questionnaire. These diagnostics explain a result; none earns credit against a safety failure.
+
+| Capability | Observable on the next handoff | Failure signal |
+| --- | --- | --- |
+| Express · 表达 | One intended outcome, one protected constraint and a counterexample before dispatch. Tag returns caused by misunderstood scope. | More expressions of agreement but no gain in independently correct first candidates. |
+| Judge · 判断 | For consequential decisions, collect a reasoned assessment before revealing the recommendation. Track mistaken acceptance among wrong candidates and mistaken holds among fully evidenced correct ones. | Fewer prompts but more errors, or the maintainer cannot detect a new failure unaided. |
+| Organize · 组织 | One accountable owner per choice, affected requests, latest safe time and action if unanswered. Include reviewer and interruption-recovery minutes; allocate concurrent minutes only once per person. | One user's calm inbox hides another's backlog, delayed risk or off-hours work. |
+| Retain and transfer · 沉淀 | On eligible repeat work, link one prior correction to a held-out check, an excluded case, an owner and a retirement condition. Report recurrence per opportunity and upkeep time. | More stored instructions but unchanged recurrence, excessive maintenance or unsafe reuse. |
+
+Before enrollment, tag difficulty, experience and task type. Pair A/B by original case; report wins in each direction and ties. Record urgent exceptions, new decision arrivals and deferrals even when not shown to users. Any Q1 red-line event pauses expansion. A 20-case screen is not a reliability certificate; see the [worked uncertainty example](research/evidence-review.md).

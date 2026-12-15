@@ -4,6 +4,10 @@
 
 Start here when building the plugin. This is the intended experience, not a statement that it ships today. [Operator reality](USER_MANUAL.md) · [technical probes](TECHNICAL_MANUAL.md) · [engineering handoff](HANDOFF.md) · [investment and pilot criteria](ROADMAP.md).
 
+**Product principle:** [Agentic Lifestyle · 表达、判断、组织、沉淀](AGENTIC_LIFESTYLE.md). Make intent testable, keep judgment independent, organize work around authority and dependencies, and turn corrections into checks for the next task. Keep evidence of learning and accountability, not just output volume. Read the [research and contrary findings](specs/003-native-delegation/research/evidence-review.md) before claiming measurable gains.
+
+**Route by audience.** The lead uses the [human alignment playbook](specs/003-native-delegation/alignment-playbook.md) to turn ambiguous language into examples and an agreement. Workers exchange scoped [technical handoffs](specs/003-native-delegation/coordination-and-memory.md), not user tutorials. Read the [glossary](CONTEXT.md) only for disputed terms. These are design contracts, not new host capabilities.
+
 **Start V1 with the [delegation experience and outcome scorecard](specs/003-native-delegation/outcomes.md).** The first useful result is a correct change accepted without coaching. Measure first delivery, elapsed time and human attention together. The Friday walkthrough below describes later capabilities; in V1 only the exporter selector is writable, never its protected tests.
 
 ## The promise
