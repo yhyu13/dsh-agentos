@@ -1,0 +1,22 @@
+id,title,url,type,checked,credibility,recency,bias,role
+S01,XAgent SourceForge mirror,https://sourceforge.net/projects/xagent.mirror/,mirror,2026-12-15,3,3,2,confirms mirror and user link
+S02,XAgent GitHub,https://github.com/OpenBMB/XAgent,primary-repo,2026-12-15,4,3,2,autonomous agent framework evidence
+S03,PraisonAI SourceForge mirror,https://sourceforge.net/projects/praisonai.mirror/,mirror,2026-12-15,3,4,2,confirms mirror
+S04,PraisonAI GitHub,https://github.com/MervinPraison/PraisonAI,primary-repo,2026-12-15,4,5,2,broad offline agent framework
+S05,PraisonAI Approval docs,https://praison.ai/docs/features/approval/,official-docs,2026-12-15,4,5,3,tool approval gate evidence
+S06,PraisonAI HITL Review docs,https://praison.ai/docs/features/human-in-the-loop-review/,official-docs,2026-12-15,4,5,3,task-output human review evidence
+S07,PraisonAI Task handover,https://praison.ai/docs/guides/task-handover-early-access/,official-docs,2026-12-15,4,5,3,regulated-team handover early access
+S08,AG2 SourceForge mirror,https://sourceforge.net/projects/ag2.mirror/,mirror,2026-12-15,3,4,2,confirms mirror
+S09,AG2 GitHub,https://github.com/ag2ai/ag2,primary-repo,2026-12-15,4,5,2,Open-Source AgentOS positioning
+S10,AG2 approval_required docs,https://docs.ag2.ai/docs/user-guide/tools/approval_required/,official-docs,2026-12-15,4,5,3,tool approval and HITL semantics
+S11,AG2 Network overview,https://docs.ag2.ai/docs/user-guide/network/overview/,official-docs,2026-12-15,4,5,3,Hub WAL audit and governance primitives
+S12,MetaGPT SourceForge mirror,https://sourceforge.net/projects/metagpt.mirror/,mirror,2026-12-15,3,2,2,old geekan mirror
+S13,MetaGPT GitHub,https://github.com/FoundationAgents/MetaGPT,primary-repo,2026-12-15,4,3,2,SOP software company framework
+S14,MetaGPT paper,https://arxiv.org/abs/2308.00352,academic-paper,2026-12-15,5,3,3,ICLR 2024 oral SOP evidence
+S15,GitHub topic multi-agent-systems,https://github.com/topics/multi-agent-systems,directory,2026-12-15,3,5,3,discovery 8502 repos
+S16,AIMultiple open-source AI agents,https://aimultiple.com/open-source-ai-agents,directory,2026-12-15,2,4,2,discovery list
+S17,potpie-ai/AI-COSS GitHub,https://github.com/potpie-ai/AI-COSS,curated-list,2026-12-15,2,1,2,user link is a list not product
+S18,Potpie Agentic COSS blog,https://potpie.ai/blog/agentic-coss-2025,vendor-blog,2026-12-15,2,3,2,explains list context
+S19,Potpie GitHub,https://github.com/potpie-ai/potpie,primary-repo,2026-12-15,4,5,2,source-linked context graph
+S20,OpenAgents GitHub,https://github.com/openagents-org/openagents,primary-repo,2026-12-15,4,5,2,UI and collaboration inspiration
+S21,AgentOS internal evidence (local main b4cd171),local:ROADMAP.md;AGENTIC_LIFESTYLE.md;specs/003-native-delegation/tasks.md,internal,2026-12-15,3,5,4,own product thesis and current limits

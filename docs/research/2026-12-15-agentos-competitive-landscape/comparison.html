@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentOS 竞争格局与定位 — 2026-12-15</title>
+<style>
+  :root{
+    --paper:#f4f0e6; --paper2:#fbf8f1; --ink:#17212b; --muted:#5c6670; --line:#d8d1c3;
+    --rust:#a94a2b; --teal:#1c6565; --gold:#9a6a17; --blue:#2f5d8a; --gray:#8d99a5;
+    --green:#246b46; --red:#9e2f2f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#d9d4c8;color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  body{padding:14px 0 28px}
+  .top{width:min(1240px,calc(100vw - 36px));margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#26303a;font-size:13px}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:.02em}
+  .nav{display:flex;align-items:center;gap:8px}
+  .nav button{border:1px solid #9e9788;background:#fbf8f1;color:#17212b;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:13px}
+  .nav button:hover{background:#fff}
+  #counter{font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+  .slide{width:min(1240px,calc(100vw - 36px));margin:0 auto;background:var(--paper2);border:1px solid #bdb6a6;box-shadow:0 12px 28px rgba(0,0,0,.12);padding:28px 36px 24px;display:none;min-height:770px;max-height:820px;overflow:hidden;position:relative}
+  .slide.active{display:flex;flex-direction:column;gap:10px}
+  .slide:after{content:"";position:absolute;left:0;top:0;width:8px;height:100%;background:var(--accent,var(--rust))}
+  .kicker{color:var(--rust);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;margin:2px 0 6px;letter-spacing:-.01em}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:28px;line-height:1.2;margin:0 0 4px}
+  h3{font-size:15px;margin:0 0 5px}
+  p{line-height:1.45;margin:0 0 6px;font-size:14px}
+  .lead{font-size:16px;line-height:1.45;color:#273542}
+  .small{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .card{border:1px solid var(--line);background:#fffdf7;padding:11px 13px;border-radius:4px}
+  .card.tint{background:#f4ecdf}
+  .callout{border-left:4px solid var(--rust);background:#f8e9de;padding:9px 12px;font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .chip{border:1px solid var(--line);background:#fff;color:#33414e;padding:3px 8px;border-radius:999px;font-size:11.5px;white-space:nowrap}
+  .tag{font-size:11px;border:1px solid currentColor;padding:1px 6px;border-radius:3px;color:var(--teal)}
+  ul{margin:3px 0 0 18px;padding:0}
+  li{font-size:13px;line-height:1.4;margin:0 0 4px}
+  .quote{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.35;font-style:italic;border-left:3px solid var(--teal);padding:4px 0 4px 11px;color:#1d3940}
+  .quote .src{display:block;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px}
+  .source-list{font-size:11px;color:#5c6670;margin-top:4px}
+  .source-list a{color:#1c5b7a}
+  .chart{width:100%}
+  .chart svg{display:block;width:100%;height:auto}
+  .product-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .scorebox{border:1px solid var(--line);background:#fff;padding:7px 10px;min-width:150px;text-align:right}
+  .scorebox b{font-family:Georgia,serif;font-size:25px;display:block}
+  .scorebox span{font-size:11px;color:var(--muted)}
+  table{border-collapse:collapse;width:100%;font-size:11.5px;line-height:1.32}
+  th,td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}
+  th{background:#ece5d8;color:#25323d;font-size:11px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .verdict{font-size:17px;line-height:1.42;font-weight:600;background:#17212b;color:#f8f3e8;padding:13px 16px;border-radius:4px}
+  .red{color:var(--red)} .green{color:var(--green)} .gold{color:var(--gold)} .teal{color:var(--teal)} .muted{color:var(--muted)}
+  .pill{display:inline-block;padding:1px 6px;border-radius:3px;background:#eae2d3;font-size:11px;margin-right:4px}
+  .chart-note{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .foot{position:absolute;right:36px;bottom:14px;font-size:10.5px;color:#7a806f}
+  .cover-rule{height:3px;background:var(--rust);width:80px;margin:6px 0 12px}
+  .cover-grid{display:grid;grid-template-columns:1.4fr .9fr;gap:22px;flex:1}
+  .cover-side{border-left:1px solid var(--line);padding-left:18px;font-size:12.5px;line-height:1.5}
+  .cat-card{border:1px solid var(--line);background:#fffdf7;padding:10px;min-height:112px}
+  .cat-card h3{font-family:Georgia,serif;font-size:16px;color:var(--teal)}
+  .cat-card p{font-size:12px;margin:0}
+  .bar-label{font-size:11px}
+  .matrix td:first-child{font-weight:600;white-space:nowrap}
+  .nowrap{white-space:nowrap}
+  @media (max-width:900px){
+    .slide{padding:22px 22px 20px;max-height:none;min-height:0}
+    .cover-grid,.grid2,.grid3,.grid4{grid-template-columns:1fr}
+    h1{font-size:31px}.foot{position:static;margin-top:auto}
+  }
+  @media print{body{background:#fff;padding:0}.top{display:none}.slide{display:flex!important;page-break-after:always;box-shadow:none;max-height:none;min-height:0;border:0;margin:0 auto 12px}}
+  @media (max-width:760px){.slide{overflow:auto}.slide table{min-width:720px}.product-head{flex-direction:column}.scorebox{text-align:left}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">AgentOS competitive landscape · 2026-12-15</div>
+  <div class="nav">
+    <button id="prev" aria-label="previous slide">← 上一页</button>
+    <span id="counter">1 / 14</span>
+    <button id="next" aria-label="next slide">下一页 →</button>
+  </div>
+</div>
+<main id="deck"></main>
+<script>
+const PRODUCTS = {
+  agentos: {
+    name:'AgentOS (当前证据)', short:'AgentOS', color:'#8a5a44', cat:'Accountable delegation layer（pre-release）',
+    scores:[1,5,2,1], total:9, p4:1, targetP4:4, stars:0, forks:0,
+    license:'Apache-2.0 (package.json); GitHub API license null', release:'package 1.0.0 · pre-release fixture', pushed:'2026-12-15',
+    quote:'“An agent can submit work. It cannot certify its own success.”',
+    quoteSrc:'ROADMAP.md · S21',
+    strengths:['观点最聚焦：独立完成证据 + 人类对承重墙决策负责。','DSH 原生插件、验证账本、55/55 本地测试与可审计 workbench。','已有对齐/协作/沉淀设计文档与非规范性评估框架。'],
+    weaknesses:['Live A1 **0/5 NOT_RUN**；5/8 工程任务完成（62.5%）。','无 provider key / 费用授权；离线 guard 已有，但 mounted supported final-send seam 缺位（H03/H04）。','0★ / 0 forks；无 Perforce/UE 原生集成；无外部试点。'],
+    lesson:'借：把“验证通过 ≠ 可发布 ≠ 人已接受”写死进协议；避：在 live A1/P4 证明前扩张成平台。',
+    sources:'S21'
+  },
+  xagent: {
+    name:'XAgent', short:'XAgent', color:'#3e6f8f', cat:'通用自治 Agent 框架 · 研究原型',
+    scores:[3,5,2,3], total:13, p4:1, stars:8543, forks:898,
+    license:'Apache-2.0', release:'v1.0.0 · 2023-11-22', pushed:'2026-07-31',
+    quote:'“Our goal is to create a super-intelligent agent that can solve any given task!”',
+    quoteSrc:'XAgent README · S02',
+    strengths:['Dispatcher / Planner / Actor 三层结构清晰，支持多步任务。','ToolServer 在 Docker 中提供 shell/文件/浏览器/Python 工具隔离。','有 AskForHumanHelp 与真实任务人类偏好评测叙事。'],
+    weaknesses:['最新 release 仍为 2023-11；README 自述仍处早期阶段。','未查到强制审批门、完成契约或可审计证据链。','通用自治优先；无 P4/UE 或企业交付治理证据。'],
+    lesson:'借：Docker 隔离与 Planner/Actor 分离；避：把“能自动完成”当作“可验收”。',
+    sources:'S01（镜像）· S02'
+  },
+  praisonai: {
+    name:'PraisonAI', short:'PraisonAI', color:'#2d7c5b', cat:'通用多 Agent 框架 + 企业 early-access handover',
+    scores:[5,4,4,5], total:18, p4:2, stars:10487, forks:1890,
+    license:'MIT', release:'v4.9.1 · 2026-12-14', pushed:'2026-12-15',
+    quote:'“AI agents that run on your own computers, even fully offline.”',
+    quoteSrc:'PraisonAI README · S04',
+    strengths:['范围最广：Agents/Teams/Flows、Bot、Code、MCP、Train、本地/离线模型。','审批体系成熟：默认 gate 危险工具、拒绝即不执行、diff preview、guardrails、回放。','任务输出 human review + bounded retry；企业 handover 早期访问含 exam/命名审批/回滚/密封 diary。'],
+    weaknesses:['范围极大、发布极快，默认行为曾多次修补，升级/稳定性风险高。','handover 属 early access，不在开源包中；不能当作当前 OSS 能力。','通用框架而非 DSH/Perforce/UE 交付验收层。'],
+    lesson:'必须借：fail-closed 审批、diff preview、拒绝反馈、bounded retry、offline 立场；不能把“有审批”当差异化。',
+    sources:'S03（镜像）· S04 · S05 · S06 · S07'
+  },
+  ag2: {
+    name:'AG2', short:'AG2', color:'#5a5a9a', cat:'协议驱动的多 Agent 网络/框架（前 AutoGen）',
+    scores:[4,5,3,4], total:16, p4:2, stars:5129, forks:834,
+    license:'Apache-2.0', release:'v1.4.2 · 2026-12-13', pushed:'2026-12-14',
+    quote:'“AG2: Open-Source AgentOS for AI Agents”',
+    quoteSrc:'AG2 README · S09',
+    strengths:['Network：Hub + typed channels + WAL + audit log + per-agent governance rules。','approval_required fail-closed；超时/无 hook 不执行；子任务不继承 always 授权。','HumanClient、durable messaging、协议化异步架构，适合可审计多 Agent 研究/基础设施。'],
+    weaknesses:['v1.0 是破坏性重写，classic 拆到独立仓；迁移和心智负担高。','“Open-Source AgentOS”直接占用 AgentOS 检索词。','提供网络/协议底座，不是企业交付完成验证产品。'],
+    lesson:'借：WAL/audit、保留键防远程预批、超时与子任务隔离语义；避：与其在通用 AgentOS 名称/网络上正面竞争。',
+    sources:'S08（镜像）· S09 · S10 · S11'
+  },
+  metagpt: {
+    name:'MetaGPT', short:'MetaGPT', color:'#a35d2b', cat:'SOP 驱动的软件公司多 Agent 生成框架',
+    scores:[4,4,2,5], total:15, p4:1, stars:71752, forks:9156,
+    license:'MIT', release:'releases 列表 v0.8.2 · 2025-03-09', pushed:'2026-01-21',
+    quote:'“First AI Software Company, Towards Natural Language Programming” / “Code = SOP(Team)”',
+    quoteSrc:'MetaGPT README · S13 · S14',
+    strengths:['最强品牌与社区：71.8k★；ICLR 2024 Oral 学术背书。','角色化 SOP 清晰：PM/架构/项目经理/工程师/QA，产出 PRD/设计/代码。','MIT、文档与示例丰富，适合 greenfield 演示与教育。'],
+    weaknesses:['面向新需求生成，不是既有企业仓库的交付/验收治理层。','最后列出 release 2025-03；后续主要是提交而非新功能版本。','未查到强制审批/审计/证据链；多角色文档与 token 开销重。'],
+    lesson:'借：用清晰角色/SOP 解释分工；避：把每个小任务变成多角色文档工厂。',
+    sources:'S12（镜像）· S13 · S14'
+  },
+  potpie: {
+    name:'Potpie', short:'Potpie', color:'#2a6f7a', cat:'AI Native SDLC 的 Context Graph',
+    scores:[3,4,4,3], total:14, p4:2, stars:5816, forks:701,
+    license:'Apache-2.0', release:'v2.0.2 · 2026-12-09', pushed:'2026-12-15',
+    quote:'“The graph links code to the decisions, past fixes, owners, and conventions behind it, and each fact keeps a reference to its source.”',
+    quoteSrc:'Potpie README · S19',
+    strengths:['核心聚焦：机器本地 context graph，源引用可追溯。','Claude Code / Codex / Cursor / OpenCode 读写闭环。','集成 GitHub / Linear / Jira / Confluence，活跃维护。'],
+    weaknesses:['上下文/知识层，不是执行验收或权限门。','检查到的 README 集成表无 Perforce / Unreal。','产品边界窄但正与 AgentOS “沉淀”愿景重叠。'],
+    lesson:'借：source-referenced graph、机器本地、任务前后读写；不要重造通用 Wiki/graph。',
+    sources:'S17（你给的 AI-COSS 其实是清单）· S18 · S19'
+  },
+  openagents: {
+    name:'OpenAgents', short:'OpenAgents', color:'#8b4b6b', cat:'人与 AI Agent 的协作 OS（UI 灵感）',
+    scores:[4,5,4,4], total:17, p4:2, stars:4558, forks:493,
+    license:'Apache-2.0 root; launcher/connector MIT', release:'launcher-v1.1.19 · 2026-12-03', pushed:'2026-12-15',
+    quote:'“The collaboration OS for people and AI agents.”',
+    quoteSrc:'OpenAgents README · S20',
+    strengths:['UI 完整：threads、shared browser、approval before publishing、Knowledge、Issues、Routines/Workflows。','多 Agent 连接器；支持 Claude Code、Codex、OpenCode，含 DeepSeek Harness (preview)。','活跃且开源：Apache-2.0 root，hosted + self-host。'],
+    weaknesses:['横向协作工作区，不是独立完成验证/P4/UE 交付层。','“review changes before they ship” 是审批 UX，不是 artifact-bound verdict。','较新项目（2025-03 创建），治理深度需单独核验。'],
+    lesson:'作为 UI 模板：线程内审批、知识卡片、任务归属、routine；AgentOS 不做通用 workspace，做可验证的 DSH 交付层。',
+    sources:'S20'
+  }
+};
+const DIMS=['Product','Price','Place','Promotion'];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function svgText(x,y,t,cls='',anchor='start',size=11,weight=400,fill='#273542'){
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(t)}</text>`;
+}
+function grouped4P(p){
+  const w=470,h=214,left=42,right=10,top=34,bottom=38;
+  const max=5, gw=(w-left-right)/4, bw=14;
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(p.short)} 4P vs AgentOS">`;
+  s+=svgText(left,15,'4P 评分（0–5，分析师判断）', '', 'start', 11, 600);
+  s+=`<rect x="${w-154}" y="5" width="9" height="9" fill="${p.color}"/>`+svgText(w-141,14,p.short,'', 'start',10,400);
+  s+=`<rect x="${w-82}" y="5" width="9" height="9" fill="#9aa7b4"/>`+svgText(w-69,14,'AgentOS','', 'start',10,400);
+  for(let i=0;i<=5;i++){
+    const y=top+(h-top-bottom)*(1-i/max);
+    s+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#e2dbcc" stroke-width="1"/>`;
+    s+=svgText(left-6,y+3,String(i),'', 'end',9,400,'#69737d');
+  }
+  DIMS.forEach((d,i)=>{
+    const cx=left+gw*i+gw/2;
+    const v1=p.scores[i], v2=PRODUCTS.agentos.scores[i];
+    const h1=(h-top-bottom)*v1/max, h2=(h-top-bottom)*v2/max;
+    s+=`<rect x="${cx-bw-2}" y="${h-bottom-h1}" width="${bw}" height="${h1}" fill="${p.color}" rx="1"/>`;
+    s+=`<rect x="${cx+2}" y="${h-bottom-h2}" width="${bw}" height="${h2}" fill="#9aa7b4" rx="1"/>`;
+    s+=svgText(cx-bw/2-2,h-bottom-h1-3,String(v1),'', 'middle',10,600,p.color);
+    s+=svgText(cx+bw/2+2,h-bottom-h2-3,String(v2),'', 'middle',10,500,'#59636e');
+    s+=svgText(cx,h-21,d,'', 'middle',11,500);
+  });
+  s+=svgText(left,h-4,'Product / Price / Place / Promotion · AgentOS 当前 = 灰', '', 'start',9,400,'#69737d');
+  s+=`</svg>`;
+  return s;
+}
+function p4Chart(p){
+  const w=470,h=154,left=120,right=38,top=28,rowH=31;
+  const rows=[
+    {label:p.short, v:p.p4, color:p.color, note:'当前证据'},
+    {label:'AgentOS 当前', v:1, color:'#8d99a5', note:'当前证据'},
+    {label:'AgentOS 愿景目标', v:4, color:'#c8b79e', note:'未交付'},
+  ];
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="P4/UE delivery fit">`;
+  s+=svgText(6,13,'P4/UE delivery fit（0–5）', '', 'start', 11, 600);
+  s+=svgText(w-6,13,'虚线=3分白空间门槛', '', 'end', 9, 400,'#69737d');
+  const x0=left, bw=w-left-right;
+  rows.forEach((r,i)=>{
+    const y=top+i*rowH, bh=15, valW=bw*r.v/5;
+    s+=svgText(x0-7,y+bh-3,r.label,'', 'end',11,500);
+    s+=`<rect x="${x0}" y="${y}" width="${bw}" height="${bh}" fill="#ece6da"/>`;
+    if(r.note==='未交付') s+=`<rect x="${x0}" y="${y}" width="${valW}" height="${bh}" fill="none" stroke="${r.color}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    else s+=`<rect x="${x0}" y="${y}" width="${valW}" height="${bh}" fill="${r.color}" rx="1"/>`;
+    s+=svgText(x0+valW+5,y+bh-3,r.v+' / 5 '+' · '+r.note,'', 'start',10,500,'#4d5863');
+  });
+  const tx=x0+bw*3/5;
+  s+=`<line x1="${tx}" y1="${top-3}" x2="${tx}" y2="${top+3*rowH-10}" stroke="#a94a2b" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s+=svgText(6,h-5,'借：PraisonAI 2 · AG2 2 · Potpie 2 · OpenAgents 2；无产品≥3', '', 'start',9,400,'#69737d');
+  s+=`</svg>`;
+  return s;
+}
+function hbars(items,max,width=500,rowH=28,left=130){
+  const h=items.length*rowH+26, bw=width-left-60;
+  let s=`<svg viewBox="0 0 ${width} ${h}" role="img" aria-label="bar chart">`;
+  items.forEach((it,i)=>{
+    const y=14+i*rowH, vw=Math.max(0,bw*it.v/max);
+    s+=svgText(left-7,y+13,it.label,'', 'end',11,it.v===0?500:600,'#273542');
+    s+=`<rect x="${left}" y="${y+3}" width="${bw}" height="15" fill="#ece5d8"/>`;
+    s+=`<rect x="${left}" y="${y+3}" width="${vw}" height="15" fill="${it.color}" rx="1"/>`;
+    s+=svgText(left+bw+5,y+15,it.note??String(it.v),'', 'start',10,600,'#33414e');
+  });
+  s+=`</svg>`; return s;
+}
+const SLIDES=[];
+function pushSlide(title,kicker,body,opts={}){
+  SLIDES.push({title,kicker,body,accent:opts.accent||'#a94a2b'});
+}
+function productSlide(id,kicker){
+  const p=PRODUCTS[id];
+  return `
+  <div class="product-head">
+    <div><div class="kicker">${esc(kicker)}</div><h2>${esc(p.name)}：${esc(p.cat)}</h2></div>
+    <div class="scorebox"><b>${p.total}<span style="font-size:13px;display:inline">/20</span></b><span>4P 分析师总分</span></div>
+  </div>
+  <div class="chips">${[p.stars.toLocaleString()+'★',p.forks.toLocaleString()+' forks',p.license,p.release,'pushed '+p.pushed].map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+  <div class="grid2" style="grid-template-columns:1.02fr .98fr;gap:16px;min-height:0">
+    <div>
+      <div class="chart">${grouped4P(p)}</div>
+      <div class="chart" style="margin-top:2px">${p4Chart(p)}</div>
+      <div class="source-list">来源：${esc(p.sources)} · 完整引文与局限见 <a href="sources.csv">sources.csv</a> · 分数为可争议的分析师判断</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="quote">${esc(p.quote)}<span class="src">${esc(p.quoteSrc)}</span></div>
+      <div class="grid2" style="gap:10px">
+        <div class="card"><h3 class="green">优势 / 管理强项</h3><ul>${p.strengths.map(x=>`<li>${x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</li>`).join('')}</ul></div>
+        <div class="card"><h3 class="red">劣势 / 风险</h3><ul>${p.weaknesses.map(x=>`<li>${x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</li>`).join('')}</ul></div>
+      </div>
+      <div class="callout"><b>对 AgentOS：</b>${p.lesson}</div>
+    </div>
+  </div>`;
+}
+// 1 Cover
+pushSlide('AgentOS 竞争格局：不要把“可完成”当“可验收”','2026-12-15 · competitive landscape / decision brief',`
+  <div class="cover-rule"></div>
+  <div class="cover-grid">
+    <div>
+      <h1>不要做另一套<br>通用 Agent 框架</h1>
+      <p class="lead">AgentOS 的可辩护楔子只有一个：<b>evidence-gated、human-accountable completion for engineering delivery</b>，先在 DeepSeek Harness 证明，再证明 Perforce/Unreal 适配。它目前仍未证明自己。</p>
+      <div class="verdict">An agent can submit work. It cannot certify its own success.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
+        <div class="card tint"><b>4P 竞争面</b><p class="small">PraisonAI 18/20、OpenAgents 17/20、AG2 16/20、MetaGPT 15/20；AgentOS 当前 9/20。Price 仅表示 license 边界，不是完整 TCO 排名。</p></div>
+        <div class="card tint"><b>P4/UE 白空间</b><p class="small">样本中无一 ≥3/5；AgentOS 当前也只有 1/5，愿景 4/5 未交付（只覆盖已检查公开文档，不含全部 CI/P4 厂商）。</p></div>
+        <div class="card tint"><b>最急的证据缺口</b><p class="small">Live A1 0/5 (NOT_RUN)、无 provider/费用授权、offline guard 已有但 mounted supported final-send seam 缺位、无 P4/UE 集成。</p></div>
+      </div>
+    </div>
+    <div class="cover-side">
+      <h3>用户清单需要三处纠正</h3>
+      <ol style="margin:4px 0 8px 18px;padding:0;font-size:12px;line-height:1.45">
+        <li><b>SourceForge 链接是镜像</b>，不是主社区；MetaGPT 镜像还指向旧 geekan 路径。</li>
+        <li><b>potpie-ai/AI-COSS 是清单</b>，不是 Potpie 产品；产品是 potpie-ai/potpie（5,816★）。</li>
+        <li><b>GitHub topic / AIMultiple 是发现渠道</b>，不是产品；AG2 已自称 “Open-Source AgentOS”。</li>
+      </ol>
+      <p class="small">“P4 metric”有两种读法：本报告同时给 <b>4P（Product/Price/Place/Promotion）</b> 与 <b>P4/UE delivery fit（Perforce/Unreal）</b>。若你指内部 P4 框架，请纠正口径。</p>
+      <p class="small">数据截至 2026-12-15；星数来自 GitHub API，厂商自述均标为 stated。</p>
+    </div>
+  </div>
+  <div class="foot">01 / 14</div>`);
+// 2 Correction categories
+pushSlide('先分组：你给的不是同一类物种','landscape corrections',`
+  <h2>四类东西混在一张表里，会误导定位</h2>
+  <p class="lead">把所有链接都放进同一张“竞品对比表”会得出错误结论。按他们实际解决的问题分组：</p>
+  <div class="grid4">
+    <div class="cat-card"><h3>通用 Agent 框架</h3><p><b>XAgent</b> · 自治研究原型<br><b>PraisonAI</b> · 离线/多 Agent/审批<br><b>AG2</b> · 协议/WAL/网络<br><b>MetaGPT</b> · SOP 软件公司</p><span class="chip">直接/邻接竞争者</span></div>
+    <div class="cat-card"><h3>上下文与知识</h3><p><b>Potpie</b>（potpie-ai/potpie）<br>Code → decisions / fixes / owners / conventions；source-referenced graph。</p><span class="chip">沉淀层邻接</span></div>
+    <div class="cat-card"><h3>协作 UI / OS</h3><p><b>OpenAgents</b><br>threads、shared browser、approval、Knowledge、Issues、routines。</p><span class="chip">UI 灵感/邻接</span></div>
+    <div class="cat-card"><h3>非产品（需剔除）</h3><p><b>SourceForge mirrors</b> ×4<br><b>AI-COSS</b> 清单（180★，2025-03）<br><b>GitHub topic</b> 8,502 repos<br><b>AIMultiple</b> 50+ list</p><span class="chip">发现渠道</span></div>
+  </div>
+  <div class="grid2" style="margin-top:6px">
+    <div class="callout"><b>Mirror 证据：</b>“This is an exact mirror ... SourceForge is not affiliated with XAgent.” — S01。四个 mirror 都有同类声明（S01/S03/S08/S12），下载量 1–14/周，不是社区采用度。</div>
+    <div class="callout" style="border-left-color:var(--teal);background:#e6f1f0"><b>AI-COSS 修正：</b>“List of Agentic commercial and open-source software in 2025” — S17。README 自述 2025-03 编制；Potpie 本体在 S19（5,816★, v2.0.2）。</div>
+  </div>
+  <div class="grid2" style="margin-top:2px">
+    <div class="card"><h3>真正“直接”的是什么？</h3><p>AgentOS 的对手不是一个 repo 名，而是 <b>“谁拥有 completion decision”</b>：CI/保护分支（GitHub Actions, required checks）、人类审批框架（PraisonAI/AG2/OpenAgents）、上下文记忆（Potpie）以及企业既有 P4/UE 流程。</p></div>
+    <div class="card"><h3>名称风险</h3><p>AG2 的描述直接写 “AG2 (formerly AutoGen): The Open-Source AgentOS”（S09）；加上微软 Agent OS 既有讨论，AgentOS 单词检索会被稀释。用 <b>Evidence-gated delegation for DSH / Perforce-UE teams</b> 做补充定位。</p></div>
+  </div>
+  <div class="foot">02 / 14</div>`,{accent:'#1c6565'});
+// 3 Rubric
+pushSlide('评分尺：4P 看竞争面，P4-fit 看工程落地','method · analyst rubric',`
+  <h2>两把尺子：4P 竞争面与 P4/UE 工程落地</h2>
+  <div class="grid2">
+    <div class="card"><h3>4P（每维 0–5，总 20）</h3><table><tr><th>维</th><th>看什么</th></tr><tr><td><b>Product</b></td><td>能力完整度、UX、是否 shipped；不把愿景算作交付</td></tr><tr><td><b>Price</b></td><td>License、TCO、自托管/离线、供应商锁定</td></tr><tr><td><b>Place</b></td><td>模型/工具/渠道集成、部署与本地开发环境适配</td></tr><tr><td><b>Promotion</b></td><td>社区、分发、发布节奏、品牌与生态动量</td></tr></table><p class="small" style="margin-top:6px">这不是产品基准；是给决策者看的相对地图。分数可被证据说服而修改。</p></div>
+    <div class="card"><h3>P4/UE delivery-fit（0–5）</h3><p>为你的 P4 语境单独定义，避免与 4P 混淆：</p><ul><li>原生 P4 stream/workspace/changelist 处理</li><li>UE build/cook/asset 管线适配</li><li>CL/artifact 绑定的证据与审计</li><li>写/提交前的人类权威与责任边界</li><li>自托管/air-gap 企业部署</li></ul><p class="small"><b>tiers：</b>0 none · 1 generic agent/Docker · 2 generic HITL/audit/context · 3 native P4/UE + audit · 4 native P4+UE + CL/artifact evidence + human gate · 5 validated enterprise；<b>≥3 需 documented native P4/UE</b>。六份 README 扫描 perforce/p4/unreal 零命中（2026-12-15）；未审计全部代码/CI/P4 厂商。</p></div>
+  </div>
+  <div class="grid3" style="margin-top:4px">
+    <div class="card tint"><h3>Goal / vision lens</h3><p>产品宣称的使命、用户、成功单位，以及对人机权限的立场；用原文引用标出，不替厂商改写。</p></div>
+    <div class="card tint"><h3>Management lens</h3><p>优劣势、维护/资金、社区、发布节奏、企业就绪度；判断“可借鉴/应避免”，不是给公司打分。</p></div>
+    <div class="card tint"><h3>Source grading</h3><p>Credibility / Recency / Bias 各 1–5；vendor docs 对“声称了什么”可信，对“效果是否好”不够。</p></div>
+  </div>
+  <div class="callout" style="margin-top:2px"><b>P4 口径声明：</b>没有查到项目中已有的公开 P4 metric 定义；本报告同时解释为 <b>4P</b> 与 <b>Perforce/UE fit</b>。若你指另一个内部 P4 评价框架，分数可重映射，原始事实不变（见 plan.md §3）。<b>4P anchors：</b>Product 1=pre-release/3=working niche/5=broad+UX；Price 5=permissive OSS+self-host / 4=open-core 或 EA 在企业版；Place 2=单运行时/4=多集成；Promotion 1=new/4=active/5=category-leading。Price 仅量 license 边界，不是完整 TCO；total 是讨论工具不是排名。</div>
+  <div class="foot">03 / 14</div>`,{accent:'#9a6a17'});
+// 4-9 products
+pushSlide('XAgent：自治研究原型，不是完成验证层','product · framework (research)',productSlide('xagent','通用自治 Agent 框架'),{accent:'#3e6f8f'});
+pushSlide('PraisonAI：最强的邻接对手，审批与 handover 都已成体系','product · framework + early access governance',productSlide('praisonai','通用多 Agent 框架 · 离线圈'),{accent:'#2d7c5b'});
+pushSlide('AG2：协议/WAL/审批很强，而且已经自称 “Open-Source AgentOS”','product · protocol-driven agent network',productSlide('ag2','协议驱动多 Agent 框架'),{accent:'#5a5a9a'});
+pushSlide('MetaGPT：品牌与 SOP 最强，但主场是 greenfield 生成','product · SOP software company',productSlide('metagpt','SOP 软件公司 Multi-Agent'),{accent:'#a35d2b'});
+pushSlide('Potpie：沉淀层的真正参照，源引用值得借','product · context graph',productSlide('potpie','AI-native SDLC Context Graph'),{accent:'#2a6f7a'});
+pushSlide('OpenAgents：最佳 UI 灵感，但不是交付验证器','product · collaboration OS',productSlide('openagents','人与 Agent 协作 OS'),{accent:'#8b4b6b'});
+// 10 channels and mirrors
+pushSlide('镜像、清单与发现渠道：剔除噪声后再比较','ecosystem signals, not competitors',`
+  <h2>先剔除镜像、清单和发现渠道，再比较真实产品</h2>
+  <div class="grid2">
+    <div class="card"><h3>SourceForge mirrors（你给的四个链接）</h3><table><tr><th>项目</th><th>镜像自述</th><th>镜像页状态</th></tr>
+      <tr><td>XAgent</td><td>exact mirror of OpenBMB/XAgent；not affiliated</td><td>注册 2025-02-24；更新 2025-02-25；1 dl/wk</td></tr>
+      <tr><td>PraisonAI</td><td>exact mirror of MervinPraison/PraisonAI；not affiliated</td><td>更新 “1 day ago”（访问日）；14 dl/wk</td></tr>
+      <tr><td>AG2</td><td>exact mirror of AG2；hosted at ag2.ai</td><td>注册 2026-03-18；7 dl/wk；JS/Python</td></tr>
+      <tr><td>MetaGPT</td><td>exact mirror of <b>geekan/MetaGPT</b>（旧路径）</td><td>更新 2025-03-02；5 dl/wk</td></tr></table>
+      <p class="small">结论：不作为一手证据；用 canonical repo 的 API/README/docs 评分。</p></div>
+    <div class="card"><h3>Lists / discovery channels</h3>
+      <p><b>potpie-ai/AI-COSS</b>：180★，README MIT，API license null，last push 2025-03-05；“compiled in March 2025” (S17/S18)。<b>是清单，不是公司/产品。</b></p>
+      <p><b>GitHub topic multi-agent-systems</b>：8,502 public repos (S15)。说明品类拥挤，不等于任一 repo 与 AgentOS 同题。</p>
+      <p><b>AIMultiple</b>：vendor aggregator，“Best 50+ Open Source AI Agents Listed”，updated 2026-08-16 (S16)；不是独立基准。</p>
+      <div class="callout" style="margin-top:5px">对于市场发现，这两个渠道有用；对于产品定位，必须回到具体 repo 与目标用户。</div></div>
+  </div>
+  <div class="card" style="margin-top:2px"><h3>这对用户原始请求意味着什么</h3><p>你要求“每个 competitor 每张 slide 对比”，我们仍逐一比较 <b>6 个真实产品 + AgentOS</b>；但把镜像/清单放在本页单独说明，避免把分发渠道误写成竞争格局。完整来源映射见 <a href="sources.csv">sources.csv</a> 与 <a href="sources/README.md">sources/</a>。</p></div>
+  <div class="foot">10 / 14</div>`,{accent:'#5c6670'});
+// 11 cross scorecards
+pushSlide('横评：4P 总量 vs P4/UE 交付适配','comparison · all products + AgentOS',`
+  <h2>横评：社区热度不等于交付治理，P4/UE 仍是白空间</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>4P total（/20，越高越强）</h3><div class="chart" id="all4p"></div><p class="chart-note">分析师判断，不是排名；数据依据 S02–S21。AgentOS 为 current evidence，不是愿景分。Price 仅表示 license 边界（非完整 TCO）。</p></div>
+    <div class="card"><h3>P4/UE delivery fit（/5）— 样本内白空间</h3><div class="chart" id="allp4"></div><p class="chart-note">红线 = 3/5 门槛（需 documented native P4/UE + audit evidence）；所有样本 &lt;3。6 个 README 对 perforce/p4/unreal 0 命中；非全部市场/CI 厂商调查。AgentOS 愿景 4/5 未计入。</p></div>
+  </div>
+  <div class="grid3" style="margin-top:2px">
+    <div class="card tint"><h3>Adoption（stars, API 2026-12-15）</h3><p class="small"><b>MetaGPT 71,752</b> · PraisonAI 10,487 · XAgent 8,543 · Potpie 5,816 · AG2 5,129 · OpenAgents 4,558 · <b>AgentOS 0</b>（created 2026-12-12）</p></div>
+    <div class="card tint"><h3>最强邻接</h3><p class="small"><b>PraisonAI</b>：审批/HITL/handover 讲法最像；<b>OpenAgents</b>：UI/协作最像；<b>AG2</b>：WAL/audit 最强。不要把任何一家当“只会写 prompt”。</p></div>
+    <div class="card tint"><h3>白空间的代价</h3><p class="small">P4/UE 需要 Perforce 语义（stream/exclusive lock/二进制冲突）、UE 编辑器外桥接、CL 级证据绑定；不是套一个 p4 工具就会。</p></div>
+  </div>
+  <div class="foot">11 / 14</div>`,{accent:'#1c6565'});
+// 12 goal vision
+pushSlide('Goal / Vision 对比：每个产品在优化什么单位？','comparison · stated goals vs AgentOS',`
+  <h2>Goal / Vision：每家到底在优化什么单位？</h2>
+  <table class="matrix"><tr><th style="width:11%">产品</th><th style="width:29%">宣称目标 / vision（原文）</th><th style="width:22%">优化单位</th><th style="width:19%">对人的立场</th><th style="width:19%">与 AgentOS 的差异</th></tr>
+  <tr><td>XAgent</td><td>“Our goal is to create a super-intelligent agent that can solve any given task!” <span class="muted">S02</span></td><td>自治完成复杂任务</td><td>无需人参与；可选 AskForHumanHelp</td><td>不卖人类问责/完成证据</td></tr>
+  <tr><td>PraisonAI</td><td>“AI agents that run on your own computers, even fully offline.” <span class="muted">S04</span></td><td>部署多 Agent 工作流/团队</td><td>默认工具审批 + 输出人审；early-access handover</td><td>DSH/P4 验收契约未覆盖；是其邻接威胁</td></tr>
+  <tr><td>AG2</td><td>“AG2: Open-Source AgentOS for AI Agents” <span class="muted">S09</span></td><td>协议化多 Agent 网络与任务</td><td>HITL hook / approval / Hub audit</td><td>基础设施底座；名字冲突</td></tr>
+  <tr><td>MetaGPT</td><td>“First AI Software Company, Towards Natural Language Programming” / “Code = SOP(Team)” <span class="muted">S13–14</span></td><td>从一行需求产出 PRD/设计/代码</td><td>QA 角色 + 可读文档，无强制门证据</td><td>greenfield 工厂，不是既有 repo 验收</td></tr>
+  <tr><td>Potpie</td><td>“Context Graph for AI Native SDLC” / “each fact keeps a reference to its source” <span class="muted">S19</span></td><td>可信项目上下文</td><td>Agent 任务前后读写上下文</td><td>知识层；无执行裁决</td></tr>
+  <tr><td>OpenAgents</td><td>“The collaboration OS for people and AI agents.” <span class="muted">S20</span></td><td>人机混合团队完成任务</td><td>线程审批、权限、shared browser、Knowledge</td><td>横向协作 OS；审批 UX≠证据 verdict</td></tr>
+  <tr style="background:#f4ecdf"><td><b>AgentOS</b></td><td>“An agent can submit work. It cannot certify its own success.” <span class="muted">S21</span></td><td>独立验证的首次交付 + 人类关键决策</td><td>承重墙决策归人；跨重启责任可追溯</td><td><b>最锐利，但 live A1 0/5 (NOT_RUN)、P4 未做</b></td></tr>
+  </table>
+  <div class="callout" style="margin-top:6px"><b>结论：</b>竞争不是“谁的 Agent 更多/文档更全”，而是“谁能把完成判断做成可信证据”。AgentOS 的方向对，但还欠 live 证据。</div>
+  <div class="foot">12 / 14</div>`,{accent:'#9a6a17'});
+// 13 management
+pushSlide('Management 强弱项：借什么、避什么','comparison · management lens',`
+  <h2>Management：谁值得学、谁应避免、AgentOS 缺什么</h2>
+  <table class="matrix"><tr><th style="width:10%">产品</th><th style="width:25%">强项 / 管理优势</th><th style="width:25%">弱项 / 管理风险</th><th style="width:20%">社区与动量</th><th style="width:20%">对 AgentOS 的启示</th></tr>
+  <tr><td>XAgent</td><td>OpenBMB 研究背书；Docker 工具隔离；Planner/Actor 清晰</td><td>2023-11 后无新 release；项目自述早期；无强制审批证据</td><td>8,543★；pushed 2026-07</td><td>借隔离；不要拿它当企业平台</td></tr>
+  <tr><td>PraisonAI</td><td>10.5k★；2026 高频发布；离线+审批+回放+HITL+handover 叙事完整</td><td>面过宽/变更快/曾修补默认安全；handover 仅 early access 非 OSS</td><td>10,487★；v4.9.1（12-14）</td><td>最强邻接对手；借鉴 fail-closed 审批，别比广度</td></tr>
+  <tr><td>AG2</td><td>Network Hub/WAL/audit；approval 语义严谨；Apache-2.0</td><td>v1 破坏性迁移；志愿者维护；通用基础设施非交付验收</td><td>5,129★；v1.4.2（12-13）</td><td>借 WAL/审批隔离；规避 “AgentOS” 名称冲突</td></tr>
+  <tr><td>MetaGPT</td><td>71.8k★；ICLR Oral；SOP 分工强；MIT；MGX 生态</td><td>最后 release 2025-03；greenfield 文档偏重；无审计/验收门证据</td><td>71,752★；pushed 2026-01</td><td>借 SOP 可解释性；避免多角色文档膨胀</td></tr>
+  <tr><td>Potpie</td><td>5.8k★；source-referenced graph；本地+CLI；活跃</td><td>只是上下文层；集成表无 P4/UE；不提供 execution verdict</td><td>5,816★；v2.0.2（12-09）</td><td>借源引用/失效机制；集成而非重建</td></tr>
+  <tr><td>OpenAgents</td><td>4.6k★；UI 完整；approval/Knowledge/routines；多 agent connector 含 DSH preview</td><td>横向协作 OS；不是验证器/P4/UE；新项目</td><td>4,558★；launcher v1.1.19（12-03）</td><td>借线程审批/知识卡片/角色权限；不做通用 workspace</td></tr>
+  <tr style="background:#f4ecdf"><td><b>AgentOS</b></td><td>论点最锐利；DSH 原生插件+验证账本；55/55 tests；Apache-2.0 package</td><td>0★/0 forks；live A1 0/5 (NOT_RUN)；无 provider/spend；offline guard 有、mounted supported final-send seam 缺位；无 P4/UE；无外部试点；GitHub API license null</td><td>0★；created 2026-12-12</td><td>窄楔子先赢：live A1 + CL 绑定 PoC；别急着加功能</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:5px"><div class="callout" style="border-left-color:var(--green);background:#e6f1e8"><b>该学的三件事：</b>PraisonAI 的 fail-closed 审批/回滚叙事；AG2 的 WAL/审计/审批作用域；Potpie/OpenAgents 的 source-referenced 知识与线程 UX。</div><div class="callout"><b>该避免的三件事：</b>MetaGPT 式重文档 SOP；XAgent 式长期不发的实验自治；AgentOS 自己变成另一套通用框架/工作台。</div></div>
+  <div class="foot">13 / 14</div>`,{accent:'#5c6670'});
+// 14 recommendations
+pushSlide('决策：窄楔子先赢，再用证据扩张','recommendation · next 30 days',`
+  <div class="grid2" style="grid-template-columns:1.05fr .95fr">
+    <div>
+      <h2 style="font-size:24px">建议定位</h2>
+      <div class="verdict" style="font-size:15px">Evidence-gated delegation for DSH (then Perforce/Unreal) teams — an accountable completion layer, not another agent framework or workspace.</div>
+      <div class="grid3" style="margin-top:10px">
+        <div class="card"><h3>1 · Prove</h3><ul><li>Live A1 T05d/T06：真实 provider + 费用上限 + 支持的 final-send boundary</li><li>把 55/55 本地测试升级为 A1-P/F/S/D 真证据</li></ul></div>
+        <div class="card"><h3>2 · Bind</h3><ul><li>做只读 P4+UE PoC：CL/workspace → digest → 独立 test 证据</li><li>没有 CL 绑定 demo 前，不宣称 P4-fit</li></ul></div>
+        <div class="card"><h3>3 · Borrow</h3><ul><li>吸收 PraisonAI 审批 UX、AG2 WAL/作用域、OpenAgents 线程与 Knowledge、Potpie 源引用</li><li>不自建通用 Wiki/工作台</li></ul></div>
+      </div>
+    </div>
+    <div class="card tint">
+      <h3>Correct me if I am wrong（请确认三件事）</h3>
+      <ol style="margin:4px 0 6px 18px;padding:0;font-size:12.5px;line-height:1.45">
+        <li><b>“P4 metric”口径：</b>你是指 4P 营销/产品框架、Perforce 工程流，还是某套内部 P4 评分？本报告两种都给了。</li>
+        <li><b>真正的竞争对手：</b>我判断应盯“completion decision / 责任层”，而不是把镜像、清单、通用框架全部当对手。你更想对标谁？</li>
+        <li><b>市场边界：</b>第一客户是否就是 DSH + Perforce/UE 团队？若不是，4P/Place/P4-fit 权重要重算。</li>
+      </ol>
+      <h3 style="margin-top:8px">这页不能证明的事</h3>
+      <p class="small">无第三方 benchmark、无竞品实测、无付费转化数据；星数是快照；AgentOS live 证据仍为 0/5 (NOT_RUN)。最诚实的下一步是 live A1 与一个 CL 级 PoC，而不是再加一页宏大愿景。</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:4px"><b>一句话：</b>别人已经有“会做事的 Agent/团队”；AgentOS 要赢的是“谁有资格宣布这件事做完了”。<br><span class="small">完整证据/限制：<a href="2026-12-15_landscape.md">2026-12-15_landscape.md</a> · <a href="plan.md">plan.md</a> · <a href="sources.csv">sources.csv</a> · <a href="refresh_targets.md">refresh_targets.md</a></span></div>
+  <div class="foot">14 / 14</div>`,{accent:'#a94a2b'});
+
+const deck=document.getElementById('deck');
+deck.innerHTML=SLIDES.map((s,i)=>`<section class="slide${i===0?' active':''}" data-index="${i}" style="--accent:${s.accent}"><div class="kicker" style="color:${s.accent}">${s.kicker}</div>${s.body}</section>`).join('');
+// charts on cross slide
+function all4p(){
+  const list=Object.entries(PRODUCTS).map(([k,p])=>({label:p.short,v:p.total,note:p.total+'/20',color:p.color})).sort((a,b)=>a.v-b.v);
+  return hbars(list,20,460,28,118);
+}
+function allp4(){
+  const list=Object.entries(PRODUCTS).map(([k,p])=>({label:p.short,v:p.p4,note:p.p4+'/5',color:p.color})).sort((a,b)=>a.v-b.v);
+  const svg=hbars(list,5,460,28,118);
+  return svg.replace('</svg>',`<line x1="${118+ (460-118-60)*3/5}" y1="6" x2="${118+(460-118-60)*3/5}" y2="${14+list.length*28-2}" stroke="#a94a2b" stroke-width="1" stroke-dasharray="3 3"/></svg>`);
+}
+const c4=document.getElementById('all4p'); if(c4) c4.innerHTML=all4p();
+const cp=document.getElementById('allp4'); if(cp) cp.innerHTML=allp4();
+let cur=0;
+function show(i){
+  cur=Math.max(0,Math.min(SLIDES.length-1,i));
+  document.querySelectorAll('.slide').forEach((el,i2)=>el.classList.toggle('active',i2===cur));
+  document.getElementById('counter').textContent=(cur+1)+' / '+SLIDES.length;
+  location.hash='slide-'+(cur+1);
+}
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')show(cur+1);if(e.key==='ArrowLeft'||e.key==='PageUp')show(cur-1);});
+const h=location.hash.match(/^#slide-(\d+)$/); if(h) show(Number(h[1])-1);
+window.__deck={show,total:SLIDES.length};
+</script>
+</body>
+</html>
