@@ -71,6 +71,14 @@ export async function get_protocol() {
     ],
     sample: '在 Workbench → “协议” Tab 查看任务包模板 task.md / 汇报模板 result.md / 决策卡 T2。',
     decisions: [
+      { id: 'D-003', kind: 'T2/T5', status: 'OPEN', owner: 'Owner（用户）', title: 'DEEPSEEK 的模型名与费用上限（micros/币种）？',
+        question: 'D-001 已答：用 deepseek（key 在环境变量 DEEPSEEK_API_KEY）。代码已做 route 解析：缺 key、非 https、无费用上限一律 fail-closed。还缺三项具体授权值，请选组或自定义：',
+        options: [
+          { id: 'A', label: 'deepseek-chat · 1 次调用 · 费用上限 50,000 micros · USD · 60s', cost: '最小验证；约 0.05 美元名义上限，实际按 DeepSeek 计费。' },
+          { id: 'B', label: 'deepseek-chat · 4 次调用 · 费用上限 200,000 micros · USD · 300s', cost: '可跑 A1-P/F/S/D 四例；约 0.20 美元名义上限。' },
+          { id: 'C', label: '暂不授权费用上限（停在离线 seam）', cost: 'A1 保持 0/5 未运行，零费用。' },
+        ],
+        recommendation: 'A（先 1 次最小调用验证链路），通过后再升 B 跑 A1 四例' },
       { id: 'D-001', kind: 'T2/T5', status: 'ANSWERED (2026-12-15)', owner: 'Owner（用户）', title: '是否授权 provider/model 与费用上限，现在跑真实模型 A1？',
         answer: '选 A：就用 deepseek（API key 在环境变量 DEEPSEEK_API_KEY 中）。费用上限仍待 Owner 明确（暂记 未定）。',
         resolvedBy: 'Owner 2026-12-15 09:47',

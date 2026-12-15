@@ -23,7 +23,7 @@ def main():
         page.wait_for_timeout(600)
         expect(page.locator("#m-eng")).to_have_text("5 / 8")
         expect(page.locator("#m-a1")).to_have_text("0 / 5")
-        expect(page.locator("#decision-cards .card")).to_have_count(2)
+        expect(page.locator("#decision-cards .card")).to_have_count(3)
         expect(page.locator("#decision-cards")).to_contain_text("D-001")
 
         for tab in ["arch", "tasks", "stack", "protocol", "sources", "overview"]:

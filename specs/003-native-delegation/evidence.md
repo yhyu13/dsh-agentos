@@ -233,3 +233,10 @@ Still NOT_RUN: real-model intent through an authorized provider, a mounted suppo
 - D-001 (T2/T5) answered by Owner: choose **A** — use `deepseek`; the API key is in the environment (`DEEPSEEK_API_KEY`, value never logged). Spend ceiling still to be fixed by Owner (recorded as `未定`).
 - D-002 (T2) answered by Owner: **yes** — every decision asked in chat must first be written to the Workbench; decisions not on the Workbench do not stand.
 - Both surfaced on the Workbench overview (decision cards) and recorded in `.workbench/agentos/spec003/backend.js` `get_protocol().decisions`.
+
+## D-003 open + D-001 route resolver (2026-12-15)
+
+- `src/task/v1-deepseek-route.ts` (offline, never stores or logs the key): resolves `provider: deepseek`, model (default `deepseek-chat`), https base url (default `https://api.deepseek.com`), and a mandatory `maxCostMicros`. Fails closed with `MISSING_API_KEY` / `INVALID_BASE_URL` / `INVALID_MODEL` / `MISSING_SPEND_CEILING`. The caller passes a boolean `hasApiKey` derived from env presence; the secret is never read by this module.
+- `npm run build` exit 0; `npm test` 49 pass / 0 fail (new `test/v1-deepseek-route.test.ts`, 4 cases covering no key, no ceiling, bad url/model, and a bounded route).
+- Workbench overview now shows D-003 OPEN (model + spend ceiling micros/currency) alongside answered D-001 / D-002; `npm run check:workbench` pass (3 cards).
+- Still NOT_RUN: any real DeepSeek API call. Awaiting D-003 (model name + spend ceiling) before `V1LiveSendGate.authorize` is ever fed real limits.
