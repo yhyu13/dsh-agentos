@@ -2,9 +2,17 @@
 
 > 2026-12-14 · 基线 `b3f2431`，运行时代码与 `67a851c` 相同。下文把本地实测、源码行为与目标设计分开。未在真实 DeepSeek Harness（DSH）或 Cordis 宿主中验证。不能用本文证明生产隔离、持久化或发布授权。
 
+**原生接入后续记录。** 上述 SHA 和下文反例均属历史 demo。当前 checkout 基线 `7480400`；Spec 003 将“已安装 CLI”“真实 Cordis/DSH 离线分发”“真实模型与 DSH Web 完整委托”分别记账。见 [证据账](specs/003-native-delegation/evidence.md) 和 [授权/隔离前置条件](specs/003-native-delegation/plan.md#live-run-admission)。离线验证不能证明真人可停止活跃任务、工具面已隔离或用户收到可信结果。
+
+在包含 `package.json` 的项目根目录编译后，运行 `npm.cmd run check:dsh-native -- "<本机 @deepseek-ai/dsh 安装目录>"`；实际目录见证据账。该命令不启动 Web、不读默认 profile、不使用模型。它分别验证真实 DSH/Cordis 包加载与分发，以及预绑定夹具根上的红绿测试、证据和停止后拒绝。追加 `--bad-expectation` 应退出 1。默认插件不注册历史演示工具；仅需复核下文旧工具注册行为时，在已编译入口显式导入 `applyLegacyDemo`，不要使用它承载真实任务。
+
+核对安装包时运行 `npm.cmd run check:dsh-packed -- "<本机 @deepseek-ai/dsh 安装目录>"`。它从空目录编译，在本地离线打包、安装并验证该 tarball；不修改默认 profile，也不发布。离线原生 stop 已验证能中断一个处于检查中的夹具子进程，禁止后续调用进入 DSH 分发阶段。它仍未证明实际 DSH Web 的授权、活跃对话停止、可见状态与最终结果。
+
+第二轮补齐了实际安装路径：在项目根执行 `npm.cmd run check:dsh-web`。它用官方 `dsh plugin add/list` 在隔离 `DSH_HOME` 中安装并核验 tarball、编排回环 DSH Web、调用 Playwright 验证定范围、确认、实改和证据。DSH `0.2.2-rc.5` 把命令事件持久化，但其空会话不展示命令记录；AgentOS 的原生浏览器模块将同一个宿主确认投影到该会话的提示区域，没有启动第二个服务。此测试不连接 real model，也不表示默认 Web 能力均已被隔离。见 [完整证据](specs/003-native-delegation/evidence.md#session-2-actual-cli-installation-checkpoint)。
+
 ## 1. 当前接入面
 
-[包定义](package.json)构建 ESM 插件，入口是 `dist/plugin/index.js`。[Cordis 配置](cordis.patch.yml)描述插件插入位置，不证明已加载。[apply](src/plugin/index.ts#L12-L126) 在宿主有 `ctx.tools.register` 时注册下表工具，有 `ctx.waterfall` 时另行注册 `agent/pre-step`。本地假宿主只记录注册参数并直接调用回调，不验证真实宿主的调度、参数校验或拒绝传播。
+[包定义](package.json)构建 ESM 插件，入口是 `dist/plugin/index.js`。[Cordis 配置](cordis.patch.yml)描述插件插入位置。下表是历史 demo；当前代码只有显式调用 [applyLegacyDemo](src/plugin/index.ts) 才会注册这些工具和旧 `agent/pre-step` 回调，默认的原生 `apply` 不会注册它们。本地假宿主只记录注册参数并直接调用回调，不验证真实宿主的调度、参数校验或拒绝传播。
 
 | 接口 | 现在做什么 | 不能依赖它做什么 |
 | --- | --- | --- |
@@ -29,7 +37,7 @@ node --input-type=module -e "import {auditEvidenceGate as gate} from './dist/l1-
 实测依次为 `reject`、`accept`、`accept`。工具名命中后，退出码为 0 **或** `output` 不为 `undefined` 即可；最后一句未命中状态断言正则。不能据此证明执行的是正确测试，也不能证明成功。
 
 ```powershell
-node --input-type=module -e "import {apply} from './dist/plugin/index.js';const tools=[],hooks=[];apply({tools:{register:t=>tools.push(t)},waterfall:n=>hooks.push(n)});const vote=tools.find(t=>t.name==='l4_council_vote');const call=async votes=>JSON.parse((await vote.execute({proposalId:'demo',title:'demo',content:'demo',votes})).content[0].text);console.log(hooks);for(let i=0;i<5;i++){const r=await call([]);console.log(r.status,r.tokensConsumed)}console.log((await call([{dept:'demo',role:'TECH',decision:'REJECT',reason:'demo',hasVetoPower:false}])).status)"
+node --input-type=module -e "import {applyLegacyDemo} from './dist/plugin/index.js';const tools=[],hooks=[];applyLegacyDemo({tools:{register:t=>tools.push(t)},waterfall:n=>hooks.push(n)});const vote=tools.find(t=>t.name==='l4_council_vote');const call=async votes=>JSON.parse((await vote.execute({proposalId:'demo',title:'demo',content:'demo',votes})).content[0].text);console.log(hooks);for(let i=0;i<5;i++){const r=await call([]);console.log(r.status,r.tokensConsumed)}console.log((await call([{dept:'demo',role:'TECH',decision:'REJECT',reason:'demo',hasVetoPower:false}])).status)"
 ```
 
 只注册 `agent/pre-step`。五次都返回 `APPROVED 12000`，最后的 `REJECT` 也得到 `APPROVED`。12,000 是单次模拟用量，50,000 是实例默认上限；不是实测模型消耗。

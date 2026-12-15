@@ -1,6 +1,18 @@
 # AgentOS：使用手册
 
-> 2026-12-14 · 核对版本 `b3f2431`。当前可用的是本地演示和单元测试，不是已接入生产环境的审批系统。旧版手册把设计目标写成了可用功能；请以本页的使用边界为准。
+> 2026-12-14 · 当前可用：已装入独立 DSH profile 的本地 CSV 夹具。后续章节保留 `b3f2431` 历史演示。两者均不是生产审批系统，也不代表真实模型委托已验收。
+
+本轮原生委托进度见 [Spec 003 工作台](specs/003-native-delegation/workbench.html)。这是单文件只读工程快照，直接打开即可，不是旧版样例，也不是 DSH 控制台。A1 尚未完整验收：不要把默认 DSH profile 用作测试，不要依据离线截图、构建或代码评审认定可以自主执行真实项目。
+
+## 启动已安装的 AgentOS 本地夹具
+
+本机安装保存在 `C:\Users\User\AppData\Local\Temp\kilo\agentos-v1-install-x1svcL\home`，profile 为 `agentos-v1`。从项目根运行以下命令，在本机浏览器打开终端给出的地址。地址含临时登录凭据，只在本机使用，不要复制到报告或发给他人。终端 `Ctrl+C` 停止对应 Web 进程；不会卸载插件。安装路径若被系统清理，则从项目根执行 `npm.cmd run check:dsh-web` 创建并验收一个新隔离实例，并使用新输出的目录。
+
+```powershell
+node.exe "C:\Git-repo-AI\DSH_Plugin\dsh-agentos\scripts\install-dsh-v1.mjs" --serve "C:\Users\User\AppData\Local\Temp\kilo\agentos-v1-install-x1svcL"
+```
+
+在原生会话输入 `/agentos-delegate`，从命令菜单选择它，然后输入 `Fix the duplicate transaction IDs in the CSV exporter. Keep the columns unchanged. Do not push.`。同一会话按显示的 `/agentos-approve` 指令确认范围。**从源码重新安装的 W03 版本**会立即返回 `ACCEPTED`（已接收，不是已验证），允许在同一个输入框使用 `/agentos-status` 查看进度，或在执行中使用 `/agentos-stop`；已完成结果不会被停止改写。上方保留的旧安装路径仍是早期包，若要使用 W03，先运行 `npm.cmd run check:dsh-web` 生成新安装，之后用其 `Retained run directory` 启动。它只修改临时 CSV 夹具，不会调用模型或执行一般项目。**活跃 Web 停止已在无模型夹具中通过，活跃模型对话中的停止尚未验收。** 本地夹具任务控制在进程内，不是 V2 重启恢复功能。
 
 ## 先判断它能否回答你的问题
 

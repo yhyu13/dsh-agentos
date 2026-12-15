@@ -1,0 +1,42 @@
+# DSH 0.2.2-rc.5 Web composition: retain the native host and one empty preset.
+- id: agent-preset-registry
+  config: { default: agentos-v1 }
+- id: preset-minimal
+  config:
+    id: agentos-v1
+    name: AgentOS V1 local fixture
+    plugins: []
+- { id: preset-standard, disabled: true }
+- { id: preset-cordis, disabled: true }
+- { id: preset-ptc, disabled: true }
+
+# Disable remaining global tool producers and model/network integrations.
+# The Web bundle already disables its TUI-only model tool rows.
+- { id: tool-working-directory, disabled: true }
+- { id: tool-agent-team, disabled: true }
+- { id: plugin-manager, disabled: true }
+- { id: plugin-package-inventory-deepseek, disabled: true }
+- { id: config-editor, disabled: true }
+- { id: settings, disabled: true }
+- { id: hmr, disabled: true }
+- { id: mcp-manager, disabled: true }
+- { id: subagent-model-selection-settings, disabled: true }
+- { id: cordis-inspect-providers, disabled: true }
+- { id: workspace-dependencies, disabled: true }
+- { id: schedule, disabled: true }
+- { id: goal-round-driver, disabled: true }
+- { id: ptc-runtime, disabled: true }
+- { id: llm-deepseek, disabled: true }
+- { id: llm-deepseek-account, disabled: true }
+- { id: llm-pi-ai, disabled: true }
+- { id: deepseek-account, disabled: true }
+- { id: session-title-llm, disabled: true }
+- { id: otel, disabled: true }
+- { id: session-telemetry-otel, disabled: true }
+- { id: web-search-deepseek, disabled: true }
+- { id: web-deepseek-api, disabled: true }
+- { id: web-fetch-http, disabled: true }
+- { id: terminal-controller, disabled: true }
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js "ctx.get('profileContext').cwd"

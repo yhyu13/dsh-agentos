@@ -5,12 +5,22 @@
   "main": "dist/plugin/index.js",
   "types": "dist/plugin/index.d.ts",
   "type": "module",
+  "files": [
+    "dist",
+    "client/agentos.js",
+    "cordis.patch.yml"
+  ],
   "exports": {
     ".": "./dist/plugin/index.js",
+    "./client": "./client/agentos.js",
     "./workbench": "./dist/projection/projector.js",
     "./types": "./dist/types/workbench.js"
   },
   "dsh": {
+    "client": {
+      "inject": ["@deepseek-ai/dsh-client-ui-commands", "@deepseek-ai/dsh-client-ui-conversation"],
+      "platform": "web"
+    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
@@ -18,6 +28,9 @@
   "scripts": {
     "build": "tsc",
     "test": "node --import tsx/esm --test test/*.test.ts",
+    "check:dsh-native": "node scripts/check-dsh-native.mjs",
+    "check:dsh-packed": "node scripts/check-dsh-packed.mjs",
+    "check:dsh-web": "node scripts/install-dsh-v1.mjs --check-web",
     "project": "node --import tsx/esm src/projection/cli.ts",
     "workbench": "node scripts/serve.js"
   },
