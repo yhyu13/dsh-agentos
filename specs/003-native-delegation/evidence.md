@@ -227,3 +227,9 @@ Local-only, no provider/network/credentials. `V1LiveSendGate<T>` wraps `V1LivePr
 - Negative control: unit cases assert `dispatched === false` and `sent.length === 0` for every refusal above; a wrong-root or wrong-tools call never reaches the dispatcher.
 
 Still NOT_RUN: real-model intent through an authorized provider, a mounted supported final-send seam (H04 remains unmounted; H03 established the stock route lacks a final-send veto), and Owner provider/spend authorization. A1 remains `0/5`.
+
+## D-001 / D-002 owner decisions recorded (2026-12-15)
+
+- D-001 (T2/T5) answered by Owner: choose **A** — use `deepseek`; the API key is in the environment (`DEEPSEEK_API_KEY`, value never logged). Spend ceiling still to be fixed by Owner (recorded as `未定`).
+- D-002 (T2) answered by Owner: **yes** — every decision asked in chat must first be written to the Workbench; decisions not on the Workbench do not stand.
+- Both surfaced on the Workbench overview (decision cards) and recorded in `.workbench/agentos/spec003/backend.js` `get_protocol().decisions`.

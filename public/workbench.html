@@ -123,7 +123,7 @@ pre { margin:8px 0 0; background:#1d2a25; color:#e9f1ec; padding:12px 14px; over
   </section>
 
   <section class="block" aria-labelledby="decisions-heading">
-    <h2 id="decisions-heading">待 Owner 决策（T2/T5，未决）</h2>
+    <h2 id="decisions-heading">Owner 决策（T2/T5）</h2>
     <div class="cards" id="decision-cards"></div>
   </section>
 
@@ -391,6 +391,8 @@ pre { margin:8px 0 0; background:#1d2a25; color:#e9f1ec; padding:12px 14px; over
         (d.options || []).forEach(function (o) {
           var li = document.createElement('p'); li.className = 'muted'; li.textContent = o.id + '：' + o.label + '（代价：' + o.cost + '）'; card.appendChild(li);
         });
+        if (d.answer) { var ans = document.createElement('p'); var ab = document.createElement('strong'); ab.textContent = '已答：' + d.answer; ans.appendChild(ab); card.appendChild(ans); }
+        if (d.resolvedBy) { var rb = document.createElement('p'); rb.className = 'muted'; rb.textContent = '拍板：' + d.resolvedBy; card.appendChild(rb); }
         if (d.recommendation) { var r = document.createElement('p'); var b = document.createElement('strong'); b.textContent = '建议：' + d.recommendation; r.appendChild(b); card.appendChild(r); }
         dc.appendChild(card);
       });
