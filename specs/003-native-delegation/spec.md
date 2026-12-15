@@ -4,6 +4,8 @@ Status: installed local Web checkpoint; V1 not accepted. Baseline `7480400`; hos
 
 ## User story
 
+See the [V1 experience and outcome scorecard](outcomes.md) for the proposed conversation, first-delivery rate, cycle time and decision budget. These product targets do not replace A1 or authorize wider scope. Passing the fixed fixture cannot by itself establish productivity gains.
+
 In a disposable DSH Web profile, a person gives one natural-language goal and approves its fixed scope in the same root session. The deliverable is a real change to the synthetic TypeScript exporter, not a generated-only CSV. They can inspect status and stop while active; independent evidence is shown in the root. Do not improvise for unsupported goals or ambiguous input. No push, external target, generic shell, arbitrary repo support, or write to the user's normal DSH state.
 
 ## Requirements and falsifiers

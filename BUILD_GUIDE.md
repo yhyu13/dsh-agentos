@@ -4,6 +4,8 @@
 
 Start here when building the plugin. This is the intended experience, not a statement that it ships today. [Operator reality](USER_MANUAL.md) · [technical probes](TECHNICAL_MANUAL.md) · [engineering handoff](HANDOFF.md) · [investment and pilot criteria](ROADMAP.md).
 
+**Start V1 with the [delegation experience and outcome scorecard](specs/003-native-delegation/outcomes.md).** The first useful result is a correct change accepted without coaching. Measure first delivery, elapsed time and human attention together. The Friday walkthrough below describes later capabilities; in V1 only the exporter selector is writable, never its protected tests.
+
 ## The promise
 
 I tell DSH the outcome I want, what it must protect and when to stop. I talk to one lead, not a room full of agents. I can walk away, see what changed, redirect the work or stop it. If a decision belongs to me, the lead brings me the trade-off and waits. When I return, I can inspect the result and its evidence without reconstructing a conversation.
