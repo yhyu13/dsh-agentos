@@ -122,6 +122,11 @@ pre { margin:8px 0 0; background:#1d2a25; color:#e9f1ec; padding:12px 14px; over
     </ol>
   </section>
 
+  <section class="block" aria-labelledby="decisions-heading">
+    <h2 id="decisions-heading">待 Owner 决策（T2/T5，未决）</h2>
+    <div class="cards" id="decision-cards"></div>
+  </section>
+
   <section class="block" aria-labelledby="gaps-heading">
     <h2 id="gaps-heading">当前卡点（从 T06/T07 到放行）</h2>
     <div class="cards">
@@ -376,6 +381,20 @@ pre { margin:8px 0 0; background:#1d2a25; color:#e9f1ec; padding:12px 14px; over
       tiers.appendChild(card);
     });
 
+    var dc = document.getElementById('decision-cards');
+    if (dc) {
+      dc.innerHTML = '';
+      (protocol.decisions || []).forEach(function (d) {
+        var card = document.createElement('div'); card.className = 'card';
+        var h = document.createElement('h3'); h.textContent = d.id + ' · ' + d.kind + ' · ' + d.status + ' — ' + d.title; card.appendChild(h);
+        var q = document.createElement('p'); q.textContent = d.question; card.appendChild(q);
+        (d.options || []).forEach(function (o) {
+          var li = document.createElement('p'); li.className = 'muted'; li.textContent = o.id + '：' + o.label + '（代价：' + o.cost + '）'; card.appendChild(li);
+        });
+        if (d.recommendation) { var r = document.createElement('p'); var b = document.createElement('strong'); b.textContent = '建议：' + d.recommendation; r.appendChild(b); card.appendChild(r); }
+        dc.appendChild(card);
+      });
+    }
     document.getElementById('protocol-doc').textContent = '文档：' + (protocol.doc || '');
     var roles = document.getElementById('protocol-roles');
     roles.innerHTML = '';

@@ -70,6 +70,17 @@ export async function get_protocol() {
       { k: '自动化 push', v: 'build + test + workbench 校验通过且无未解 blocker → commit（conventional message）→ push 分支 → gh pr create；main 不直推（除非经理授权）。' },
     ],
     sample: '在 Workbench → “协议” Tab 查看任务包模板 task.md / 汇报模板 result.md / 决策卡 T2。',
+    decisions: [
+      { id: 'D-001', kind: 'T2/T5', status: 'OPEN', owner: 'Owner（用户）', title: '是否授权 provider/model 与费用上限，现在跑真实模型 A1？',
+        question: '现在就授权一个具体 provider/model + 费用上限并在受支持的最终发送边界上挂载（跑真实 A1-P/F/S/D），还是先停在离线 seam、等有受支持的发送边界再接真实调用？',
+        options: [
+          { id: 'A', label: '授权真实 provider/model + 费用上限', cost: '产生真实费用；需先确认受支持的 final-send seam（H03：stock 0.2.2-rc.5 无发送前否决点）。' },
+          { id: 'B', label: '停在离线 seam，等受支持发送边界', cost: 'A1 保持 0/5 未运行；零费用、零风险。' },
+        ],
+        recommendation: 'B（先离线）—— 验证失败时再切 A' },
+      { id: 'D-002', kind: 'T2', status: 'OPEN', owner: 'Owner（用户）', title: '决定如何同步到 Workbench',
+        question: '聊天里问的决策是否一律先写入本 Workbench 才生效？', options: [], recommendation: '是' },
+    ],
     roles: [
       { role: 'Manager（经理）', who: '编排者 Agent', does: '维护 DAG 与三道活跃道；分配子会话；合并前验独立复核；管理 PR 队列与 release。', not: '不替 Owner 做不可逆决定，不投票越过反例。' },
       { role: 'Driver', who: '开发 Agent', does: '任务包、实现、测试、证据。' },
