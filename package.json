@@ -32,7 +32,8 @@
     "check:dsh-packed": "node scripts/check-dsh-packed.mjs",
     "check:dsh-web": "node scripts/install-dsh-v1.mjs --check-web",
     "project": "node --import tsx/esm src/projection/cli.ts",
-    "workbench": "node scripts/serve.js"
+    "workbench": "node scripts/serve.js",
+    "check:workbench": "python scripts/check-agentos-workbench.py"
   },
   "keywords": [
     "deepseek-harness",

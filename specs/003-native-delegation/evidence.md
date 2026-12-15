@@ -216,3 +216,49 @@ Independent static review: the stock `0.2.2-rc.5` route has no supported veto af
 Added `src/task/v1-guarded-send.ts` and `test/v1-guarded-send.test.ts`. The host pins an HTTPS Messages endpoint and three exact fixture schemas. The wrapper validates the final compact JSON, requires synchronous host-supplied token/cost facts for those same bytes, consumes a one-shot preflight permit, and hands the unchanged body to an injected send function with redirects refused. There is no default transport or automatic retry. Invalid or ambiguous payloads (including duplicate JSON keys), missing bound, wrong root, over-cap data, stop, expiry and reused permits do not invoke the injected transport; transport failure does not refund a consumed reservation.
 
 `npm.cmd run build` and `npm.cmd test` each exited `0`: 37 passed, 0 failed, including three H04 tests. Separate deliberately incorrect no-approval expectation exited `1` at `H04 deliberate wrong dispatch count` (`0 !== 1`), as intended. This is unit evidence using a test double and synthetic measurements. No production code imports this sender. Text only deliberately rejects tool history, images, auxiliary fields and route discovery; a live adapter must integrate a supported post-serialization send boundary, verify actual per-send/no-redirect/no-retry behavior including hidden network paths, and obtain authorized route and conservative billable limits. No provider/desktop/default changes, and no Web interface change (Playwright not applicable). Real A1 remains NOT_RUN, 0/5.
+
+## T05d offline seam — `src/task/v1-live-send-gate.ts` (2026-12-15)
+
+Local-only, no provider/network/credentials. `V1LiveSendGate<T>` wraps `V1LivePreflight` and a host-injected, optional `dispatcher` (`sendOnce`); it never creates a transport. It fails closed and dispatches nothing when: no host approval (`NO_APPROVAL`), wrong root (`WRONG_ROOT`), wrong/narrow tool set (`WRONG_TOOLS`), non-canonical or over-cap final body (`INVALID_PAYLOAD`), missing dispatcher (`NO_DISPATCHER`), or after stop/deadline/call/output/cost caps (policy reasons surfaced verbatim).
+
+- `npm run build` → exit 0 (`tsc`)
+- `npm test` → 45 pass / 0 fail (new file `test/v1-live-send-gate.test.ts`, 9 cases)
+- `npm run check:workbench` → pass (6 tabs, 8 task rows)
+- Negative control: unit cases assert `dispatched === false` and `sent.length === 0` for every refusal above; a wrong-root or wrong-tools call never reaches the dispatcher.
+
+Still NOT_RUN: real-model intent through an authorized provider, a mounted supported final-send seam (H04 remains unmounted; H03 established the stock route lacks a final-send veto), and Owner provider/spend authorization. A1 remains `0/5`.
+
+## D-001 / D-002 owner decisions recorded (2026-12-15)
+
+- D-001 (T2/T5) answered by Owner: choose **A** — use `deepseek`; the API key is in the environment (`DEEPSEEK_API_KEY`, value never logged). Spend ceiling still to be fixed by Owner (recorded as `未定`).
+- D-002 (T2) answered by Owner: **yes** — every decision asked in chat must first be written to the Workbench; decisions not on the Workbench do not stand.
+- Both surfaced on the Workbench overview (decision cards) and recorded in `.workbench/agentos/spec003/backend.js` `get_protocol().decisions`.
+
+## D-003 open + D-001 route resolver (2026-12-15)
+
+- `src/task/v1-deepseek-route.ts` (offline, never stores or logs the key): resolves `provider: deepseek`, model (default `deepseek-chat`), https base url (default `https://api.deepseek.com`), and a mandatory `maxCostMicros`. Fails closed with `MISSING_API_KEY` / `INVALID_BASE_URL` / `INVALID_MODEL` / `MISSING_SPEND_CEILING`. The caller passes a boolean `hasApiKey` derived from env presence; the secret is never read by this module.
+- `npm run build` exit 0; `npm test` 49 pass / 0 fail (new `test/v1-deepseek-route.test.ts`, 4 cases covering no key, no ceiling, bad url/model, and a bounded route).
+- Workbench overview now shows D-003 OPEN (model + spend ceiling micros/currency) alongside answered D-001 / D-002; `npm run check:workbench` pass (3 cards).
+- Still NOT_RUN: any real DeepSeek API call. Awaiting D-003 (model name + spend ceiling) before `V1LiveSendGate.authorize` is ever fed real limits.
+
+## D-003 proposal corrected — awaiting explicit owner confirmation (2026-12-15)
+
+- Correction: an earlier draft in this evidence file and Workbench recorded `D-003` as "answered" with `4 calls / 200,000 micros / USD / 300s`. No explicit numeric approval was given; those were agent-proposed defaults. Workbench now marks `D-003` as **PROPOSED — awaiting explicit owner confirmation**, and `D-001` as **PARTIAL — provider chosen; spend not authorized**. No live call may use proposed limits.
+- `src/task/v1-deepseek-route.ts` still defaults to `deepseek-v4-flash` with a required `maxCostMicros`; a missing key or spend ceiling fails closed. The model name is a code default, not a spend authorization.
+- `npm.cmd test` and `npm.cmd run check:workbench` pass on the corrected records; the three decision cards are derived from the updated protocol, including the proposed status.
+- Still NOT_RUN: no live DeepSeek API call has been made. A real call requires a supported final-send boundary (H04 unmounted; H03 found stock `0.2.2-rc.5` lacks a pre-send veto), the owner's explicit numeric provider/spend confirmation, and a configured key in the execution environment.
+
+## T05d route guard: DeepSeek adapter `admit()` is not a final-send seam (2026-12-15, offline)
+
+- Source: `@deepseek-ai/dsh-llm-deepseek/lib/index.js` inside the installed `DeepSeek Harness/resources/app.asar` (read-only extraction; no host install).
+  - `DeepSeekAdapter.prepareCall()` → `this.dependencies.admit?.(connection, model)`; `DeepSeekAdapter.stream()` → same; both run before `generate()` → `fetch(...)`, and `generate()` can retry internally after admit. Model-listing fetches run before `admit`.
+  - `registerDeepSeekProvider(ctx, provider, dependencies)` constructs `new DeepSeekAdapter({...dependencies, ...})`; a provider plugin can supply `dependencies.admit`. `ctx.llm.registerAdapter([provider], adapter)` is the supported registration point for an adapter, not a proven final-send guard.
+- Offline guard landed: `src/task/v1-admit-guard.ts` (`createAdmitGuard`, route-model check only) + `test/v1-admit-guard.test.ts` (4 cases). The previous `createCountingAdmit` helper was removed because `admit` can fire twice for one model request and internal retries are not counted; it must not be used as a physical-call cap.
+- `npm.cmd run build` exit 0; full `npm.cmd test` 55 pass / 0 fail (including new `test/serve-security.test.ts`, which also covers the legacy `HtmlWorkbenchService`).
+- NOT YET: a supported final-send guard mounted in a real DeepSeek path; real-model intent through an authorized provider; live A1 (A1-P/F/S/D) still 0/5 NOT_RUN.
+
+## Session 3 verification and corrections (2026-12-15)
+
+- PR #2 review corrections: D-003/D-001 truthfulness (proposed vs authorized); `admit` reclassified as route-only guard; `createCountingAdmit` removed; workbench checker derives A1/decision counts and writes screenshots to a temp path; legacy `/api/workbench/{save,read,list}` file APIs are disabled by default (opt in via `AGENTOS_WORKBENCH_FILES=1` or `allowFileApi: true` in `HtmlWorkbenchService`), with same-origin enforcement and path confinement in both `scripts/serve.js` and `src/workbench/html-workbench.ts`; AGENTS/manager protocol clarify Workbench is an engineering snapshot, not the product's human conversation or A1 dependency; Workbench A1 badge counts only A1.1–A1.5 evidence rows marked pass.
+- Verification commands: `npm.cmd run build` exit 0; `npm.cmd test` 55 pass / 0 fail; `npm.cmd run check:dsh-native -- <host>` exit 0; `npm.cmd run check:dsh-packed -- <host>` exit 0; `npm.cmd run check:dsh-web` exit 0 in fresh `C:\Users\User\AppData\Local\Temp\kilo\agentos-v1-install-CLC27t` (official CLI install, providersEnabled [], browser screenshot 1440 × 1080 px, 70,967 bytes); `npm.cmd run check:workbench` exit 0 (6 tabs, 8 task rows, A1 0/5, 3 decision cards, screenshot written to temp path).
+- Current status after these checks: engineering tasks 5/8 (T01–T04, T08 Done; T05 In progress; T06/T07 Blocked); live A1 0/5 NOT_RUN. No live-model call, no provider secret, and no default DSH profile change occurred in this session.
