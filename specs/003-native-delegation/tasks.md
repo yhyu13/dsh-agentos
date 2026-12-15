@@ -19,3 +19,11 @@ Baseline: no 003 items existed at `7480400`; normalized baseline is 0/8 complete
 | T05b Local Web task/approval entry | Pre-attached smoke only | Same-root offer and approval path, narrow dispatch, terminal completion | Three-model R2 approved the provider-free checkpoint |
 | T05c DSH Web evidence | No actual browser run | Visible real red/green diff and digest; wrong approval/repeat rejected; completed outcome preserved on stop | Three-model R2 approved these checks; active stop remains in T05d |
 | T05d Ordinary real model workflow | W05 and H02 passed separately | Offline seam landed: `src/task/v1-live-send-gate.ts` (gate fails closed on no approval / wrong root / wrong tools / invalid body; single-use permit; no transport). Pending: real-model intent + mounted final-send seam + owner provider/spend authorization. | Offline unit tests pass (45); live A1 still NOT_RUN |
+
+## T05d final-send seam research (2026-12-15)
+
+- DSH `0.2.2-rc.5` host packages live inside `DeepSeek Harness/resources/app.asar` (extracted via Python asar reader, no install).
+- `@deepseek-ai/dsh-llm-deepseek`: `DeepSeekAdapter.prepareCall()` and `.stream()` both call `dependencies.admit(connection, model)` BEFORE `generate()`'s `fetch(...)`. Throwing from `admit` prevents dispatch. The api-key provider (`dsh-llm-deepseek-api-key/lib/index.js`) wires `admit: (connection, model) => { refuseListedModel(model, connection.refusals.get(model)); }`; `registerDeepSeekProvider(ctx, provider, dependencies)` spreads caller `dependencies` into `new DeepSeekAdapter(...)`, so a host-registered deepseek adapter can supply its own `admit` (supported adapter registration: `ctx.llm.registerAdapter([provider], adapter)`).
+- Stock adapter-side retries exist (`retryPolicy`, `files.retry`) but run inside `generate()` after `admit`; each physical attempt still passes `admit` because `admit` is called in `stream()`/`prepareCall()`.
+- Implemented offline guard `src/task/v1-admit-guard.ts` (+ `test/v1-admit-guard.test.ts`, 5 cases): model check, synchronous onAdmit decision, counting admit with `maxCalls` → `CALL_CAP`, stop latch → `STOPPED`.
+- NOT YET: mounting this guard to a real DeepSeek adapter inside an isolated DSH profile and running A1-P/F/S/D. Live A1 remains 0/5.
