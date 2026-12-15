@@ -61,7 +61,7 @@ export async function get_tasks() {
 export async function get_protocol() {
   return {
     title: '人机协作协议：经理（Manager）× 开发 Agent × Workbench',
-    doc: 'AGENTS.md + .agents/manager-protocol.md + .agents/templates/*',
+    doc: 'AGENTS.md + docs/agents/manager-protocol.md + docs/agents/templates/*',
     rules: [
       { k: '唯一沟通面', v: '所有进展、决策、证据先写入本 Workbench 的 Tab；聊天只给结论与链接。' },
       { k: '人（Owner/经理）做', v: '定目标/范围/验收/风险级别；批准不可逆动作与费用授权；最终验收签字。不做执行细节。' },

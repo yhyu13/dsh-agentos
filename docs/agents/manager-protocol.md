@@ -62,7 +62,7 @@
 
 ## 4. 样例模板
 
-模板位于 `.agents/templates/`：
+模板位于 `docs/agents/templates/`：
 - `task.md` — 任务包
 - `result.md` — 结果/交接报告
 - `decision-t2.md` — 需要人选择的决策卡
