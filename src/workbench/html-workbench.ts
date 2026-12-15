@@ -62,10 +62,12 @@ export class HtmlWorkbenchService {
           let size = 0;
           let rejected = false;
           req.on('data', chunk => {
+            if (rejected) return;
             size += chunk.length;
             if (size > 64 * 1024) {
               rejected = true;
-              return sendJson(res, 413, { error: 'Request body too large' });
+              sendJson(res, 413, { error: 'Request body too large' });
+              return;
             }
             body += chunk;
           });
