@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "wb.manifest/1",
+  "name": "agentos-spec003-workbench",
+  "tools": [
+    {
+      "name": "get_status",
+      "description": "Spec 003 当前状态与红线",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "idempotentHint": true, "destructiveHint": false },
+      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 10000 }
+    },
+    {
+      "name": "get_stack",
+      "description": "本仓库技术栈与规程清单",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "idempotentHint": true, "destructiveHint": false },
+      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 10000 }
+    },
+    {
+      "name": "get_tasks",
+      "description": "Spec 003 任务账行",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "idempotentHint": true, "destructiveHint": false },
+      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 10000 }
+    },
+    {
+      "name": "get_protocol",
+      "description": "人机协作与经理协议",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "idempotentHint": true, "destructiveHint": false },
+      "_meta": { "wb/visibility": ["ui", "agent"], "wb/timeoutMs": 10000 }
+    }
+  ]
+}

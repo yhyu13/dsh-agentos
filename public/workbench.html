@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentOS / Spec 003 · 进度工作台</title>
+<style>
+:root { color-scheme: light; --paper:#f7f5ee; --ink:#172923; --muted:#485b54; --line:#b5c1b9; --signal:#0a5c49; --warn:#852f1e; --card:#fffdf7; --soft:#e6f2ec; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif; }
+main { max-width:1120px; margin:auto; padding:32px clamp(16px,5vw,52px) 56px; }
+.eyebrow, .metric strong, .id, code, .tag { font-family:Consolas, monospace; font-variant-numeric:tabular-nums; }
+.eyebrow { color:var(--signal); letter-spacing:.13em; font-size:.85rem; }
+h1 { font-size:clamp(1.9rem,5vw,3.1rem); line-height:1.13; margin:10px 0; }
+h2 { font-size:1.3rem; margin:0 0 12px; }
+h3 { font-size:1rem; margin:16px 0 6px; }
+p { margin:8px 0; }
+.muted { color:var(--muted); }
+.metrics { display:grid; grid-template-columns:repeat(4,1fr); border-block:1px solid var(--line); margin:20px 0; }
+.metric { padding:11px 13px; }
+.metric + .metric { border-inline-start:1px solid var(--line); }
+.metric strong { display:block; font-size:clamp(1.4rem,3.6vw,2.2rem); line-height:1.1; }
+.metric span { display:block; margin-top:6px; font-size:.84rem; }
+.metric.warning strong { color:var(--warn); }
+nav.tabs { display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin:18px 0 0; }
+nav.tabs button { font:inherit; font-size:.92rem; color:var(--ink); border:1px solid var(--line); border-bottom:0; background:var(--soft); padding:.48rem .95rem; cursor:pointer; border-radius:4px 4px 0 0; }
+nav.tabs button[aria-selected="true"] { background:var(--card); border-color:var(--signal); color:var(--signal); font-weight:700; }
+.panel { margin-top:18px; }
+section.block { margin-top:26px; }
+.frame, .table-wrap { overflow-x:auto; border:1px solid var(--line); background:var(--card); }
+svg { display:block; width:100%; min-width:760px; height:auto; }
+.blocked { fill:#fff0e6; stroke:var(--warn); stroke-dasharray:4 3; }
+.ok { fill:var(--soft); stroke:var(--signal); }
+.tier { fill:#f3f1e8; stroke:#687b72; }
+.tier-label { font-size:14px; font-weight:700; fill:var(--ink); }
+.tier-desc { font-size:12px; fill:var(--muted); }
+.wire { stroke:#51675b; fill:none; stroke-width:1.4; marker-end:url(#arrow); }
+.diagram-title { font-size:15px; font-weight:700; fill:var(--ink); }
+.diagram-caption { font-size:12.5px; fill:var(--muted); }
+figcaption { margin-top:7px; font-size:.86rem; color:var(--muted); }
+.controls { display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:10px; }
+button.filter { font:inherit; font-size:.9rem; color:var(--ink); border:1px solid #687b72; background:transparent; padding:.32rem .72rem; cursor:pointer; }
+button.filter[aria-pressed="true"] { background:var(--signal); color:#fff; border-color:var(--signal); }
+:focus-visible { outline:3px solid #a13e22; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; min-width:560px; }
+th, td { text-align:left; padding:.44rem .66rem; border-bottom:1px solid var(--line); vertical-align:top; }
+thead th { background:var(--soft); }
+tbody tr:last-child > * { border-bottom:0; }
+a { color:var(--signal); }
+.tag { display:inline-block; font-size:.78rem; padding:1px 7px; border-radius:3px; border:1px solid var(--line); white-space:nowrap; }
+.tag.done { background:var(--soft); color:var(--signal); border-color:var(--signal); }
+.tag.open { background:#fff7dc; color:#6b5200; border-color:#b8952a; }
+.tag.blocked { background:#fff0e6; color:var(--warn); border-color:var(--warn); }
+.tag.used { background:var(--soft); color:var(--signal); border-color:var(--signal); }
+.tag.env { background:#eef1f4; color:#3d4a56; border-color:#9aa8b5; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.card { border:1px solid var(--line); background:var(--card); padding:12px 14px; border-radius:4px; }
+.card h3 { margin:0 0 6px; }
+pre { margin:8px 0 0; background:#1d2a25; color:#e9f1ec; padding:12px 14px; overflow:auto; font:13px/1.5 Consolas, monospace; border-radius:4px; }
+.roles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.waves { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); }
+.waves li { border-top:2px solid var(--signal); padding:.5rem .6rem; }
+.waves li + li { border-inline-start:1px solid var(--line); }
+.waves small { display:block; color:var(--muted); }
+.callout { border-left:4px solid var(--warn); background:#fff7f1; padding:10px 14px; margin:12px 0; }
+.callout.ok { border-left-color:var(--signal); background:var(--soft); }
+.segments { display:grid; grid-template-columns:repeat(8,1fr); list-style:none; gap:4px; padding:0; margin:10px 0 0; }
+.segments li { height:8px; background:#e1e5dc; }
+.segments li[data-status="done"] { background:var(--signal); }
+.segments li[data-status="blocked"] { background:#fae3d6; outline:1px dashed var(--warn); outline-offset:-1px; }
+.steps { counter-reset: step; list-style:none; padding:0; margin:0; }
+.steps li { counter-increment: step; padding:7px 0 7px 40px; position:relative; border-bottom:1px dashed var(--line); }
+.steps li::before { content: counter(step); position:absolute; left:0; top:8px; width:26px; height:26px; border-radius:50%; background:var(--soft); color:var(--signal); border:1px solid var(--signal); text-align:center; line-height:25px; font-family:Consolas, monospace; font-size:.85rem; }
+@media(max-width:640px) { .cards, .roles, .waves, .metrics { grid-template-columns:1fr; } }
+@media(max-width:760px) {
+  .metrics { grid-template-columns:repeat(2,1fr); }
+  .metric:nth-child(3) { border-inline-start:0; }
+  .metric:nth-child(n+3) { border-top:1px solid var(--line); }
+  .waves { grid-template-columns:repeat(2,1fr); }
+  .waves li + li { border-inline-start:0; }
+  .roles { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">AGENTOS / SPEC 003 · V1 · 2026-12-15</p>
+  <h1>在 DSH 内交付一次可核验的修改</h1>
+  <p>官方 CLI 已把 AgentOS 安装进 DSH 的 <code>agentos-v1</code> profile。无模型的 Web 夹具已验收；真实模型 A1 未运行。本页是可交互进度工作台：Tab 切换 总览 / 架构图 / 任务账 / 技术栈 / 协议 / 原始记录。</p>
+</header>
+
+<div class="metrics" aria-label="进度摘要">
+  <div class="metric"><strong id="m-eng">5 / 8</strong><span>Spec 003 工程任务</span></div>
+  <div class="metric"><strong id="m-t05">3 / 4</strong><span>T05 根交互子项</span></div>
+  <div class="metric warning"><strong id="m-a1">0 / 5</strong><span>真实 DSH A1 通过项（未运行）</span></div>
+  <div class="metric"><strong id="m-ver">0.1.0</strong><span>分支 feat/spec-003-v1</span></div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="工作台视图">
+  <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">总览</button>
+  <button role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false" data-tab="arch">架构图</button>
+  <button role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-tab="tasks">任务账</button>
+  <button role="tab" id="tab-stack" aria-controls="panel-stack" aria-selected="false" data-tab="stack">技术栈</button>
+  <button role="tab" id="tab-protocol" aria-controls="panel-protocol" aria-selected="false" data-tab="protocol">协议</button>
+  <button role="tab" id="tab-sources" aria-controls="panel-sources" aria-selected="false" data-tab="sources">原始记录</button>
+</nav>
+
+<div class="callout" id="status-callout" role="status">正在读取状态…</div>
+
+<!-- ================= 总览 ================= -->
+<section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <section class="block" aria-labelledby="waves-heading">
+    <h2 id="waves-heading">分波推进 · 会话编排（五波）</h2>
+    <ol class="waves">
+      <li>W1 · 并行实施<small>S0–S3 · 安装 / 入口 / 终态</small></li>
+      <li>W2 · 真实 Web 实测<small>S0 执行 S4 浏览器验证角色</small></li>
+      <li>W3 · 三模型盲审<small>S5 ∥ S6 ∥ S7</small></li>
+      <li>W4 · 修订和反例复跑<small>S0 · 独立验收</small></li>
+      <li>W5 · 同批复审<small>S5 ∥ S6 ∥ S7</small></li>
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="decisions-heading">
+    <h2 id="decisions-heading">Owner 决策（T2/T5）</h2>
+    <div class="cards" id="decision-cards"></div>
+  </section>
+
+  <section class="block" aria-labelledby="gaps-heading">
+    <h2 id="gaps-heading">当前卡点（从 T06/T07 到放行）</h2>
+    <div class="cards">
+      <div class="card"><h3>真实模型入口未验收</h3><p class="muted">T05d：普通自然语言目标需经授权模型；当前仅有 provider-free 的原生根交互（W05/W06）。</p></div>
+      <div class="card"><h3>最终发送边界未挂载</h3><p class="muted">H03 确认 pinned DSH 0.2.2-rc.5 无发送前否决点；H04 guarded-send 仅单元契约、未挂载。</p></div>
+      <div class="card"><h3>费用与 provider 未授权</h3><p class="muted">A1-P/F/S/D 需明确 provider/model 与费用上限授权；在此之前不跑真实调用。</p></div>
+      <div class="card"><h3>V1 放行条件</h3><p class="muted">A1 全部通过 + 独立复核 + 同批 blocker 全闭环；不靠投票放行。</p></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="roundtable-heading">
+    <h2 id="roundtable-heading">需要带进下一会话的决定</h2>
+    <div class="table-wrap" tabindex="0" aria-label="未决事项表，可横向滚动">
+      <table aria-labelledby="roundtable-heading">
+        <thead><tr><th>事项</th><th>责任</th><th>何时处理</th></tr></thead>
+        <tbody>
+          <tr><td>普通意图与真实授权</td><td>S0 / 验收人</td><td>接通真实模型根会话，验证模型可见工具、授权与活跃轮次停止。</td></tr>
+          <tr><td>何时可运行真实模型</td><td>真实运行的授权人</td><td>前置安全证据齐备后明确授权 provider/profile 和费用上限。</td></tr>
+          <tr><td>何时进入 V2</td><td>S0 / Council</td><td>仅在 A1 全部通过、阻断项独立复核后。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<!-- ================= 架构图 ================= -->
+<section class="panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+  <section class="block" aria-labelledby="arch-heading">
+    <h2 id="arch-heading">真实宿主边界和验收各自提供什么</h2>
+    <figure>
+      <div class="frame" tabindex="0" aria-label="架构图，可横向滚动">
+        <svg viewBox="0 0 990 300" role="img" aria-labelledby="schema-title schema-detail">
+          <title id="schema-title">Spec 003 目标架构图</title>
+          <desc id="schema-detail">插件已通过官方 CLI 安装。固定夹具可在 DSH Web 批准，原生分发与受信验证可核对；真实模型的 A1 尚未运行。</desc>
+          <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#51675b"/></marker></defs>
+          <rect class="ok" x="18" y="36" width="200" height="62" rx="4"/><text class="diagram-title" x="33" y="61">官方 CLI → 已安装</text><text class="diagram-caption" x="33" y="82">T05a · 原生 Web 已启动</text>
+          <rect class="ok" x="274" y="36" width="202" height="62" rx="4"/><text class="diagram-title" x="289" y="61">Web 原生命令 / 确认卡</text><text class="diagram-caption" x="289" y="82">T05b · 同会话批准范围</text>
+          <rect class="ok" x="532" y="36" width="205" height="62" rx="4"/><text class="diagram-title" x="547" y="61">隔离 CSV 夹具</text><text class="diagram-caption" x="547" y="82">T03/T04 · 原生分发和检查</text>
+          <rect class="ok" x="782" y="36" width="190" height="62" rx="4"/><text class="diagram-title" x="797" y="61">浏览器展示实改证据</text><text class="diagram-caption" x="797" y="82">T05c · 退出码 1 → 0</text>
+          <path class="wire" d="M218 67h54"/><path class="wire" d="M476 67h54"/><path class="wire" d="M737 67h43"/>
+          <rect class="blocked" x="274" y="160" width="463" height="62" rx="4"/><text class="diagram-title" x="289" y="186">T05d → T06 · 接通真实模型验收</text><text class="diagram-caption" x="289" y="206">W03 停止和 W04 四种终态已测；仍不是 A1</text>
+          <path class="wire" d="M877 98v44H505v18"/>
+          <rect class="tier" x="18" y="240" width="954" height="44" rx="4"/><text class="tier-desc" x="30" y="259">下方（虚线）= 待办：真实模型意图 · 受支持的最终发送否决/计费边界 · A1-P/F/S/D · 独立复核</text><text class="tier-desc" x="30" y="276">上方（实线/浅绿）= 已观察：无模型隔离安装、同会话批准、原生分发、退出码 1→0 证据、活跃停止与终态</text>
+        </svg>
+      </div>
+      <figcaption>“浅绿/实线”是已观察到的链路，“虚线”是 V1 尚未交付的部分。图上的编号与任务账、验收脚本一一对应。</figcaption>
+    </figure>
+  </section>
+
+  <section class="block" aria-labelledby="flow-heading">
+    <h2 id="flow-heading">一次委托的调用流（当前能力 vs 目标）</h2>
+    <figure>
+      <div class="frame" tabindex="0" aria-label="调用流架构图，可横向滚动">
+        <svg viewBox="0 0 990 190" role="img" aria-labelledby="flow-title flow-detail">
+          <title id="flow-title">一次委托的调用流</title>
+          <desc id="flow-detail">人 → 根会话 → 作用域批准 → 只读工具面 → 夹具 edit/check → 验证器子进程 → 主机回执 → 浏览器结果。</desc>
+          <defs><marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#51675b"/></marker></defs>
+          <rect class="tier" x="10" y="40" width="132" height="60" rx="4"/><text class="diagram-title" x="20" y="65">人 (Owner)</text><text class="diagram-caption" x="20" y="86">自然语言目标</text>
+          <path class="wire" d="M142 70h42" marker-end="url(#arrow2)"/>
+          <rect class="tier" x="190" y="40" width="132" height="60" rx="4"/><text class="diagram-title" x="200" y="65">根会话</text><text class="diagram-caption" x="200" y="86">/agentos-delegate 或模型</text>
+          <path class="wire" d="M322 70h42" marker-end="url(#arrow2)"/>
+          <rect class="tier" x="370" y="40" width="132" height="60" rx="4"/><text class="diagram-title" x="380" y="65">作用域批准</text><text class="diagram-caption" x="380" y="86">userQuestions / 一次性</text>
+          <path class="wire" d="M502 70h42" marker-end="url(#arrow2)"/>
+          <rect class="ok" x="550" y="40" width="132" height="60" rx="4"/><text class="diagram-title" x="560" y="65">窄工具面</text><text class="diagram-caption" x="560" y="86">inspect / edit / check</text>
+          <path class="wire" d="M682 70h42" marker-end="url(#arrow2)"/>
+          <rect class="ok" x="730" y="40" width="132" height="60" rx="4"/><text class="diagram-title" x="740" y="65">受信验证器</text><text class="diagram-caption" x="740" y="86">独立子进程 · 退出码</text>
+          <path class="wire" d="M862 70h42" marker-end="url(#arrow2)"/>
+          <rect class="tier" x="10" y="130" width="300" height="44" rx="4"/><text class="tier-desc" x="20" y="148">回执：任务 / 合约版本 / 摘要 / 退出码</text><text class="tier-desc" x="20" y="164">失败尝试保留，后一次通过不抹掉</text>
+          <rect class="blocked" x="330" y="130" width="300" height="44" rx="4"/><text class="tier-desc" x="340" y="148">停止：/agentos-stop → 终态 STOPPED</text><text class="tier-desc" x="340" y="164">停止后新调用 0 次进入 handler</text>
+          <rect class="blocked" x="650" y="130" width="320" height="44" rx="4"/><text class="tier-desc" x="660" y="148">未挂载：最终发送否决 / 真实计费上界</text><text class="tier-desc" x="660" y="164">H04 guarded-send 仅单元测试</text>
+        </svg>
+      </div>
+      <figcaption>浅绿 = 已在隔离 profile 实测；虚线 = 尚未接通真实模型的路径。</figcaption>
+    </figure>
+  </section>
+</section>
+
+<!-- ================= 任务账 ================= -->
+<section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
+  <section class="block" aria-labelledby="ledger-heading">
+    <h2 id="ledger-heading">任务账与剩余卡点</h2>
+    <ol class="segments" id="segments" aria-label="从 T01 到 T08 的任务状态条"></ol>
+    <div class="controls" role="group" aria-label="任务筛选">
+      <button type="button" class="filter" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="filter" data-filter="done" aria-pressed="false">完成</button>
+      <button type="button" class="filter" data-filter="open" aria-pressed="false">未完成</button>
+      <button type="button" class="filter" data-filter="blocked" aria-pressed="false">阻塞</button>
+    </div>
+    <p class="muted" id="filtered" aria-live="polite"></p>
+    <div class="table-wrap" tabindex="0" aria-label="任务表，可横向滚动">
+      <table aria-labelledby="ledger-heading">
+        <thead><tr><th scope="col">编号</th><th scope="col">任务</th><th scope="col">状态</th><th scope="col">证据 / 下一步</th></tr></thead>
+        <tbody id="task-body"></tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<!-- ================= 技术栈 ================= -->
+<section class="panel" id="panel-stack" role="tabpanel" aria-labelledby="tab-stack" hidden>
+  <section class="block" aria-labelledby="stack-heading">
+    <h2 id="stack-heading">技术栈与规程清单</h2>
+    <p class="muted" id="stack-note"></p>
+    <div id="stack-tiers"></div>
+  </section>
+</section>
+
+<!-- ================= 协议 ================= -->
+<section class="panel" id="panel-protocol" role="tabpanel" aria-labelledby="tab-protocol" hidden>
+  <section class="block" aria-labelledby="protocol-heading">
+    <h2 id="protocol-heading">人机协作协议（Manager × Agent × Workbench）</h2>
+    <p class="muted" id="protocol-doc"></p>
+    <div class="roles" id="protocol-roles"></div>
+    <h3>五条硬规矩</h3>
+    <ul id="protocol-rules"></ul>
+    <h3>任务包模板（task.md）</h3>
+    <pre id="tpl-task"></pre>
+    <h3>汇报模板（result.md）</h3>
+    <pre id="tpl-result"></pre>
+    <h3>决策卡（T2 · 只有人能做选择）</h3>
+    <pre id="tpl-decision"></pre>
+  </section>
+</section>
+
+<!-- ================= 原始记录 ================= -->
+<section class="panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+  <section class="block" aria-labelledby="sources-heading">
+    <h2 id="sources-heading">原始记录</h2>
+    <p><a href="../specs/003-native-delegation/spec.md">规格</a> · <a href="../specs/003-native-delegation/plan.md">计划与依赖</a> · <a href="../specs/003-native-delegation/tasks.md">任务账</a> · <a href="../specs/003-native-delegation/council.md">工程评审</a> · <a href="../specs/003-native-delegation/evidence.md">证据</a> · <a href="../HANDOFF.md">交接</a> · <a href="../ROADMAP.md">路线图</a></p>
+    <p class="muted">证据路径指向原作者 Windows Temp 目录，仅作记录；本机复跑请按 evidence.md 重新生成回执。本页是只读快照，不是 DSH 控制面。</p>
+  </section>
+</section>
+</main>
+
+<script>
+(function () {
+  var TABS = ['overview', 'arch', 'tasks', 'stack', 'protocol', 'sources'];
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('nav.tabs [role="tab"]'));
+
+  function activate(name, push) {
+    TABS.forEach(function (tab) {
+      var btn = document.getElementById('tab-' + tab);
+      var panel = document.getElementById('panel-' + tab);
+      var on = tab === name;
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+      if (on) window.scrollTo(0, 0);
+    });
+    if (push && history.replaceState) history.replaceState(null, '', '#' + name);
+  }
+
+  buttons.forEach(function (btn, i) {
+    btn.addEventListener('click', function () { activate(btn.dataset.tab, true); });
+    btn.addEventListener('keydown', function (e) {
+      var delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!delta) return;
+      e.preventDefault();
+      var next = buttons[(i + delta + buttons.length) % buttons.length];
+      next.focus();
+      activate(next.dataset.tab, true);
+    });
+  });
+
+  var initial = (location.hash || '').replace('#', '');
+  activate(TABS.indexOf(initial) >= 0 ? initial : 'overview', false);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function badgeNode(status) {
+    var map = { done: ['完成', 'done'], open: ['进行中', 'open'], blocked: ['阻塞', 'blocked'] };
+    var m = map[status] || [status, 'open'];
+    var s = document.createElement('span');
+    s.className = 'tag ' + m[1];
+    s.textContent = m[0];
+    return s;
+  }
+
+  function render(status, stack, tasks, protocol) {
+    document.getElementById('m-eng').textContent = status.engineering.done + ' / ' + status.engineering.total;
+    document.getElementById('m-a1').textContent = status.liveA1.passed + ' / ' + status.liveA1.total;
+    document.getElementById('m-ver').textContent = 'v' + (status.package || '1.0.0');
+    document.getElementById('status-callout').textContent = status.decision;
+
+    var rows = tasks.rows || [];
+    var done = rows.filter(function (r) { return r.status === 'done'; }).length;
+    document.getElementById('m-eng').textContent = done + ' / ' + rows.length;
+    document.getElementById('m-a1').textContent = status.liveA1.passed + ' / ' + status.liveA1.total;
+    document.getElementById('m-t05').textContent = status.t05 ? status.t05 : '3 / 4';
+    document.getElementById('m-ver').textContent = 'feat/spec-003-v1';
+
+    var seg = document.getElementById('segments');
+    var body = document.getElementById('task-body');
+    while (seg.firstChild) seg.removeChild(seg.firstChild);
+    body.innerHTML = '';
+    rows.forEach(function (r) {
+      var li = document.createElement('li');
+      li.dataset.status = r.status;
+      li.setAttribute('aria-label', r.id + '：' + r.name + ' ' + r.status);
+      seg.appendChild(li);
+      var tr = document.createElement('tr');
+      tr.dataset.status = r.status;
+      var th = document.createElement('th');
+      th.scope = 'row'; th.className = 'id'; th.textContent = r.id;
+      var tdName = document.createElement('td'); tdName.textContent = r.name;
+      var tdStatus = document.createElement('td'); tdStatus.appendChild(badgeNode(r.status));
+      var tdEv = document.createElement('td'); tdEv.textContent = r.evidence;
+      tr.appendChild(th); tr.appendChild(tdName); tr.appendChild(tdStatus); tr.appendChild(tdEv);
+      body.appendChild(tr);
+    });
+
+    var filterButtons = Array.prototype.slice.call(document.querySelectorAll('button.filter'));
+    function filterTasks(filter) {
+      filterButtons.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.filter === filter)); });
+      Array.prototype.forEach.call(body.querySelectorAll('tr'), function (tr) {
+        tr.hidden = !(filter === 'all' || tr.dataset.status === filter || (filter === 'open' && tr.dataset.status === 'open'));
+      });
+      var vis = Array.prototype.filter.call(body.querySelectorAll('tr'), function (tr) { return !tr.hidden; }).length;
+      document.getElementById('filtered').textContent = '显示 ' + vis + ' / ' + rows.length + ' 项任务';
+    }
+    filterButtons.forEach(function (b) { b.addEventListener('click', function () { filterTasks(b.dataset.filter); }); });
+    filterTasks('all');
+
+    document.getElementById('stack-note').textContent = stack.title || '';
+    var tiers = document.getElementById('stack-tiers');
+    tiers.innerHTML = '';
+    (stack.tiers || []).forEach(function (tier) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.marginTop = '14px';
+      var h3 = document.createElement('h3'); h3.textContent = tier.name; card.appendChild(h3);
+      var wrap = document.createElement('div'); wrap.className = 'table-wrap';
+      var tbl = document.createElement('table');
+      var thead = document.createElement('thead');
+      var hr = document.createElement('tr');
+      ['组件', '角色', '使用方式', '状态'].forEach(function (t) { var th = document.createElement('th'); th.textContent = t; hr.appendChild(th); });
+      thead.appendChild(hr); tbl.appendChild(thead);
+      var tb = document.createElement('tbody');
+      (tier.items || []).forEach(function (it) {
+        var tr = document.createElement('tr');
+        var c1 = document.createElement('td'); var b = document.createElement('strong'); b.textContent = it.name; c1.appendChild(b);
+        var c2 = document.createElement('td'); c2.textContent = it.role;
+        var c3 = document.createElement('td'); c3.className = 'muted'; c3.textContent = it.used;
+        var c4 = document.createElement('td'); var tg = document.createElement('span'); tg.className = 'tag used'; tg.textContent = it.status; c4.appendChild(tg);
+        tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4); tb.appendChild(tr);
+      });
+      tbl.appendChild(tb); wrap.appendChild(tbl); card.appendChild(wrap);
+      tiers.appendChild(card);
+    });
+
+    var dc = document.getElementById('decision-cards');
+    if (dc) {
+      dc.innerHTML = '';
+      (protocol.decisions || []).forEach(function (d) {
+        var card = document.createElement('div'); card.className = 'card';
+        var h = document.createElement('h3'); h.textContent = d.id + ' · ' + d.kind + ' · ' + d.status + ' — ' + d.title; card.appendChild(h);
+        var q = document.createElement('p'); q.textContent = d.question; card.appendChild(q);
+        (d.options || []).forEach(function (o) {
+          var li = document.createElement('p'); li.className = 'muted'; li.textContent = o.id + '：' + o.label + '（代价：' + o.cost + '）'; card.appendChild(li);
+        });
+        if (d.answer) { var ans = document.createElement('p'); var ab = document.createElement('strong'); ab.textContent = '已答：' + d.answer; ans.appendChild(ab); card.appendChild(ans); }
+        if (d.resolvedBy) { var rb = document.createElement('p'); rb.className = 'muted'; rb.textContent = '拍板：' + d.resolvedBy; card.appendChild(rb); }
+        if (d.recommendation) { var r = document.createElement('p'); var b = document.createElement('strong'); b.textContent = '建议：' + d.recommendation; r.appendChild(b); card.appendChild(r); }
+        dc.appendChild(card);
+      });
+    }
+    document.getElementById('protocol-doc').textContent = '文档：' + (protocol.doc || '');
+    var roles = document.getElementById('protocol-roles');
+    roles.innerHTML = '';
+    (protocol.roles || []).forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'card';
+      var rh = document.createElement('h3'); rh.textContent = r.role; d.appendChild(rh);
+      var rw = document.createElement('p'); rw.className = 'muted'; rw.textContent = r.who; d.appendChild(rw);
+      var rd = document.createElement('p'); rd.textContent = r.does; d.appendChild(rd);
+      if (r.not) { var rn = document.createElement('p'); rn.className = 'muted'; rn.textContent = '不做：' + r.not; d.appendChild(rn); }
+      roles.appendChild(d);
+    });
+    var rules = document.getElementById('protocol-rules');
+    rules.innerHTML = '';
+    (protocol.rules || []).forEach(function (r) {
+      var li = document.createElement('li');
+      var strong = document.createElement('strong'); strong.textContent = r.k; li.appendChild(strong);
+      li.appendChild(document.createTextNode('：' + r.v));
+      rules.appendChild(li);
+    });
+    document.getElementById('tpl-task').textContent = protocol.templates ? protocol.templates.task : '';
+    document.getElementById('tpl-result').textContent = protocol.templates ? protocol.templates.result : '';
+    document.getElementById('tpl-decision').textContent = protocol.templates ? protocol.templates.decision : '';
+  }
+
+  function load() {
+    var remote = location.protocol === 'http:' || location.protocol === 'https:';
+    var wb = (typeof window !== 'undefined') && window.__SMART_PAGE__ && window.__SMART_PAGE__.workbench;
+    if (wb && typeof wb.callTool === 'function' && remote) {
+      return Promise.all(['get_status', 'get_stack', 'get_tasks', 'get_protocol'].map(function (name) {
+        return wb.callTool(name, {}).then(function (res) {
+          if (!res || res.isError) throw new Error('callTool ' + name + ' failed');
+          return res.structuredContent || JSON.parse(res.content[0].text);
+        });
+      })).then(function (r) { render(r[0], r[1], r[2], r[3]); });
+    }
+    return Promise.all([
+      fetch('/api/workbench/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'get_status', args: {} }) }).then(function (r) { return r.json(); }),
+      fetch('/api/workbench/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'get_stack', args: {} }) }).then(function (r) { return r.json(); }),
+      fetch('/api/workbench/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'get_tasks', args: {} }) }).then(function (r) { return r.json(); }),
+      fetch('/api/workbench/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'get_protocol', args: {} }) }).then(function (r) { return r.json(); })
+    ]).then(function (r) { render(r[0], r[1], r[2], r[3]); });
+  }
+
+  function renderStatic() {
+    var emptyTasks = { rows: [
+      { id: 'T01', name: '规格与基线', status: 'done', evidence: '构建通过；8 项基线测试通过。' },
+      { id: 'T02', name: '第一轮 Council', status: 'done', evidence: '三模型均提出修改；已修订规格，不能代替实测。' },
+      { id: 'T03', name: '原生宿主分发', status: 'done', evidence: '离线真实 DSH：允许 1 次；拒绝和无身份等各 0 次。' },
+      { id: 'T04', name: '夹具与验证器', status: 'done', evidence: '实际退出码 1 → 0；旧候选证据不能复用。' },
+      { id: 'T05', name: 'DSH 根交互', status: 'open', evidence: '子项 3 / 4；仍欠普通真实模型意图。' },
+      { id: 'T06', name: '真实 A1（A1-P/F/S/D）', status: 'blocked', evidence: '需 provider/model 与费用授权，并接通受支持的最终发送边界。' },
+      { id: 'T07', name: 'Council 放行', status: 'blocked', evidence: 'V1 三项 CHANGES；不投票放行。' },
+      { id: 'T08', name: '本轮交接', status: 'done', evidence: '断点、命令、证据与未放行结论已入账。' }
+    ]};
+    var status = { engineering: { done: 5, total: 8 }, liveA1: { passed: 0, total: 5 }, package: '1.0.0', decision: 'V1 尚未验收；不要在未获 provider/model 与费用授权前运行真实模型' };
+    var stack = { title: '技术栈与规程', tiers: [] };
+    var protocol = { doc: 'AGENTS.md', roles: [], rules: [], templates: {} };
+    render(status, stack, emptyTasks, protocol);
+  }
+
+  if (location.protocol === 'file:') {
+    renderStatic();
+  } else {
+    load().catch(function () { renderStatic(); });
+  }
+})();
+</script>
+</body>
+</html>
