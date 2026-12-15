@@ -1,10 +1,12 @@
 # Spec 003 — Native delegation (V1)
 
-Status: installed local Web checkpoint; V1 not accepted. Baseline `7480400`; host `@deepseek-ai/dsh@0.2.2-rc.5`. See [command evidence](evidence.md), [engineering review](council.md), [V1/A1](../../BUILD_GUIDE.md#five-cumulative-versions-not-five-subsystems) and the [fixture contract](fixture.md).
+Status: local engineering checkpoint; V1 not accepted. Pinned host `@deepseek-ai/dsh@0.2.2-rc.5`; initial spec baseline `7480400`. See [command evidence](evidence.md), [engineering review](council.md), [V1/A1](../../BUILD_GUIDE.md#five-cumulative-versions-not-five-subsystems) and the [fixture contract](fixture.md).
 
 ## User story
 
 See the [V1 experience and outcome scorecard](outcomes.md) for the proposed conversation, first-delivery rate, cycle time and decision budget. These product targets do not replace A1 or authorize wider scope. Passing the fixed fixture cannot by itself establish productivity gains.
+
+See [human alignment playbook](alignment-playbook.md) and [coordination and memory guidance](coordination-and-memory.md) for non-normative V1 interaction and retention design. They do not add A1 requirements, authorize a real-model call, change the narrow fixture scope, or count as implemented runtime capability.
 
 In a disposable DSH Web profile, a person gives one natural-language goal and approves its fixed scope in the same root session. The deliverable is a real change to the synthetic TypeScript exporter, not a generated-only CSV. They can inspect status and stop while active; independent evidence is shown in the root. Do not improvise for unsupported goals or ambiguous input. No push, external target, generic shell, arbitrary repo support, or write to the user's normal DSH state.
 
