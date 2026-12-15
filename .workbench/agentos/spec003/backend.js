@@ -51,7 +51,7 @@ export async function get_tasks() {
     { id: 'T02', name: '第一轮 Council', status: 'done', evidence: '三模型均提出修改；已修订规格，不能代替实测。' },
     { id: 'T03', name: '原生宿主分发', status: 'done', evidence: '离线真实 DSH：允许 1 次；拒绝和无身份等各 0 次。' },
     { id: 'T04', name: '夹具与验证器', status: 'done', evidence: '实际退出码 1 → 0；旧候选证据不能复用。' },
-    { id: 'T05', name: 'DSH 根交互', status: 'open', evidence: '子项 3 / 4；仍欠普通真实模型意图。' },
+    { id: 'T05', name: 'DSH 根交互', status: 'open', evidence: 'T05d 离线 seam 已落地：v1-live-send-gate（无授权 fail-closed、单次 permit、无传输）；仍欠真实模型意图 + 挂载最终发送 + Owner 授权。' },
     { id: 'T06', name: '真实 A1（A1-P/F/S/D）', status: 'blocked', evidence: '需 provider/model 与费用授权，并接通受支持的最终发送边界。' },
     { id: 'T07', name: 'Council 放行', status: 'blocked', evidence: 'V1 三项 CHANGES；不投票放行。' },
     { id: 'T08', name: '本轮交接', status: 'done', evidence: '断点、命令、证据与未放行结论已入账。' },

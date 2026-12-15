@@ -216,3 +216,14 @@ Independent static review: the stock `0.2.2-rc.5` route has no supported veto af
 Added `src/task/v1-guarded-send.ts` and `test/v1-guarded-send.test.ts`. The host pins an HTTPS Messages endpoint and three exact fixture schemas. The wrapper validates the final compact JSON, requires synchronous host-supplied token/cost facts for those same bytes, consumes a one-shot preflight permit, and hands the unchanged body to an injected send function with redirects refused. There is no default transport or automatic retry. Invalid or ambiguous payloads (including duplicate JSON keys), missing bound, wrong root, over-cap data, stop, expiry and reused permits do not invoke the injected transport; transport failure does not refund a consumed reservation.
 
 `npm.cmd run build` and `npm.cmd test` each exited `0`: 37 passed, 0 failed, including three H04 tests. Separate deliberately incorrect no-approval expectation exited `1` at `H04 deliberate wrong dispatch count` (`0 !== 1`), as intended. This is unit evidence using a test double and synthetic measurements. No production code imports this sender. Text only deliberately rejects tool history, images, auxiliary fields and route discovery; a live adapter must integrate a supported post-serialization send boundary, verify actual per-send/no-redirect/no-retry behavior including hidden network paths, and obtain authorized route and conservative billable limits. No provider/desktop/default changes, and no Web interface change (Playwright not applicable). Real A1 remains NOT_RUN, 0/5.
+
+## T05d offline seam — `src/task/v1-live-send-gate.ts` (2026-12-15)
+
+Local-only, no provider/network/credentials. `V1LiveSendGate<T>` wraps `V1LivePreflight` and a host-injected, optional `dispatcher` (`sendOnce`); it never creates a transport. It fails closed and dispatches nothing when: no host approval (`NO_APPROVAL`), wrong root (`WRONG_ROOT`), wrong/narrow tool set (`WRONG_TOOLS`), non-canonical or over-cap final body (`INVALID_PAYLOAD`), missing dispatcher (`NO_DISPATCHER`), or after stop/deadline/call/output/cost caps (policy reasons surfaced verbatim).
+
+- `npm run build` → exit 0 (`tsc`)
+- `npm test` → 45 pass / 0 fail (new file `test/v1-live-send-gate.test.ts`, 9 cases)
+- `npm run check:workbench` → pass (6 tabs, 8 task rows)
+- Negative control: unit cases assert `dispatched === false` and `sent.length === 0` for every refusal above; a wrong-root or wrong-tools call never reaches the dispatcher.
+
+Still NOT_RUN: real-model intent through an authorized provider, a mounted supported final-send seam (H04 remains unmounted; H03 established the stock route lacks a final-send veto), and Owner provider/spend authorization. A1 remains `0/5`.
