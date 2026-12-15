@@ -1,4 +1,5 @@
 # Cordis patch bundle for @vibe-x/agentos-dsh
+# Native mount only. The standalone legacy demo is not a host plugin.
 - insert:
     - id: agentos-governance
       name: '@vibe-x/agentos-dsh'

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentOS / Spec 003 · 交付工作台</title>
+<style>
+:root { color-scheme: light; --paper:#f7f5ee; --ink:#172923; --muted:#485b54; --line:#b5c1b9; --signal:#0a5c49; --warn:#852f1e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif; }
+main { max-width:1120px; margin:auto; padding:38px clamp(16px,5vw,52px) 56px; }
+.eyebrow, .metric strong, .id { font-family:Consolas, monospace; font-variant-numeric:tabular-nums; }
+.eyebrow { color:var(--signal); letter-spacing:.13em; font-size:.85rem; }
+h1 { font-size:clamp(2rem,5vw,3.35rem); line-height:1.13; margin:10px 0; }
+h2 { font-size:1.32rem; margin:0 0 12px; }
+p { margin:8px 0; }
+header > p:last-child, figcaption, .muted { color:var(--muted); }
+.metrics { display:grid; grid-template-columns:repeat(3,1fr); border-block:1px solid var(--line); margin:24px 0; }
+.metric { padding:11px 13px; }
+.metric + .metric { border-inline-start:1px solid var(--line); }
+.metric strong { display:block; font-size:clamp(1.45rem,4vw,2.3rem); line-height:1.1; }
+.metric span { display:block; margin-top:6px; font-size:.86rem; }
+.segments { display:grid; grid-template-columns:repeat(8,1fr); list-style:none; gap:4px; padding:0; margin:0; }
+.segments li { height:8px; background:#e1e5dc; }
+.segments li[data-status="done"] { background:var(--signal); }
+.segments li[data-status="blocked"] { background:#fae3d6; outline:1px dashed var(--warn); outline-offset:-1px; }
+.warning { color:var(--warn); }
+section { margin-top:30px; }
+figure { margin:0; }
+.frame, .table-wrap { overflow-x:auto; border:1px solid var(--line); background:#fffdf7; }
+svg { display:block; width:100%; min-width:725px; height:auto; }
+.box { fill:#fffdf7; stroke:#687b72; }
+.primary { fill:#e6f2ec; stroke:#0a5c49; stroke-width:2; }
+.blocked { fill:#fff0e6; stroke:#852f1e; stroke-dasharray:4 3; }
+.wire { stroke:#51675b; fill:none; stroke-width:1.4; marker-end:url(#arrow); }
+.diagram-title { font-size:16px; font-weight:700; fill:var(--ink); }
+.diagram-caption { font-size:13px; fill:var(--muted); }
+figcaption { margin-top:7px; font-size:.87rem; }
+.waves { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); }
+.waves li { border-top:2px solid var(--signal); padding:.5rem .6rem; }
+.waves li + li { border-inline-start:1px solid var(--line); }
+.waves small { display:block; color:var(--muted); }
+.controls { display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:10px; }
+button { font:inherit; font-size:.9rem; color:var(--ink); border:1px solid #687b72; background:transparent; padding:.32rem .72rem; cursor:pointer; }
+button[aria-pressed="true"] { background:var(--signal); color:white; border-color:var(--signal); }
+:focus-visible { outline:3px solid #a13e22; outline-offset:2px; }
+table { width:100%; border-collapse:collapse; min-width:550px; }
+th, td { text-align:left; padding:.44rem .66rem; border-bottom:1px solid var(--line); }
+thead th { background:#e6f2ec; }
+tbody tr:last-child > * { border-bottom:0; }
+a { color:var(--signal); }
+@media(max-width:680px) { main { padding-top:22px; } .waves { grid-template-columns:repeat(2,1fr); } .waves li + li { border-inline-start:0; } }
+</style>
+<main>
+<header>
+  <p class="eyebrow">AGENTOS / SPEC 003 · V1 · 2026-12-14</p>
+  <h1>在 DSH 内交付一次可核验的修改</h1>
+  <p>官方 CLI 已把 AgentOS 安装进 DSH 的 <code>agentos-v1</code> profile。无模型的 Web 夹具已验收；真实模型 A1 未运行。这里是只读快照，不是 DSH 控制面。</p>
+</header>
+<div class="metrics" aria-label="进度摘要">
+  <div class="metric"><strong>5 / 8</strong><span>上一会话完成任务数</span></div>
+  <div class="metric"><strong id="done">—</strong><span>本轮完成任务数</span></div>
+  <div class="metric"><strong id="gate" class="warning">0 / 5</strong><span>真实 DSH A1 通过项</span></div>
+</div>
+<ol class="segments" aria-label="从 T01 到 T08 的任务状态条"></ol>
+<section aria-labelledby="arch">
+  <h2 id="arch">真实宿主边界和验收各自提供什么</h2>
+  <figure>
+    <div class="frame" tabindex="0" aria-label="架构图，可横向滚动">
+      <svg viewBox="0 0 990 240" role="img" aria-labelledby="schema-title schema-detail">
+        <title id="schema-title">Spec 003 目标架构图</title>
+        <desc id="schema-detail">插件已通过官方 CLI 安装。固定夹具可在 DSH Web 批准，原生分发与受信验证可核对；真实模型的 A1 尚未运行。</desc>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#51675b"/></marker></defs>
+        <rect class="primary" x="18" y="36" width="200" height="62"/><text class="diagram-title" x="33" y="61">官方 CLI → 已安装</text><text class="diagram-caption" x="33" y="82">T05a · 原生 Web 已启动</text>
+        <rect class="primary" x="274" y="36" width="202" height="62"/><text class="diagram-title" x="289" y="61">Web 原生命令</text><text class="diagram-caption" x="289" y="82">T05b · 同会话批准范围</text>
+        <rect class="box" x="532" y="36" width="205" height="62"/><text class="diagram-title" x="547" y="61">隔离 CSV 夹具</text><text class="diagram-caption" x="547" y="82">T03/T04 · 原生分发和检查</text>
+        <rect class="primary" x="782" y="36" width="190" height="62"/><text class="diagram-title" x="797" y="61">浏览器展示实改证据</text><text class="diagram-caption" x="797" y="82">T05c · 退出码 1 → 0</text>
+        <path class="wire" d="M218 67h54"/><path class="wire" d="M476 67h54"/><path class="wire" d="M737 67h43"/>
+        <rect class="blocked" x="274" y="158" width="463" height="60"/><text class="diagram-title" x="289" y="184">T05d → T06 · 接通真实模型验收</text><text class="diagram-caption" x="289" y="204">W03 停止和 W04 四种终态已测；仍不是 A1</text>
+        <path class="wire" d="M877 98v39H505v19"/>
+      </svg>
+    </div>
+    <figcaption>上行是实际安装和本地浏览器已观察到的链路。下行保留 V1 尚未交付的部分。</figcaption>
+  </figure>
+</section>
+<section aria-labelledby="schedule">
+  <h2 id="schedule">分波推进 · 会话编排</h2>
+  <ol class="waves">
+    <li>W1 · 并行实施<small>S0–S3 · 安装 / 入口 / 终态</small></li>
+    <li>W2 · 真实 Web 实测<small>S0 执行 S4 浏览器验证角色</small></li>
+    <li>W3 · 三模型盲审<small>S5 ∥ S6 ∥ S7</small></li>
+    <li>W4 · 修订和反例复跑<small>S0 · 独立验收</small></li>
+    <li>W5 · 同批复审<small>S5 ∥ S6 ∥ S7</small></li>
+  </ol>
+</section>
+<section aria-labelledby="ledger-heading">
+  <h2 id="ledger-heading">任务账与剩余卡点</h2>
+  <div class="controls" role="group" aria-label="任务筛选">
+    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button type="button" data-filter="done" aria-pressed="false">完成</button>
+    <button type="button" data-filter="open" aria-pressed="false">未完成</button>
+    <button type="button" data-filter="blocked" aria-pressed="false">阻塞</button>
+  </div>
+  <p class="muted" id="filtered" aria-live="polite"></p>
+  <div class="table-wrap" tabindex="0" aria-label="任务表，可横向滚动">
+    <table aria-labelledby="ledger-heading">
+      <thead><tr><th scope="col">编号</th><th scope="col">任务</th><th scope="col">状态</th><th scope="col">证据 / 下一步</th></tr></thead>
+      <tbody>
+        <tr data-status="done"><th scope="row" class="id">T01</th><td>规格与基线</td><td>完成</td><td>构建通过；8 项基线测试通过。</td></tr>
+        <tr data-status="done"><th scope="row" class="id">T02</th><td>第一轮 Council</td><td>完成</td><td>三模型均提出修改；已修订规格，不能代替实测。</td></tr>
+        <tr data-status="done"><th scope="row" class="id">T03</th><td>原生宿主分发</td><td>完成</td><td>离线真实 DSH：允许 1 次；拒绝和无身份等各 0 次。</td></tr>
+        <tr data-status="done"><th scope="row" class="id">T04</th><td>夹具与验证器</td><td>完成</td><td>实际退出码 1 → 0；旧候选证据不能复用。</td></tr>
+        <tr data-status="open"><th scope="row" class="id">T05</th><td>DSH 根交互</td><td>子项 3 / 4</td><td>无模型 Web 的活跃停止、四种终态均通过；仍欠普通意图。</td></tr>
+        <tr data-status="blocked"><th scope="row" class="id">T06</th><td>真实 A1</td><td>阻塞</td><td>接线验证、已授权模型与预算上限。</td></tr>
+        <tr data-status="blocked"><th scope="row" class="id">T07</th><td>Council 放行</td><td>阻塞</td><td>安装、窄路径与完整 V1 分别记账；不放行 V1。</td></tr>
+        <tr data-status="done"><th scope="row" class="id">T08</th><td>本轮交接</td><td>完成</td><td>断点、命令、证据和未放行结论已入账。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section aria-labelledby="questions-heading">
+  <h2 id="questions-heading">需要带进下一会话的决定</h2>
+  <div class="table-wrap" tabindex="0" aria-label="未决事项表，可横向滚动">
+    <table aria-labelledby="questions-heading">
+      <thead><tr><th scope="col">事项</th><th scope="col">责任</th><th scope="col">何时处理</th></tr></thead>
+      <tbody class="questions">
+        <tr><th scope="row">普通意图与真实授权</th><td>S0 / 验收人</td><td>接通真实模型根会话，验证模型可见工具、授权与活跃轮次停止。</td></tr>
+        <tr><th scope="row">何时可运行真实模型</th><td>真实运行的授权人</td><td>前置安全证据齐备后明确授权 provider/profile 和费用上限。</td></tr>
+        <tr><th scope="row">何时进入 V2</th><td>S0 / Council</td><td>仅在 A1 全部通过、阻断项独立复核后。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section aria-labelledby="sources-heading">
+  <h2 id="sources-heading">原始记录</h2>
+  <p><a href="file:///C:/Users/User/AppData/Local/Temp/kilo/agentos-v1-install-x1svcL/browser-check.png">实际 DSH Web 截图</a> · <a href="file:///C:/Users/User/AppData/Local/Temp/kilo/agentos-v1-install-x1svcL/installed-evidence.json">官方安装回执</a></p>
+  <p><a href="spec.md">规格</a> · <a href="plan.md">计划与依赖</a> · <a href="tasks.md">任务账</a> · <a href="council.md">工程评审</a> · <a href="evidence.md">证据</a> · <a href="../../HANDOFF.md">交接</a></p>
+</section>
+</main>
+<script>
+const rows = [...document.querySelectorAll('table[aria-labelledby="ledger-heading"] tbody tr')];
+const controls = [...document.querySelectorAll('button[data-filter]')];
+document.querySelector('#done').textContent = `${rows.filter(row => row.dataset.status === 'done').length} / ${rows.length}`;
+for (const row of rows) {
+  const bar = document.createElement('li');
+  bar.dataset.status = row.dataset.status;
+  bar.setAttribute('aria-label', `${row.cells[0].textContent}：${row.cells[2].textContent}`);
+  document.querySelector('.segments').appendChild(bar);
+}
+function filterTasks(filter) {
+  for (const control of controls) control.setAttribute('aria-pressed', String(control.dataset.filter === filter));
+  for (const row of rows) row.hidden = !(filter === 'all' || row.dataset.status === filter || (filter === 'open' && row.dataset.status === 'blocked'));
+  document.querySelector('#filtered').textContent = `显示 ${rows.filter(row => !row.hidden).length} / ${rows.length} 项任务`;
+}
+for (const control of controls) control.addEventListener('click', () => filterTasks(control.dataset.filter));
+filterTasks('all');
+</script>
+</html>
