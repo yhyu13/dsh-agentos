@@ -246,3 +246,13 @@ Still NOT_RUN: real-model intent through an authorized provider, a mounted suppo
 - Owner answer recorded on Workbench: use **DeepSeek V4 Flash** (`deepseek-v4-flash`); spend "随便用" → conservative default recorded: `deepseek-v4-flash` · 4 calls · 200,000 micros · USD · 300s (adjustable).
 - `src/task/v1-deepseek-route.ts` DEFAULT_MODEL updated to `deepseek-v4-flash`; `npm test` 49 pass / 0 fail; `npm run check:workbench` pass (3 decision cards, 1440×2018 png).
 - Still NOT_RUN: no live DeepSeek API call has been made; a real call requires mounting a supported final-send boundary (H04 still unmounted; H03 found stock 0.2.2-rc.5 lacks a pre-send veto) and Owner spend confirmation on the actual provider key.
+
+## T05d final-send seam: DeepSeek adapter `admit()` (2026-12-15, offline)
+
+- Source: `@deepseek-ai/dsh-llm-deepseek/lib/index.js` inside the installed `DeepSeek Harness/resources/app.asar` (read-only extraction; no host install).
+  - `DeepSeekAdapter.prepareCall()` → `this.dependencies.admit?.(connection, model)`; `DeepSeekAdapter.stream()` → same; both run before `generate()` → `fetch(...)`.
+  - `registerDeepSeekProvider(ctx, provider, dependencies)` constructs `new DeepSeekAdapter({...dependencies, ...})`; a provider plugin can supply `dependencies.admit`. `ctx.llm.registerAdapter([provider], adapter)` is the supported registration point.
+  - `admit` is called before `generate()`; `retryPolicy` / `files.retry` live inside `generate()` after `admit`.
+- Offline guard landed: `src/task/v1-admit-guard.ts` (`createAdmitGuard`, `createCountingAdmit`) + `test/v1-admit-guard.test.ts` (5 cases: approved model, WRONG_ROUTE, synchronous refusal, `CALL_CAP`, `STOPPED`).
+- `npm run build` exit 0; `npm test` 54 pass / 0 fail.
+- NOT YET: mounting the guard on a real DeepSeek adapter in an isolated DSH profile; live A1 (A1-P/F/S/D) still 0/5 NOT_RUN.
