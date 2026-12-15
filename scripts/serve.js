@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const PORT = 3000;
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
@@ -104,6 +105,32 @@ const server = http.createServer((req, res) => {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: err.message }));
     }
+    return;
+  }
+
+  // API 4: AgentOS Workbench tool bridge (read-only backend functions from .workbench/agentos/spec003/)
+  if (req.method === 'POST' && url.pathname === '/api/workbench/call') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        const { tool, args } = JSON.parse(body || '{}');
+        const allowed = new Set(['get_status', 'get_stack', 'get_tasks', 'get_protocol']);
+        if (!allowed.has(tool)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Unknown tool: ' + tool }));
+          return;
+        }
+        const backendPath = path.join(WORKSPACE_DIR, '.workbench', 'agentos', 'spec003', 'backend.js');
+        const mod = await import(pathToFileURL(backendPath).href + '?t=' + Date.now());
+        const result = await mod[tool](args || {});
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+    });
     return;
   }
 
