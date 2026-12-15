@@ -8,7 +8,7 @@ test('D-001 deepseek route requires an API key but never needs the secret value'
 });
 
 test('D-001 deepseek route fails closed without a spend ceiling', () => {
-  const noCeiling = resolveDeepSeekRoute({ model: 'deepseek-chat' }, true);
+  const noCeiling = resolveDeepSeekRoute({ model: 'deepseek-v4-flash' }, true);
   assert.deepEqual(noCeiling, { ok: false, reason: 'MISSING_SPEND_CEILING' });
   const badCeiling = resolveDeepSeekRoute({ maxCostMicros: 0 }, true);
   assert.deepEqual(badCeiling, { ok: false, reason: 'MISSING_SPEND_CEILING' });
@@ -22,12 +22,12 @@ test('D-001 deepseek route rejects non-https base url and bad model', () => {
 });
 
 test('D-001 deepseek route resolves a bounded live route when all facts are present', () => {
-  const ok = resolveDeepSeekRoute({ model: 'deepseek-chat', maxCostMicros: 50_000, calls: 2,
+  const ok = resolveDeepSeekRoute({ model: 'deepseek-v4-flash', maxCostMicros: 50_000, calls: 2,
     durationMs: 30_000, outputTokensPerCall: 256, totalOutputTokens: 512, currency: 'CNY' }, true);
   assert.equal(ok.ok, true);
   if (ok.ok) {
     assert.equal(ok.route.provider, 'deepseek');
-    assert.equal(ok.route.model, 'deepseek-chat');
+    assert.equal(ok.route.model, 'deepseek-v4-flash');
     assert.equal(ok.route.baseURL, 'https://api.deepseek.com');
     assert.equal(ok.route.hasApiKey, true);
     assert.equal(ok.route.limits.maxCostMicros, 50_000);

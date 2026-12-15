@@ -32,7 +32,7 @@ export type DeepSeekEnv = Readonly<{
   totalOutputTokens?: number;
 }>;
 
-const DEFAULT_MODEL = 'deepseek-chat';
+const DEFAULT_MODEL = 'deepseek-v4-flash';
 const DEFAULT_BASE = 'https://api.deepseek.com';
 const int = (v: unknown, fallback: number): number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v > 0 ? v : fallback;

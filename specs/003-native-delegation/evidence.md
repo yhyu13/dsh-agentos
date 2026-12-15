@@ -240,3 +240,9 @@ Still NOT_RUN: real-model intent through an authorized provider, a mounted suppo
 - `npm run build` exit 0; `npm test` 49 pass / 0 fail (new `test/v1-deepseek-route.test.ts`, 4 cases covering no key, no ceiling, bad url/model, and a bounded route).
 - Workbench overview now shows D-003 OPEN (model + spend ceiling micros/currency) alongside answered D-001 / D-002; `npm run check:workbench` pass (3 cards).
 - Still NOT_RUN: any real DeepSeek API call. Awaiting D-003 (model name + spend ceiling) before `V1LiveSendGate.authorize` is ever fed real limits.
+
+## D-003 answered — DeepSeek V4 Flash route (2026-12-15)
+
+- Owner answer recorded on Workbench: use **DeepSeek V4 Flash** (`deepseek-v4-flash`); spend "随便用" → conservative default recorded: `deepseek-v4-flash` · 4 calls · 200,000 micros · USD · 300s (adjustable).
+- `src/task/v1-deepseek-route.ts` DEFAULT_MODEL updated to `deepseek-v4-flash`; `npm test` 49 pass / 0 fail; `npm run check:workbench` pass (3 decision cards, 1440×2018 png).
+- Still NOT_RUN: no live DeepSeek API call has been made; a real call requires mounting a supported final-send boundary (H04 still unmounted; H03 found stock 0.2.2-rc.5 lacks a pre-send veto) and Owner spend confirmation on the actual provider key.

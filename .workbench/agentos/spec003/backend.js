@@ -71,7 +71,9 @@ export async function get_protocol() {
     ],
     sample: '在 Workbench → “协议” Tab 查看任务包模板 task.md / 汇报模板 result.md / 决策卡 T2。',
     decisions: [
-      { id: 'D-003', kind: 'T2/T5', status: 'OPEN', owner: 'Owner（用户）', title: 'DEEPSEEK 的模型名与费用上限（micros/币种）？',
+      { id: 'D-003', kind: 'T2/T5', status: 'ANSWERED (2026-12-15)', owner: 'Owner（用户）', title: 'DEEPSEEK 的模型名与费用上限（micros/币种）？',
+        answer: '用 DeepSeek V4 Flash（model id: deepseek-v4-flash）；费用上限「随便用」——按保守默认记：deepseek-v4-flash · 4 次调用 · 200,000 micros · USD · 300s（可调）。',
+        resolvedBy: 'Owner 2026-12-15 10:05',
         question: 'D-001 已答：用 deepseek（key 在环境变量 DEEPSEEK_API_KEY）。代码已做 route 解析：缺 key、非 https、无费用上限一律 fail-closed。还缺三项具体授权值，请选组或自定义：',
         options: [
           { id: 'A', label: 'deepseek-chat · 1 次调用 · 费用上限 50,000 micros · USD · 60s', cost: '最小验证；约 0.05 美元名义上限，实际按 DeepSeek 计费。' },
