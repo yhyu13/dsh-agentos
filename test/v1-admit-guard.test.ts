@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createAdmitGuard, createCountingAdmit } from '../src/task/v1-admit-guard.js';
+import { createAdmitGuard } from '../src/task/v1-admit-guard.js';
 
 test('admit guard passes the approved model and ignores other fields', () => {
   const admit = createAdmitGuard({ model: 'deepseek-v4-flash' });
@@ -17,18 +17,10 @@ test('admit guard delegates a synchronous refusal and stops dispatch', () => {
   assert.throws(() => admit({}, 'deepseek-v4-flash'), /STOPPED/);
 });
 
-test('counting admit allows exactly maxCalls then refuses CALL_CAP', () => {
-  const c = createCountingAdmit(2, 'deepseek-v4-flash');
-  c.admit({}, 'deepseek-v4-flash');
-  c.admit({}, 'deepseek-v4-flash');
-  assert.deepEqual(c.snapshot(), { calls: 2 });
-  assert.throws(() => c.admit({}, 'deepseek-v4-flash'), /CALL_CAP/);
-});
-
-test('counting admit refuses after stop even with calls remaining', () => {
-  const c = createCountingAdmit(5, 'deepseek-v4-flash');
-  c.admit({}, 'deepseek-v4-flash');
-  c.stop();
-  assert.throws(() => c.admit({}, 'deepseek-v4-flash'), /STOPPED/);
-  assert.deepEqual(c.snapshot(), { calls: 1 });
+test('admit guard may run once per prepareCall and again per stream; it is not a send counter', () => {
+  let calls = 0;
+  const admit = createAdmitGuard({ model: 'deepseek-v4-flash', onAdmit: () => { calls += 1; return { ok: true }; } });
+  admit({}, 'deepseek-v4-flash');
+  admit({}, 'deepseek-v4-flash');
+  assert.equal(calls, 2);
 });

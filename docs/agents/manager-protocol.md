@@ -3,11 +3,11 @@
 > 适用范围：AgentOS 仓库内所有开发 Agent（Driver / Verifier / Manager）。
 > 上级约定：`AGENTS.md`（入口）→ 本文件（流程）→ `pstack` RULES / `yhstack` agent-method（方法层）。
 
-## 0. 唯一沟通面
+## 0. 工程协作记录面（Workbench）与产品内人机对话
 
-- 所有进度、决策、证据，**先落 Workbench**：`public/workbench.html`（本地 `npm run workbench` → http://127.0.0.1:3000/workbench.html）或托管 Workbench 的 Tab（总览 / 架构图 / 任务账 / 技术栈 / 协议 / 原始记录）。
+- 所有工程进度、决策、证据，**先落 Workbench 的工程记录面**：`public/workbench.html`（本地 `npm run workbench` → http://127.0.0.1:3000/workbench.html）或托管 Workbench 的 Tab（总览 / 架构图 / 任务账 / 技术栈 / 协议 / 原始记录）。
 - 聊天回复只给：结论 + 证据（命令与退出码）+ Workbench 链接 + 下一步需要人做什么。
-- 人与 Agent 不再靠长篇对话对齐，而是看同一份 Workbench 与 `specs/<spec>/tasks.md` / `evidence.md`。
+- 人与工程 Agent 靠同一份 Workbench 与 `specs/<spec>/tasks.md` / `evidence.md` 对齐；**产品内**的人机对齐发生在 DSH 根会话，使用用户能理解的语言和反例（见 `specs/003-native-delegation/alignment-playbook.md`）。Workbench 不是 A1 运行依赖，也不能替代真实用户授权。
 
 ## 1. 五个角色，人做什么，Agent 做什么
 

@@ -1,11 +1,14 @@
 /**
- * Adapter-level final-send seam for the pinned DSH DeepSeek adapter.
+ * Adapter-level route guard for the pinned DSH DeepSeek adapter.
  *
  * DeepSeekAdapter calls `dependencies.admit?.(connection, model)` inside BOTH
- * prepareCall() and stream() — before the adapter builds/sends an HTTP request.
- * Throwing there aborts dispatch. This is the supported seam H03 found missing
- * on the stock route; wrapping the adapter with this guard gives each physical
- * attempt an admission check (`CALL_CAP`, `STOPPED`, `EXPIRED`, ...).
+ * prepareCall() and stream(), before it builds/sends an HTTP request. Throwing
+ * there prevents dispatch, so it can reject a wrong model early.
+ *
+ * It is NOT a final-send guard: it runs before request serialization, may run
+ * twice for one model request (prepareCall + stream), and stock 0.2.2-rc.5 can
+ * retry inside generate() after admit. Do not count physical sends, enforce
+ * body/tool limits, or close T05d with this hook alone.
  *
  * Pure and transport-free: it never performs I/O.
  */
@@ -38,30 +41,5 @@ export function createAdmitGuard(options: AdmitGuardOptions) {
         throw new Error(`AgentOS admit refused: ${result.reason}`);
       }
     }
-  };
-}
-
-/**
- * Build the adapter `dependencies.admit` for registerDeepSeekProvider so every
- * physical attempt is checked against a one-shot call reservation. The counter
- * is supplied by the host (must be bound only after operator approval).
- */
-export function createCountingAdmit(maxCalls: number, model: string) {
-  if (!Number.isSafeInteger(maxCalls) || maxCalls <= 0) throw new Error('EXPECTED_POSITIVE_CALL_CAP');
-  let calls = 0;
-  let stopped = false;
-  const admit = createAdmitGuard({
-    model,
-    onAdmit: () => {
-      if (stopped) return { ok: false, reason: 'STOPPED' };
-      if (calls >= maxCalls) return { ok: false, reason: 'CALL_CAP' };
-      calls += 1;
-      return { ok: true };
-    },
-  });
-  return {
-    admit,
-    snapshot: () => ({ calls }),
-    stop: () => { stopped = true; },
   };
 }
