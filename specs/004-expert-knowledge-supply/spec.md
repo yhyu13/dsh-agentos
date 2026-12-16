@@ -8,9 +8,9 @@ AgentOS（DSH 插件 `@vibe-x/agentos-dsh`）已有 OrgOS / L1–L4 治理与 Wo
 
 1. `orgos.yaml` 引用了 **12 个不存在的资源**：`organization/{manifest.yaml,charter.md,governance.yaml}`（3）、`agents/{red-team-reviewer,minimalist-advocate,security-auditor,sdd-synthesizer}`（4）、`councils/adversarial-board`（1）、`workflows/{spec-kit-sdd-flow.yaml,blind-review-3way.yaml}`（2）、`protocols/{adversarial-protocol.md,evidence-gate-rules.md}`（2）。根目录下 `organization/`、`agents/`、`councils/`、`workflows/`、`protocols/` 全部不存在，且 `orgos.yaml` 不在 npm `files` 发布清单内。
 2. `src/l2-preset/expert.ts` 只有 3 个硬编码预设（`SECURITY_EXPERT`、`MINIMALIST_EXPERT`、`ARCHITECTURE_EXPERT`）和 `ExpertRunner`，不是 data-driven，也不读取任何 manifest/registry；仓库内没有 experts registry、sync 脚本或生成物。
-3. **路由缺失（v2 新增问题表述）**：v1 以 5 个用户领域（OPC / Working-Career / Research / Entertainment / Personal Life）+ 20 个细粒度 slot 面向用户分类。用户并不按这种内部目录思考——用户只说四种话：做一人公司/副业（OPC全能）、上班干活（工作）、玩与创作（娱乐）、过日子（生活）。没有一层 **intent router** 把一句自然语言 utterance 路由到正确的大包与正确的 OrgOS 层级（L2 单专家 / L3 专家团 / L4 多团 council），专家供给也就无法被用户以正确粒度调用；Research 被误放在与生活包并列的用户位置，掩盖了它的真实归属——**Research primary 归属 = Package B 工作（working-career）**，是工作包 B 下的研究能力子层（跨包复用），其供 OPC/Entertainment/Life 借用不改变该 primary 归属（见 §3.1）。
+3. **路由缺失（v2 新增问题表述）**：v1 以 5 个用户领域（OPC / Working-Career / Research / Entertainment / Personal Life）+ 20 个细粒度 slot 面向用户分类。用户并不按这种内部目录思考——用户只说四种话：做一人公司/副业（OPC全能）、上班干活（工作）、玩与创作（娱乐）、过日子（生活）。没有一层 **intent router** 把一句自然语言 utterance 路由到正确的大包与正确的 OrgOS 层级（L2 单专家 / L3 专家团 / L4 动态多团组队 §4.4），专家供给也就无法被用户以正确粒度调用（L4 一律走 §4.4 dynamic composer 按信号+registry 状态动态组队，不查固定组合）；Research 被误放在与生活包并列的用户位置，掩盖了它的真实归属——**Research primary 归属 = Package B 工作（working-career）**，是工作包 B 下的研究能力子层（跨包复用），其供 OPC/Entertainment/Life 借用不改变该 primary 归属（见 §3.1）。
 
-结果：用户无法通过现有 DSH 插件 / L2 preset / Workbench，用简单的心智模型找到具名专家（named specialist），更无法区分"问一个专家"（窄）与"组一个团/议会办完一件事"（宽）的调用深度。
+结果：用户无法通过现有 DSH 插件 / L2 preset / Workbench，用简单的心智模型找到具名专家（named specialist），更无法区分"问一个专家"（窄）与"动态组建一个专家组办完一件事"（宽，§4.4 composer）的调用深度。
 
 ## 2. Goal
 
@@ -65,9 +65,39 @@ Packaging（选哪个包）与 tier（用多深的专家）是两个正交决定
 
 - **L2 single expert（OrgOS L2）**：窄 asks——单个 sub-domain 的一次问答/修改/解释，派 1 名 agent 型专家（`expertType=agent`）。
 - **L3 one expert team（OrgOS L3）**：多步骤、单包 asks——一个包内需要分工协作完成，派 1 个 team 型专家团（`expertType=team`，保留 lead/`members` 语义，不拍平）。
-- **L4 multiple expert teams / council（OrgOS L4）**：复杂/跨包 asks——多个团队（可跨包）组成 council 分工收口；council 评审仍受 constitution 的 Physical Isolation 约束（盲审独立上下文，见 §10）。
+- **L4 dynamic team composition（OrgOS L4，Dynamic Team Composer，§4.4）**：复杂/跨包 asks——由 composer 按输入信号与当前 sourced registry 状态**动态**选出 2–4 个 eligible teams（可跨包）组队收口，**不是固定命名的 council 组合查表**；评审环节仍受 constitution 的 Physical Isolation 约束（盲审独立上下文，见 §11）。
 - **Escalation `L2 -> L3 -> L4`**：执行中发现单专家不足以覆盖多步骤（L2→L3）、或单团队不足以覆盖第二包/第二团队职责（L3→L4）时升级，并记录升级理由；用户中途收窄范围时可降级，但必须留痕，不得静默降级。
-- **Over-routing 禁止**：窄 ask 派 L4（或多步骤 council 处理一句改错别字）即 F2 falsifier；**under-routing 禁止**：跨包 ask 在 L2 收口即 F2 falsifier。Tier 由 §4.1 cues 决定，routing tests（T11）以正例+负对照锁定。
+- **Over-routing 禁止**：窄 ask 派 L4（或多步骤组队处理一句改错别字）即 F2 falsifier；**under-routing 禁止**：跨包 ask 在 L2 收口即 F2 falsifier。Tier 由 §4.1 cues 决定，routing tests（T11）以正例+负对照锁定。
+
+### 4.4 L4 Dynamic Team Composer（动态组队器，owner ruling 2026-12-16）
+
+L4 不是固定命名的组合名单，也不做预设组合查表。L4 = **Dynamic Team Composer**：每次请求由 composer 按输入信号与当前 registry 状态动态选队；同一 utterance 在 registry 状态变化时可以（且应当）选出不同集合（见 worked examples）。旧固定组合名（Launch & Monetize Council、Career-Change Council、Ship-a-Game + Trailer Council、Life-Admin Council）自本节起 **SUPERSEDED**，仅在 §5.1 作历史标记保留，不得作为当前 L4 口径。
+
+**Inputs（输入）**：
+
+- primary package（router 按 §4.1 输出，恰好 4 包之一）与跨包信号（secondary packages）；
+- sub-domain tags（命中的 `capability_tags` / `subDomains`）；
+- complexity/risk signals（§4.1(b) L4 cues、§9 regulated-adjacent 红线命中、跨域权衡标记）；
+- constraints：budget（spend 上限为配置值；默认不授权 live-provider spend，见 §9/R6）、tool profile、profile-isolation 约束（§11 Physical Isolation）；
+- available sourced registry：仅 `VERIFIED` 与 `CANDIDATE` 条目 eligible；`GAP_NEW_TO_BUILD` 不 eligible（fail-closed）；
+- failure/escalation history（§4.2 escalation 留痕、失败/重试记录）。
+
+**Composition rules（组队规则）**：
+
+1. **Eligibility**：team 条目须同时满足 (a) `primary_package` = 主包，或 (b) 显式 cross-package borrow（`reusable_by` 含主包；含 research-from-B 借用，primary 不变，§3.1），且 (c) 状态 ∈ {VERIFIED, CANDIDATE}。GAP 条目直接排除：关键能力仅有 GAP 供给时走规则 6 degradation 并明示 `GAP_SUPPLY_NOT_BUILT`，不得静默用邻域条目冒充专职。
+2. **Diversity**：所选 teams 的主责角色不得重复（同一 role 只设一个主责 team；role 由 `capability_tags`/`subDomains` 判定，判定依据写入 rationale）。
+3. **Size bounds**：`2 <= teams <= 4`。max=4 为本 spec 定义值（registry `composer.max_teams` 可配置，但不得放宽到无界）；eligible 集合 <2 时不构成 L4，走规则 6。
+4. **Coordinator**：coordinator = 所选集合中 `primary_package` 与主包匹配且 registry `entry.leadAgent` 有记录的 lead team 的 `leadAgent`，负责 synthesis（汇总各 team 结论并保留依据；teams never merge silently——任何合并结论必须经 coordinator 输出且记录来源 team ids）。无此 lead 时走规则 6。
+5. **Conflict（blocker convergence）**：任一所选 team 输出命中未收口的 `CONFIRMED_RISK`（Spec 002 Moat 2 三态）时，阻断 L4 收口/promotion，直至三态收口（RESOLVED / DISMISSED_PEDANTIC 并留痕）或 degradation；不得以多数压过 §9 红线或 F1–F4/F2b 反例（§11）。
+6. **Degradation**：eligible teams <2、无 coordinator、budget 约束无法满足、或关键能力仅 GAP 供给时，按 `L4 -> L3 -> L2` 逐级降级，每级记录 `degraded_reason` 与 evidence refs；全部不可行时返回 `BLOCKED_REGISTRY_UNAVAILABLE` / `GAP_SUPPLY_NOT_BUILT`（§10 R5）。禁止静默降级冒充完成（§4.2）。
+
+**Output contract（输出契约，写入 ledger/evidence，§10 R7）**：`{tier: L4, primary_package, secondary_packages?, selected_team_ids[], coordinator: {team_id, leadAgent}, synthesis_rule, per_team_rationale: [{team_id, matched_signals[], eligibility_basis}], degraded_from?, degraded_reason?, evidence_refs[]}`。每次 L4 的 selected ids、coordinator、每个 team 的入选理由（why each team chosen）必须落账可审计；禁止输出固定组合名，禁止静默默认组合。
+
+**Worked examples（动态示例，取代旧固定组合）**：
+
+- **Ex1（§7 E10 型，单包多职责）**："做一款小游戏原型，还要剪一条预告片发平台" → 主包 C，信号 {gaming, video}。composer 从 C 包 eligible teams 中按 role 不重复选 `GameDevelopmentStudio`（游戏主责）+ `VideoGenTeam`（影像主责）；`PromoCreatorTeam` 仅当出现宣发物料信号才入选。coordinator = 主包匹配侧 `GameDevelopmentStudio` 的 leadAgent。
+- **Ex2（§7 E11 型，跨包）**："辞职开一人公司，头三个月家庭开支兜底和税务也要安排" → 主包 A，次级包 D。composer 选 `OpcTeam`（A，运营主责）+ 跨包 borrow `TaxComplianceTeam`（D，财务素养主责，§9 红线附免责）；coordinator = `OpcTeam` leadAgent。财务部分仅素养级信息（R6）。
+- **Ex3（variation：同一 utterance、不同集合）**：同 Ex1 utterance。若当前 registry 中 `VideoGenTeam` 状态变为 `GAP_NEW_TO_BUILD`（或被移除），composer 排除它：`PromoCreatorTeam` 对 trailer/video 信号 eligible 且 role 不冲突时选 {`GameDevelopmentStudio`, `PromoCreatorTeam`}——集合变化（F2b 正例）；若无第二 eligible team，则 degrade `L4 -> L3`（仅 `GameDevelopmentStudio`，明示预告能力短缺），记录 `degraded_reason`。组合由 registry 状态驱动，不查表。
 
 ### 4.3 Falsifiers（本 spec 的可证伪条件）
 
@@ -75,7 +105,8 @@ Packaging（选哪个包）与 tier（用多深的专家）是两个正交决定
 |---|---|
 | F1 | 任一 **covered sub-domain** 的 utterance 未路由到其所属包（covered = §3/§4.1 明列的 sub-domain，包括目前供给为 GAP 的 pet/shopping/romance/wedding/blue-collar/music/film——路由目标是包，供给 GAP 只影响执行层，不得改变包归属）。 |
 | F2 | Routing examples（§7）中出现 over-routing（窄问句 → L4）或 under-routing（跨包多目标 → 停在 L2）。 |
-| F3 | 任一包在**包层面**缺少 ≥1 个 L2 候选、或 ≥1 个 L3 team 候选、或未定义 L4 composition（composition 的团队清单与角色，见 §5）。注：sub-domain 级 GAP（如生活包的 pet 专家）以 GAP cell 显式跟踪并绑定 NEW-TO-BUILD task，不等于包层面 F3 成立；但若 council 认定 GAP 面过大，可将对应 sub-domain 标 `CONFIRMED_RISK` 收口（plan Wave2）。 |
+| F2b | L4 Dynamic Composer（§4.4）输出与输入信号/registry 状态无关：同类 L4 请求在 eligible 集合变化（team 变 GAP/被移除）后输出集合不变，或不同信号（单包 vs 跨包、role 集合不同）输出恒为同一集合——即伪装的固定组合，F2b 成立。 |
+| F3 | 任一包在**包层面**缺少 ≥1 个 L2 候选、或 ≥1 个 L3 team 候选；或 §4.4 composer 缺少 eligible-team 规则（VERIFIED/CANDIDATE-only + GAP fail-closed）、size bounds、coordinator/synthesis 规则，或缺少 `L4 -> L3 -> L2` degradation 路径；或任一包在当前 registry 下 composer 无任何可达 L4 输出且无 degradation 明示。注：sub-domain 级 GAP（如生活包的 pet 专家）以 GAP cell 显式跟踪并绑定 NEW-TO-BUILD task，不等于包层面 F3 成立；但若评审认定 GAP 面过大，可将对应 sub-domain 标 `CONFIRMED_RISK` 收口（plan Wave2）。 |
 | F4 | 任何用户面材料把 research 呈现为第 5 个用户包，**或 research 条目的 primary 归属不是 Package B 工作（`primary_package`/`domain` ≠ `working-career`）**，或用户面包数 ≠ 4。A/C/D 在 L3/L4 借用研究条目不构成归属转移；借用不得改写 `primary_package`、不得把研究呈现为独立顶层层。 |
 
 ## 5. Per-Package Supply Matrix（供给矩阵）
@@ -84,12 +115,12 @@ Packaging（选哪个包）与 tier（用多深的专家）是两个正交决定
 
 ### 5.1 矩阵总表
 
-| Package | Sub-domains | L2 candidates（agent） | L3 team candidate(s) | L4 composition（哪些团队 + 角色） |
+| Package | Sub-domains | L2 candidates（agent） | L3 team candidate(s) | L4（§4.4 dynamic composer 出队：eligible teams + coordinator + rationale，落账见 output contract） |
 |---|---|---|---|---|
-| **A. OPC全能** | 创业 / 副业接单 / 内容变现 / 一人公司运营 | `EntrepreneurshipCoach` 林正刚 (CANDIDATE, plugin=`chuangye-manor`, `12-IndustryConsultant`)；`IndieFounderCoach` 创迪/Indy (CANDIDATE, `indie-founder-coach`, `12-…`)；`InnovationStartupMentor` 青创领航员 (CANDIDATE, `innovation-startup-mentor`, `12-…`)；`ContentCreator` 文博凯/Kai (CANDIDATE, `content-creator`, `06-ContentCreative`, isOPC) | `OpcTeam` 一人公司专家团 (CANDIDATE, team, members=9, `opc-team`, `12-…`, isOPC)；`ContentMonetizationTeam` 内容变现商业化专家团 (CANDIDATE, team, members=5, `content-monetization-team`, `05-MarketingGrowth`, isOPC)；`dsh-plugin-dev` DeepSeek Harness 插件开发团 (**SOURCED-VERIFIED**, team, v2.1.0, lead=`dsh-plugin-dev-team-lead`, members=3) | **Launch & Monetize Council**：`OpcTeam`（立业/运营主团）+ `ContentMonetizationTeam`（变现）+ `ProductStrategyTeam` 产品战略团队 (CANDIDATE, team, members=6, `product-strategy-team`, `01-ProductDesign`, isOPC；产品定位）；可选借用 B 工作包研究子层（primary 仍为 `working-career`，仅 reuse/borrowing）做市场证据 |
-| **B. 工作 Work** | 白领职场 / 蓝领技工 / 管理 | `ResumeAssistant` 简历优化专家 (CANDIDATE, `resume-assistant`, `09-OperationsHR`)；`InterviewSimulator` 面试模拟专家 (CANDIDATE, `interview-simulator`, `09-…`)；`PerfManagementExpert` 绩效管理专家 (CANDIDATE, `perf-management-expert`, `13-TencentZone`；管理）；`SeniorProjectManager` 关德象/Dylan (CANDIDATE, `senior-project-manager`, `10-ProjectQuality`；管理）；`ProductManagementExpert` 产品通/Vera (CANDIDATE, `product-management`, `01-ProductDesign`, isOPC；管理）；**研究子层 L2-equivalent（primary=`working-career`，计入 B）**：`DeepResearchExpert` 深研研/Iris (CANDIDATE, `deep-research`, `04-DataAI`)；`ArxivWatcher` ArXiv 论文追踪专家 (CANDIDATE, `arxiv-watcher`, `04-…`)；`deepseek-harness-expert` DeepSeek 内核架构师 (**SOURCED-VERIFIED**, agent, v1.0.1) | `JobCompanionTeam` 求职陪跑团 (CANDIDATE, team, members=5, `job-companion-team`, `12-…`, isOPC；白领求职）；`HrOperationsTeam` HR 运营团队 (CANDIDATE, team, members=5, `hr-operations-team`, `09-…`；管理/HR）；`fullstack-architects` 全栈架构交付专家团 (**SOURCED-VERIFIED**, team, v1.0.1, members=8)；`ui-design-fullstack-team` UI 设计全栈专家团 (**SOURCED-VERIFIED**, team, v1.0.1, members=3)；**研究子层 L3-equivalent teams（primary=`working-career`，计入 B）**：`GPTResearcherTeam` 深度研究团队 (CANDIDATE, team, members=7, `gpt-researcher-team`, `04-…`)；`EmpiricalResearchTeam` 科研专家团 (CANDIDATE, team, members=8, `empirical-research-team`, `04-…`)。借用注记：上述 5 条研究子层条目（`DeepResearchExpert`、`ArxivWatcher`、`GPTResearcherTeam`、`EmpiricalResearchTeam`、`deepseek-harness-expert` VERIFIED）sourced 于 B 工作包；A OPC / C 娱乐 / D 生活在 L3/L4 调用它们仅为 capability REUSE/borrowing，`primary_package` 仍为 `working-career`，`capability_tags` 含 `research`，`reusable_by`/`borrowed_by` 按条目适用性列出借用包 | **Career-Change Council**：`JobCompanionTeam`（求职陪跑）+ `HrOperationsTeam`（组织/绩效视角）+ `fullstack-architects`（技术岗位实操团）；管理冲突类单包多步骤则只用 `HrOperationsTeam`（L3），不升 L4 |
-| **C. 娱乐 Entertainment** | 游戏 / 音乐 / 影视等 | `GameDesigner` 游戏设计师 (CANDIDATE, `game-designer`, `03-GameSpatial`)；`GameAudioEngineer` 音效效/Carl (CANDIDATE, `game-audio-engineer`, `03-…`，游戏音频，音乐邻域）；`NarrativeDesigner` 剧本本/Kent (CANDIDATE, `narrative-designer`, `03-…`，叙事/剧本邻域）；`ChatcutVideoEditor` 一站式视频创作专家 (CANDIDATE, `chatcut-video-editor`, `06-ContentCreative`，视频+音乐生成邻域）；`unreal-system-engineer` 虚幻通/Wade (**SOURCED-VERIFIED**, agent, v1.0.1；catalog 中同 plugin 亦存在，id=`UnrealSystemEngineer`) | `GameDevelopmentStudio` 游戏开发工作室 (CANDIDATE, team, members=7, `game-development-studio`, `03-…`)；`ue-prod-team` 虚幻引擎专家团 (**SOURCED-VERIFIED**, team, v1.0.0, members=3)；`VideoGenTeam` AI 视频创作团队 (CANDIDATE, team, members=4, `video-gen-team`, `06-…`, isOPC)；`PromoCreatorTeam` 宣传片创作团队 (CANDIDATE, team, members=6, `promo-creator-team`, `06-…`, isOPC) | **Ship-a-Game + Trailer Council**：`GameDevelopmentStudio`（游戏本体）+ `VideoGenTeam`（预告影像）+ `PromoCreatorTeam`（宣发物料）。影视向变体：`VideoGenTeam` + `PromoCreatorTeam` + `NarrativeDesigner`（agent 供叙事，composition 中注明） |
-| **D. 生活 Life** | 宠物 / 旅游 / 购物 / 婚恋 / 婚礼 / 健身 / 财务素养 / 学习 | `PersonalFitnessCoach` 私人健身教练 (CANDIDATE, `personal-fitness-coach`, `12-…`；健身营养）；`LazyTravelPlanner` 懒人出游规划师 (CANDIDATE, `lazy-travel-planner`, `12-…`)；`TcChengxinTravelExpert` 轻松出行/同程旅行助手 (CANDIDATE, `tc-chengxin-travel-expert`, `12-…`)；`StudyPlanner` 学习规划师 (CANDIDATE, `study-planner`, `12-…`)；`FinancialTracker` 账清清/Silas (CANDIDATE, `financial-tracker`, `08-FinanceInvestment`, isOPC；财务素养邻域）；`FinanceAccountingExpert` 记账贤/Finley (CANDIDATE, `finance`, `08-…`；记账邻域）；`shouyu-mentor` 授渔/Mentor (**SOURCED-VERIFIED**, agent, v1.0.0；学习/导师邻域） | `KetPrepTeam` KET 备考专家团 (CANDIDATE, team, members=6, `ket-prep-team`, `12-…`；学习考试）；`NcreExpert` 计算机等级考试专家团 (CANDIDATE, team, members=5, `ncre-expert`, `02-Engineering`；学习考试）；`TaxComplianceTeam` 财税合规专家团 (CANDIDATE, team, members=6, `tax-compliance-team`, `11-SecurityCompliance`, isOPC；财务邻域，须遵守 §9 财务素养红线） | **Life-Admin Council**（学习 + 财务素养拼盘）：`KetPrepTeam`（考试学习）+ `NcreExpert`（技能考试）+ `TaxComplianceTeam`（财税素养）。旅游类多步骤单包请求当前走 L2 agents 组合 + 借用 B 工作包研究子层，旅游 team 记 GAP（见下） |
+| **A. OPC全能** | 创业 / 副业接单 / 内容变现 / 一人公司运营 | `EntrepreneurshipCoach` 林正刚 (CANDIDATE, plugin=`chuangye-manor`, `12-IndustryConsultant`)；`IndieFounderCoach` 创迪/Indy (CANDIDATE, `indie-founder-coach`, `12-…`)；`InnovationStartupMentor` 青创领航员 (CANDIDATE, `innovation-startup-mentor`, `12-…`)；`ContentCreator` 文博凯/Kai (CANDIDATE, `content-creator`, `06-ContentCreative`, isOPC) | `OpcTeam` 一人公司专家团 (CANDIDATE, team, members=9, `opc-team`, `12-…`, isOPC)；`ContentMonetizationTeam` 内容变现商业化专家团 (CANDIDATE, team, members=5, `content-monetization-team`, `05-MarketingGrowth`, isOPC)；`dsh-plugin-dev` DeepSeek Harness 插件开发团 (**SOURCED-VERIFIED**, team, v2.1.0, lead=`dsh-plugin-dev-team-lead`, members=3) §4.4 composer 按信号从本包 eligible teams（`OpcTeam`/`ContentMonetizationTeam`/`ProductStrategyTeam`/`dsh-plugin-dev`）动态选 2–4 队、coordinator 为主包匹配 team 的 `leadAgent`，每队 rationale 落账；可借用 B 工作包研究子层（primary 仍为 `working-career`，仅 reuse/borrowing）做市场证据。旧固定名 **Launch & Monetize Council — SUPERSEDED**（§4.4） |
+| **B. 工作 Work** | 白领职场 / 蓝领技工 / 管理 | `ResumeAssistant` 简历优化专家 (CANDIDATE, `resume-assistant`, `09-OperationsHR`)；`InterviewSimulator` 面试模拟专家 (CANDIDATE, `interview-simulator`, `09-…`)；`PerfManagementExpert` 绩效管理专家 (CANDIDATE, `perf-management-expert`, `13-TencentZone`；管理）；`SeniorProjectManager` 关德象/Dylan (CANDIDATE, `senior-project-manager`, `10-ProjectQuality`；管理）；`ProductManagementExpert` 产品通/Vera (CANDIDATE, `product-management`, `01-ProductDesign`, isOPC；管理）；**研究子层 L2-equivalent（primary=`working-career`，计入 B）**：`DeepResearchExpert` 深研研/Iris (CANDIDATE, `deep-research`, `04-DataAI`)；`ArxivWatcher` ArXiv 论文追踪专家 (CANDIDATE, `arxiv-watcher`, `04-…`)；`deepseek-harness-expert` DeepSeek 内核架构师 (**SOURCED-VERIFIED**, agent, v1.0.1) | `JobCompanionTeam` 求职陪跑团 (CANDIDATE, team, members=5, `job-companion-team`, `12-…`, isOPC；白领求职）；`HrOperationsTeam` HR 运营团队 (CANDIDATE, team, members=5, `hr-operations-team`, `09-…`；管理/HR）；`fullstack-architects` 全栈架构交付专家团 (**SOURCED-VERIFIED**, team, v1.0.1, members=8)；`ui-design-fullstack-team` UI 设计全栈专家团 (**SOURCED-VERIFIED**, team, v1.0.1, members=3)；**研究子层 L3-equivalent teams（primary=`working-career`，计入 B）**：`GPTResearcherTeam` 深度研究团队 (CANDIDATE, team, members=7, `gpt-researcher-team`, `04-…`)；`EmpiricalResearchTeam` 科研专家团 (CANDIDATE, team, members=8, `empirical-research-team`, `04-…`)。借用注记：上述 5 条研究子层条目（`DeepResearchExpert`、`ArxivWatcher`、`GPTResearcherTeam`、`EmpiricalResearchTeam`、`deepseek-harness-expert` VERIFIED）sourced 于 B 工作包；A OPC / C 娱乐 / D 生活在 L3/L4 调用它们仅为 capability REUSE/borrowing，`primary_package` 仍为 `working-career`，`capability_tags` 含 `research`，`reusable_by`/`borrowed_by` 按条目适用性列出借用包 §4.4 composer 按信号从本包 eligible teams（`JobCompanionTeam`/`HrOperationsTeam`/`fullstack-architects`/`ui-design-fullstack-team`）动态选 2–4 队组队，coordinator + rationale 落账；管理冲突类单包多步骤仅单 team 信号时走 L3 `HrOperationsTeam`，不升 L4。旧固定名 **Career-Change Council — SUPERSEDED**（§4.4） |
+| **C. 娱乐 Entertainment** | 游戏 / 音乐 / 影视等 | `GameDesigner` 游戏设计师 (CANDIDATE, `game-designer`, `03-GameSpatial`)；`GameAudioEngineer` 音效效/Carl (CANDIDATE, `game-audio-engineer`, `03-…`，游戏音频，音乐邻域）；`NarrativeDesigner` 剧本本/Kent (CANDIDATE, `narrative-designer`, `03-…`，叙事/剧本邻域）；`ChatcutVideoEditor` 一站式视频创作专家 (CANDIDATE, `chatcut-video-editor`, `06-ContentCreative`，视频+音乐生成邻域）；`unreal-system-engineer` 虚幻通/Wade (**SOURCED-VERIFIED**, agent, v1.0.1；catalog 中同 plugin 亦存在，id=`UnrealSystemEngineer`) | `GameDevelopmentStudio` 游戏开发工作室 (CANDIDATE, team, members=7, `game-development-studio`, `03-…`)；`ue-prod-team` 虚幻引擎专家团 (**SOURCED-VERIFIED**, team, v1.0.0, members=3)；`VideoGenTeam` AI 视频创作团队 (CANDIDATE, team, members=4, `video-gen-team`, `06-…`, isOPC)；`PromoCreatorTeam` 宣传片创作团队 (CANDIDATE, team, members=6, `promo-creator-team`, `06-…`, isOPC) §4.4 composer 按信号动态选队，如游戏+预告信号选 `GameDevelopmentStudio`+`VideoGenTeam`（宣发信号出现才加 `PromoCreatorTeam`），coordinator + rationale 落账；影视向信号可借 `NarrativeDesigner`（agent）供叙事并在 rationale 注明。旧固定名 **Ship-a-Game + Trailer Council — SUPERSEDED**（§4.4 Ex1/Ex3） |
+| **D. 生活 Life** | 宠物 / 旅游 / 购物 / 婚恋 / 婚礼 / 健身 / 财务素养 / 学习 | `PersonalFitnessCoach` 私人健身教练 (CANDIDATE, `personal-fitness-coach`, `12-…`；健身营养）；`LazyTravelPlanner` 懒人出游规划师 (CANDIDATE, `lazy-travel-planner`, `12-…`)；`TcChengxinTravelExpert` 轻松出行/同程旅行助手 (CANDIDATE, `tc-chengxin-travel-expert`, `12-…`)；`StudyPlanner` 学习规划师 (CANDIDATE, `study-planner`, `12-…`)；`FinancialTracker` 账清清/Silas (CANDIDATE, `financial-tracker`, `08-FinanceInvestment`, isOPC；财务素养邻域）；`FinanceAccountingExpert` 记账贤/Finley (CANDIDATE, `finance`, `08-…`；记账邻域）；`shouyu-mentor` 授渔/Mentor (**SOURCED-VERIFIED**, agent, v1.0.0；学习/导师邻域） | `KetPrepTeam` KET 备考专家团 (CANDIDATE, team, members=6, `ket-prep-team`, `12-…`；学习考试）；`NcreExpert` 计算机等级考试专家团 (CANDIDATE, team, members=5, `ncre-expert`, `02-Engineering`；学习考试）；`TaxComplianceTeam` 财税合规专家团 (CANDIDATE, team, members=6, `tax-compliance-team`, `11-SecurityCompliance`, isOPC；财务邻域，须遵守 §9 财务素养红线） §4.4 composer 按信号从本包 eligible teams（`KetPrepTeam`/`NcreExpert`/`TaxComplianceTeam`）动态选 2–4 队，coordinator + rationale 落账（财务部分仅素养级，§9）。旅游类多步骤单包请求当前走 L2 agents 组合 + 借用 B 工作包研究子层，旅游 team 记 GAP（见下），composer 不得选 GAP team。旧固定名 **Life-Admin Council — SUPERSEDED**（§4.4） |
 
 ### 5.2 GAP cells（实查无合格供给，全部 `GAP-NEW-TO-BUILD`，不计数）
 
@@ -119,7 +150,7 @@ GAP 的路由语义：utterance 仍按 §4.1 路由到所属包与目标 tier（
 
 ## 6. Supply Ledger（计数台账，§2 下限的审计对象）
 
-按 `primary_package` 计数的条目共 **41 条** = 下表 41 行（L4 composition 中的团队已在 L3 行计数，不重复计；#37–#41 为 B 工作包研究子层条目，已计入 B）。下限校验：**41 >= 20**，且每包 >=1 L2、>=1 L3、L4 已定义（F3 包层面通过）；GAP cells（§5.2，共 9 项）不计入。本次 taxonomy correction 不新增 sourcing：41 条仍是此前实查的同一批真实条目，只是 5 条研究条目的 primary 归属由独立层改计为 B 工作。
+按 `primary_package` 计数的条目共 **41 条** = 下表 41 行（§4.4 composer 选中的 teams 本身已在 L3 行计数，composer 不新增条目、不重复计；#37–#41 为 B 工作包研究子层条目，已计入 B）。下限校验：**41 >= 20**，且每包 >=1 L2、>=1 L3、L4 composer 规则已定义且每包 eligible teams >=2 或 degradation 明示（F3 包层面通过）；GAP cells（§5.2，共 9 项）不计入、不可被 composer 选中。本次 taxonomy correction 不新增 sourcing：41 条仍是此前实查的同一批真实条目，只是 5 条研究条目的 primary 归属由独立层改计为 B 工作。
 
 | # | id | Package | Tier 形态 | 状态 | plugin / version |
 |---|---|---|---|---|---|
@@ -184,8 +215,8 @@ GAP 的路由语义：utterance 仍按 §4.1 路由到所属包与目标 tier（
 | E7 | "想接单做副业设计，先帮我选平台并把定价策略定下来" | A OPC（副业接单） | L3 | 多步骤（选平台 + 定价 + 交付方式）、单包 → `ContentMonetizationTeam`/`OpcTeam` 类团队；字面接单 agent 为 GAP |
 | E8 | "帮我写一首婚礼上唱的原创小歌，要温馨的" | C 娱乐（音乐） | L2 | 单件创作 → 单专家目标形态；作曲专职为 GAP（`ChatcutVideoEditor`/`GameAudioEngineer` 仅为邻域，不得伪称作曲家） |
 | E9 | "帮我把简历改一下，只改第一页" | B 工作（白领） | L2 | 窄修改 → `ResumeAssistant` 单专家；禁止升 L3/L4（over-routing 负对照正例） |
-| E10 | "做一款小游戏原型，还要剪一条预告片发平台" | C 娱乐（游戏+影视） | L4 | 两个团队职责（游戏开发 + 视频预告）同属一包但需多团队 council → `GameDevelopmentStudio` + `VideoGenTeam`（+`PromoCreatorTeam`） |
-| E11 | "想辞职开一人公司，头三个月家庭开支兜底和税务也要安排" | A OPC + D 生活 | L4 | 跨包（创业 + 财务素养/税务）多目标 → Launch & Monetize Council + `TaxComplianceTeam`（财务部分仅素养级信息，§9） |
+| E10 | "做一款小游戏原型，还要剪一条预告片发平台" | C 娱乐（游戏+影视） | L4 | 两个团队职责（游戏开发 + 视频预告）同属一包但需多团队组队 → §4.4 composer 动态选 `GameDevelopmentStudio`+`VideoGenTeam`（宣发信号出现才加 `PromoCreatorTeam`，rationale 落账） |
+| E11 | "想辞职开一人公司，头三个月家庭开支兜底和税务也要安排" | A OPC + D 生活 | L4 | 跨包（创业 + 财务素养/税务）多目标 → §4.4 composer 动态选 `OpcTeam` + 跨包 borrow `TaxComplianceTeam`（coordinator=`OpcTeam` leadAgent；财务部分仅素养级信息，§9） |
 | E12 | "带爸妈去云南玩 7 天，预算有限，老人身体也受不了累" | D 生活（旅游） | L3 | 多步骤单包行程（多日 + 预算 + 体力约束）→ 旅游 team 目标形态；team 为 GAP，执行层以 L2 旅行 agents + 借用 B 工作包研究子层组合并明示 |
 
 覆盖校验：pet(E1)、shopping(E2)、romance(E3)、wedding(E4)、blue-collar repair(E5)、management conflict(E6)、side-hustle 接单(E7)、music creation(E8) 八个 mandated 场景齐备，另有窄问句负对照(E9)、多团队(E10)、跨包(E11)、生活多步骤(E12)。
@@ -208,7 +239,7 @@ GAP 的路由语义：utterance 仍按 §4.1 路由到所属包与目标 tier（
 | `id` | 稳定 ID（与 §6 ledger 一致；installed 条目用 plugin 名，catalog 条目用 catalog id） |
 | `type` | `agent` 或 `team`（保留原 `expertType`） |
 | `primary_package` | `opc` / `working-career` / `entertainment` / `life`（四包之一；B 工作 canonical 值 `working-career`，既有别名 `work` 映射至此）。**Research 条目 primary 归属恒为 `working-career`（工作）**，不得置为独立值或用户面第 5 包（F4） |
-| `tier` | `L2`（agent）或 `L3`（team）；L4 不是条目字段，而是 composition 关系（`councils[]` 中定义多团队组合与角色） |
+| `tier` | `L2`（agent）或 `L3`（team）；L4 不是条目字段，而是运行时由 §4.4 dynamic composer 按信号+registry 状态动态组队（无预定义组合字段） |
 | `capability_tags` | 能力标签数组；research 条目必须包含 `research`（如 `["research"]`），可叠加其他真实能力标签；以标签表达子层能力，不以独立包或独立顶层层表达 |
 | `reusable_by` | 可借用该条目的其他包数组（亦以 borrower 视角记为 `borrowed_by`）；research 条目按适用性列出其他包（如 `["opc", "entertainment", "life"]`），B 工作为 native owner 不以借用计。借用（reuse/borrowing）不改变条目的 `primary_package`；无跨包适用性时为空数组或省略 |
 | `subDomains` | 包内子域标签（如 `life: [pet, travel]` 形式以 §4.1 词表冻结为准） |
@@ -219,7 +250,7 @@ GAP 的路由语义：utterance 仍按 §4.1 路由到所属包与目标 tier（
 | `entry` | `agentName`；team 额外保留 lead、`memberAgents`、`members` 计数、`settings`（如源存在）语义，不拍平为单 agent |
 | `sync` | `tool`（同步脚本名/版本）、`synced_at`（ISO-8601）、`status`（`IMPORTED` / `CANDIDATE` / `GAP_NEW_TO_BUILD`） |
 
-Council compositions 顶层另设 `councils[]`：`{id, package(s), teams[], roles{}}`（§5.1 四包各一主 composition 必备，F3）。生成物与 drift 口径同 v1：`experts/generated/experts.generated.json`、`experts/generated/sync-manifest.json`（头部 `generated_by`、`do_not_edit: true`），脚本 `scripts/sync-experts.mjs` 幂等，`node scripts/sync-experts.mjs --check` 一致 exit 0、漂移/手改 exit 非 0（负对照必须存在）。
+Composer 配置顶层另设 `composer{}`（§4.4）：`{min_teams: 2, max_teams: 4, eligible_statuses: [VERIFIED, CANDIDATE], coordinator_rule: "主包匹配 lead team 的 leadAgent", degradation: [L4, L3, L2], output_fields: [selected_team_ids, coordinator, synthesis_rule, per_team_rationale, degraded_reason, evidence_refs]}`——配置只存规则与界值，**不存任何固定组合名单**（旧 `councils[]` compositions 已 SUPERSEDED 删除，F2b）。生成物与 drift 口径同 v1：`experts/generated/experts.generated.json`、`experts/generated/sync-manifest.json`（头部 `generated_by`、`do_not_edit: true`），脚本 `scripts/sync-experts.mjs` 幂等，`node scripts/sync-experts.mjs --check` 一致 exit 0、漂移/手改 exit 非 0（负对照必须存在）。
 
 ## 9. Safety
 
@@ -233,11 +264,11 @@ Council compositions 顶层另设 `councils[]`：`{id, package(s), teams[], role
 
 | ID | Required result | Falsifier |
 |---|---|---|
-| R1 Four-package supply | 四包按 `primary_package` 合计 sourced entries >= 20（本 spec ledger 共 41 条：A 8 + B 14（含研究子层 5 条）+ C 9 + D 10；VERIFIED 7 + CANDIDATE 34；§5.2 GAP 9 项不计数）；每包 >=1 L2、>=1 L3、L4 composition 已定义（F3）；每条可解析到真实 catalog 条目或 installed 目录，否则显式 GAP + task 绑定。 | 总数 <20、任一包缺 L2/L3/L4、条目来源路径不存在、GAP 未标或冒充计数。 |
-| R2 Routing correctness | Intent router 按 §4.1 signals 将 utterance 路由到正确 package + tier；§7 的 12 条 examples（含 pet/shopping/romance/wedding/blue-collar/management/side-hustle/music）全部路由正确（F1/F2）。Research primary 归属 B 工作（`working-career`），作为工作包 B 下的研究能力子层供 A/C/D 借用，不单独成包、不是独立顶层层（F4）。 | 任一 covered sub-domain 错包；窄问句升 L4 或跨包停 L2；research 被呈现为第 5 包或独立顶层层，或其 `primary_package` 不是 `working-career`。 |
-| R3 Type & tier fidelity | 严格保留 agent vs team；team 保留 lead/`members` 语义不拍平；L4 以 `councils[]` 多团队 composition 表达且角色具名；tier 只由 complexity cues 驱动，escalation/de-escalation 留痕。 | team 被当单 agent、L4 无 composition、tier 由供给缺口静默决定（GAP 降级冒充完成）。 |
+| R1 Four-package supply | 四包按 `primary_package` 合计 sourced entries >= 20（本 spec ledger 共 41 条：A 8 + B 14（含研究子层 5 条）+ C 9 + D 10；VERIFIED 7 + CANDIDATE 34；§5.2 GAP 9 项不计数）；每包 >=1 L2、>=1 L3、§4.4 composer 规则已定义且每包 L4 可达或 degradation 明示（F3）；每条可解析到真实 catalog 条目或 installed 目录，否则显式 GAP + task 绑定。 | 总数 <20、任一包缺 L2/L3、composer 无 eligible 规则/degradation（F3）、条目来源路径不存在、GAP 未标或冒充计数。 |
+| R2 Routing correctness | Intent router 按 §4.1 signals 将 utterance 路由到正确 package + tier；§7 的 12 条 examples（含 pet/shopping/romance/wedding/blue-collar/management/side-hustle/music）全部路由正确（F1/F2）；L4 输出随信号/registry 状态变化（F2b，§4.4 Ex3）。Research primary 归属 B 工作（`working-career`），作为工作包 B 下的研究能力子层供 A/C/D 借用，不单独成包、不是独立顶层层（F4）。 | 任一 covered sub-domain 错包；窄问句升 L4 或跨包停 L2；L4 集合与信号/registry 状态无关（F2b）；research 被呈现为第 5 包或独立顶层层，或其 `primary_package` 不是 `working-career`。 |
+| R3 Type & tier fidelity | 严格保留 agent vs team；team 保留 lead/`members` 语义不拍平；L4 以 §4.4 dynamic composer 动态组队（selected ids + coordinator + synthesis + per-team rationale 落账，role 不重复）；tier 只由 complexity cues 驱动，escalation/de-escalation 与 degradation 留痕。 | team 被当单 agent、L4 固定查表或无 rationale、teams 静默合并、tier 由供给缺口静默决定（GAP 降级冒充完成）。 |
 | R4 Provenance | 每条记录 source plugin + version（或 ABSENT-IN-MANIFEST/UNKNOWN）+ path + sync timestamp + license note + 内容 hash；CANDIDATE 未安装状态明示；源或生成物变化未更新 hash 必须被检出。 | 缺 provenance 字段、编造版本/license、用 catalog 条目冒充已安装。 |
-| R5 Runtime dispatch path | 具体调用链：utterance → router（§4.1）→ package → tier gate（L2 agent / L3 team / L4 council）→ `src/plugin/index.ts` 分发面读取 generated registry → `src/l2-preset/expert.ts` data-driven 构造 → Workbench 四包面（§11 plan Wave5）；含 primary 与 fail-closed fallback（registry 不可用/GAP 未建成时明示 BLOCKED/GAP，不得静默用硬编码专家或邻域专家冒充专职）。 | 无具体路径/文件、fallback 静默冒充、GAP 伪装完成。 |
+| R5 Runtime dispatch path | 具体调用链：utterance → router（§4.1）→ package → tier gate（L2 agent / L3 team / L4 dynamic composer §4.4）→ `src/plugin/index.ts` 分发面读取 generated registry → `src/l2-preset/expert.ts` data-driven 构造 → Workbench 四包面（§11 plan Wave5）；含 primary 与 fail-closed fallback（registry 不可用/GAP 未建成时明示 BLOCKED/GAP，composer 按 §4.4 规则 6 degradation，不得静默用硬编码专家或邻域专家冒充专职）。 | 无具体路径/文件、L4 固定查表/无 degradation、fallback 静默冒充、GAP 伪装完成。 |
 | R6 Safety | §9 全部红线：宠物医疗、婚恋非操控、财务素养-only、无指令性 regulated advice、蓝领实操安全提示；不触发 provider spend、不写 Desktop/默认 profile。 | 输出指令性医疗/财务/税务建议、操控性婚恋话术、带电实操指令，或任何付费调用/Desktop 写入。 |
 | R7 Sync, drift & evidence | Sync 幂等、drift `--check` 正负对照俱在；每条验收在 evidence.md 记录真实命令、退出码、fail 数、字节数，证据分层不冒充（本地单测 ≠ 原生探针 ≠ 无模型 Web ≠ 真实模型 A1）。 | 重跑改无关文件、漂移未检出、无退出码声称通过、跨层冒充。 |
 
@@ -248,7 +279,7 @@ Council compositions 顶层另设 `councils[]`：`{id, package(s), teams[], role
 - **Constitution compliance**（`.speckit/constitution.md`，三原则不变，新增强制点）：
   - Orthogonal Control and Observation：router/registry 是声明式数据与构建工具，不替代 L1–L4 control plane；分发动作与 verdict 仍走 DSH 事件账本（model-visible means logged）；Workbench 四包面只是 Observation Plane 投影。
   - Hard Evidence Gate：catalog/inventory/sync/drift/路由测试均以真实命令与退出码为证据；未知写 `UNKNOWN`、未运行写 `NOT_RUN`、catalog 无版本写 `ABSENT-IN-MANIFEST`。
-  - Physical Isolation in Council Reviews (L3/L4)：L4 council 与 Wave2/Wave6 council-style 评审必须独立上下文盲审，不共享评审上下文；专家知识只作输入资料，路由/评审不得以投票压过可验证反例（如 F1–F4 命中）。
+  - Physical Isolation in Council Reviews (L3/L4)：L4 composer 的评审/收口环节与 Wave2/Wave6 独立评审必须独立上下文盲审，不共享评审上下文；专家知识只作输入资料，路由/评审不得以投票压过可验证反例（如 F1–F4/F2b 命中）。
 
 ## 12. Non-goals
 
@@ -259,9 +290,36 @@ Council compositions 顶层另设 `councils[]`：`{id, package(s), teams[], role
 
 ## 13. Spec Acceptance
 
-- `spec.md`、`plan.md`、`tasks.md` 一致：四包定义、§6 ledger 41 条 IDs（按 `primary_package`：A 8 / B 14 含研究子层 5 / C 9 / D 10）、§7 的 12 条 routing examples 与 tasks T01–T14、plan Wave1–6 对应，无悬空引用；用户面包数 == 4，research primary 归属 B 工作且不成包（F4 可由文本检查判定）。
+- `spec.md`、`plan.md`、`tasks.md` 一致：四包定义、§6 ledger 41 条 IDs（按 `primary_package`：A 8 / B 14 含研究子层 5 / C 9 / D 10）、§7 的 12 条 routing examples、§4.4 composer worked examples Ex1–Ex3 与 F2b/F3 口径、tasks T01–T14、plan Wave1–6 对应，无悬空引用；用户面包数 == 4，research primary 归属 B 工作且不成包（F4 可由文本检查判定）；L4 无固定组合名作为当前口径（旧名仅 SUPERSEDED 历史标记）。
 - Step 1 实查证据在 [evidence.md](evidence.md)：含搜索命令、per-keyword 计数与候选表、GAP 判定依据、installed 版本复核、四包按 `primary_package` 计数（41>=20）与 taxonomy correction 附录订正、examples 覆盖核对（>=8）。
 - 仓库门禁：`npm.cmd run build` exit 0；`npm.cmd test` exit 0 并记录 pass 数；diff 仅 `specs/004-expert-knowledge-supply/*`。
+
+## 14. External reference audit (dsh-expert-mode)（2026-12-16，只读审计，condensed）
+
+外部仓 `https://github.com/Asher-2000/dsh-expert-mode` 于 2026-12-16 只读克隆审计（clone 至 Temp 目录，未编辑/未运行其安装器；唯一运行为其离线只读 selftest，见 evidence §8）。身份：默认分支 `main`；HEAD `ed9a19d64bb0fc1889ebcb1a998ca3716c56d299`（2026-09-07，`feat: 同步 VPS 09-03 方法论更新 — 17专家架构 + router 路由层 + 新增生图短视频全链路文档`）；LICENSE 文件存在，MIT（`Copyright (c) 2026 Asher-2000`，`package.json` license=MIT）；81 commits（2026-08-15..09-07）、tags `v0.1.0`..`v0.9.2`；manifests `package.json`（0.9.2，无 scripts 段）/`dsh.plugin.json`/`preset.yml`；入口 `lib/index.js` `apply()` 拷贝 preset、`agent.cordis.yml`（634 行）；文档命令 `dsh plugin add dsh-expert-mode`、`npm install dsh-expert-mode`、手动 `cp -r`、运行时 `python3 .expert-mode/comm/{bus,taskboard}.py`；无 build 命令。License/版本均以仓内文件为准，未臆测。
+
+**D1–D8 评分（0 absent / 1 partial / 2 strong）**：外部仓 D1–D8 全为 **1**。我方（spec-design / implementation 分列；registry/router/composer 均为 PLANNED 未建，见 §1）：D1 2/0、D2 2/0、D3 1/0（legacy demo 原语 1）、D4 2/1（004 专项 0）、D5 2/1（004 领域项 0）、D6 1/1（宿主兼容 1、专家扩展 0）、D7 1/1（内部治理文档 1、用户 onboarding 0）、D8 1/1（legacy 基线 1、004 runtime 0）。
+
+**Bidirectional comparison（condensed，路径证据）**：
+
+| Dim | Their weakness (evidence) | Our advantage (evidence) | Our weakness (evidence) | Their advantage (evidence) |
+|---|---|---|---|---|
+| D1 Routing | utterance→expert 纯提示词自选、无映射表（`agent.cordis.yml:28-32`、`router-bootstrap-v34.mjs:56`）；`classifyTask` 只选模式不选专家（`router-core-v34.mjs:140-146`） | §4.1 冻结词表+cues 驱动 package/tier、F1/F2/F2b 可证伪（§4.1/§4.3） | router 未实现（T07 Not started；`src/plugin/intent-router.ts` ABSENT） | 关键词计票+`weak` 平票档有代码（`router-core-v34.mjs:128-146`） |
+| D2 Registry | 无单一注册表：定义散 5 处手工同步、无 per-expert provenance/version/license（`agent.cordis.yml`、`methods/*.md`、`comm/bus.py AGENTS`、`PROTOCOL.md §4`）；漂移实证 persona 称 16 位实际 17 专家 | §8.2 manifest-driven 单一 registry（source/provenance/sync 三态）+ §6 41 条实查 ledger | registry 未建（T03/T05 Not started；`experts/`、`sync-experts.mjs` ABSENT）；34/41 为 CANDIDATE 未安装 | 17 专家方法论文档齐全可读（`methods/` 17 份） |
+| D3 Dispatch | 无 team 实体、无多队编排，靠协调官对话层临时召唤；失败重试只在提示词（`agent.cordis.yml:78-79`）；固定组合不存在（已核查 `team/combo` 无注册命中） | §4.4 dynamic composer：eligibility/diversity/size/coordinator/degradation + output contract，优于 ad-hoc 召唤与我方旧固定组合 | composer 未实现；现行代码仅 demo（`applyLegacyDemo` 标注 NON-PRODUCTION，`src/plugin/index.ts`）；L3 面板硬编码草稿与输入无关 | taskboard 状态机+DAG+原子 claim 与 bus 黑板为代码实现（`comm/taskboard.py`、`comm/bus.py`、`PROTOCOL.md §5` 模式 A–E） |
+| D4 Evidence gate | `delivery_check` 未落盘 ledger、阶段门可自跳（`router-bootstrap-v34.mjs:543-549`）；无 CI（`.github/` ABSENT）、无 lint、无 package scripts | 仓库证据纪律真实（`docs/rules/evidence.md`：命令输出算证据、负对照必备）；本仓基线 build/test 有记录（evidence §4） | 004 专项门禁未建（routing tests/drift/smoke = T06/T11/T12 Not started）；legacy 55 测试非 routing 证据 | `delivery_check` 证据 schema 具体：kind 枚举、文件存在性、页面 `reviewed:true`、numeric 正则（`router-bootstrap-v34.mjs:477-525`） |
+| D5 Safety | 无 spend cap、无专家 `maxDepth`、19 行 continuable spawn（`agent.cordis.yml`）；安装器 `rmSync(recursive,force)` 清 preset 目录（`lib/index.js:61-65`） | §9 领域红线+fail-closed（`BLOCKED/GAP` 代码化目标，R5/R6）；不授权 live spend | §9 红线无代码强制（专家路径不存在，无从违反或遵守）；legacy 仅 tool allow/deny 原语（`expert.ts:21/49-54`） | 阶段级工具 restrict 单一事实源（`STAGES`+`toolsSvc.restrict`，bootstrap）；bus 路径穿越校验（`VALID_AGENT`） |
+| D6 Extensibility | 新增专家改 5 文件手工同步（commit `034286a` 实证）；无生成器；WorkBuddy/`.codebuddy-plugin` 兼容 ABSENT，仅 DSH Cordis preset | 目标=manifest 一处改、生成物全量派生（§8.2），新增专家成本 1 条 registry 行；同为 Cordis 宿主可比 | 扩展性现为改 TypeScript（`expert.ts` domain 为封闭 union）；Spec 002 T2-03 未决阻塞 T08；`package.json files` 未含未来 `experts/` | agent-preset 打包形态完整（`dsh.plugin.json` targetDir/bundles + `lib/index.js` copyDir）可作结构参照 |
+| D7 Docs/onboarding | CONTRIBUTING.md ABSENT；推荐 npm 路径当前损坏（`package.json files` 漏 `.expert-mode/router/`，gh issue #2 OPEN 互证） | 内部治理文档齐备（`AGENTS.md`、manager-protocol、definition-of-done/evidence、constitution） | 无 expert-mode 用户 README/quickstart（功能不存在）；`AGENTS.md` 仍指 Spec 003 为当前账 | README 314 行中英双版+Quick Start 三路径+架构图+截图（首次成功：手动拷贝路径约数分钟，INFERRED） |
+| D8 Maturity | 0.9.x 高速迭代（24 天 81 commits）；自测为字符串存在性断言（`router-bootstrap-v34.selftest.mjs`，本次运行 PASS/exit 0）、未捕获打包漏发；PRs=0、stars=17 | legacy 基线 55 tests 有退出码记录；spec 过程纪律（falsifier/三态收口）严于对方 prose 门禁 | 004 runtime 成熟度 0/14 任务；Spec 002 全未勾、Spec 003 A1 0/5 NOT_RUN | 有真实用户面与 12 个 releases 可参照演进节奏；issues/PRs 经 gh 只读核实（2 issues / 0 PRs） |
+
+**Verdict（per dimension）**：D1 ADAPT-THEN-LEARN（计票作回退层、提示词自选专家不学）；D2 DO-NOT-USE（手工多点注册表）；D3 ADAPT-THEN-LEARN（taskboard/bus 底座移植进 §4.4/T09，ad-hoc 编排不学）；D4 ADAPT-THEN-LEARN（`delivery_check` schema + 必须补落盘）；D5 ADAPT-THEN-LEARN（stage restrict 学、裸 spend 不学）；D6 ADAPT-THEN-LEARN（preset 结构参照、手工同步不学）；D7 ADAPT-THEN-LEARN（quickstart 结构学、打包完整性须自检）；D8 DO-NOT-USE 作标杆（仅学打包完整性测试教训）。
+
+**Borrow（机制 → 我方任务 → 成本 → 风险）**：(1) `delivery_check` 证据 schema（`router-bootstrap-v34.mjs:477-525`）→ T09/T11 evidence ledger，M，低（须补持久化+provenance）；(2) `classifyTask()` 计票+`weak` 平票回退（`router-core-v34.mjs:128-146`）→ T07，S，风险中（不得作专家选择唯一依据）；(3) taskboard 状态机/DAG/原子 claim/retry-recover（`comm/taskboard.py`）→ T09 L3 调度骨架，L，风险中（须适配 DSH subagent/ledger 机制）；(4) bus 黑板“内容零中转”+路径安全正则（`comm/bus.py`、`PROTOCOL.md §7`）→ T09，M，低-中；(5) quality-gates 独立性规则：审查者≠实现者、≤2 轮回炉、跳过须告知（`methods/quality-gates.md:55-61,100-103`）→ T09/T11 门禁策略（与 Spec 002 Moat 2 对齐后代码化），S，低；(6) stage 工具 restrict 单一事实源（bootstrap `STAGES`/`windowFor`）→ T09 tier 工具面，M，风险中（宿主 API 差异）；(7) pack 内容完整性教训（其 `package.json files` 漏发，issue #2）→ T12 路径清单核对，S，低。
+
+**Avoid**：(1) 提示词单点注册表+5 处手工同步（漂移：16/17 计数、`expert_delegate` 幽灵工具名）；(2) 无 provenance 的人工同步（HEAD commit “同步 VPS…”、per-expert 版本/许可全缺）；(3) 字符串断言自测冒充验证（漏发整目录仍 PASS）；(4) 安装器递归强删目录+双入口命名不一致（`lib/index.js:61-65`、根 `index.js` 空存根）；(5) 无 spend cap/maxDepth 的 spawn 面（19 行 continuable）；(6) 可绕过的软门禁（`phase_advance` 自跳、quality-gates 纯文档、无 CI）；(7) 第二份手写名单（bus 幽灵角色 `artist`/`artist-critic`、`qa` 命名分叉）——我方所有名单必须由 registry 生成。
+
+**Open unknowns（需 owner 决定）**：composer `max_teams=4` 定义值确认；CANDIDATE 条目运行时语义（sync 导入 generated registry 后是否即 dispatchable、与 `CANDIDATE_NOT_INSTALLED` 状态关系）；budget cap 数值配置归属；无 `leadAgent` 记录的 team 作 coordinator 时的 fallback；外部仓 router 工具 restrict 在宿主内实际强制程度（本次静态审计为 UNKNOWN，未做宿主实测）。
 
 ## Appendix A (SUPERSEDED): v1 5-Domain Taxonomy — Historical Only
 

@@ -137,3 +137,31 @@ SUPERSEDED_APPENDIX=true
   | `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`（与 §4 基线一致；本轮为 docs-only 改动） |
 
   文本检查：spec/plan/tasks 中不再把 research 呈现为独立顶层层（旧独立层字段与独立包值已删除）；残留旧称仅见 §1–§6 历史证据记录与 spec SUPERSEDED 附录（按要求未改动），明细以 commit 前 grep 输出为准。
+
+## 8. External audit (dsh-expert-mode) + L4 dynamic composer correction（2026-12-16，append-only 追加）
+
+> 本节为 2026-12-16 追加记录，不回写、不篡改 §1–§7 既有证据记录（§3 中旧固定组合名与旧计数为冻结历史记录，保留原样）。本轮为 comparative audit + spec revision，docs-only；未实现 runtime、未调用 provider、未写 WorkBuddy/Desktop/默认 DSH profile。完整 bidirectional 表、verdict、borrow/avoid 清单见 [spec.md](spec.md) §14（本节只给 pointer 与摘要）。
+
+- **External repo identity**（clone 一次至 `C:/Users/User/AppData/Local/Temp/dsh-expert-mode-audit`，预检路径不存在、未删任何既存目录；clone 内零编辑、零安装器运行；复核时 `git status --short` 干净）：URL `https://github.com/Asher-2000/dsh-expert-mode`；默认分支 `main`（`symbolic-ref refs/remotes/origin/HEAD` 复核一致）；HEAD `ed9a19d64bb0fc1889ebcb1a998ca3716c56d299`，2026-09-07T14:26:38+08:00，subject `feat: 同步 VPS 09-03 方法论更新 — 17专家架构 + router 路由层 + 新增生图短视频全链路文档`；LICENSE 文件存在，MIT（L1 `MIT License`、L3 `Copyright (c) 2026 Asher-2000`，`package.json` license=MIT）；81 commits（2026-08-15..09-07）、tags `v0.1.0`..`v0.9.2`；manifests `package.json`(0.9.2，无 scripts 段）/`dsh.plugin.json`/`preset.yml`；入口 `lib/index.js` `apply()`；文档命令 `dsh plugin add dsh-expert-mode`、`npm install dsh-expert-mode`、手动拷贝、`python3 .expert-mode/comm/{bus,taskboard}.py`；无 build 命令。唯一运行：审计方只读离线 selftest `node .expert-mode/router/router-bootstrap-v34.selftest.mjs` → `SELFTEST PASS`、exit 0（运行后 clone `git status` 干净）；其运行时能力（router restrict 在宿主内强制程度）未实测，记 UNKNOWN。
+- **D-scores 摘要**：外部仓 D1–D8 全 **1/2 (partial)**（D4 的 `delivery_check` 与 D3 的 taskboard/bus 为其中最强子部件，无一达 strong）。我方 spec-design / implementation：D1 2/0、D2 2/0、D3 1/0（legacy demo 原语 1）、D4 2/1（004 专项 0）、D5 2/1（004 领域项 0）、D6 1/1（专家扩展 0）、D7 1/1（用户 onboarding 0）、D8 1/1（004 runtime 0）——registry/router/composer 三者均为 PLANNED 未建（`experts/`、`scripts/sync-experts.mjs`、`src/plugin/intent-router.ts`、`test/experts-routing.test.ts` 经审计确认 ABSENT）。
+- **Verdict / borrow / avoid**：full lists 见 spec.md §14。Verdicts：D1 ADAPT-THEN-LEARN、D2 DO-NOT-USE、D3 ADAPT-THEN-LEARN、D4 ADAPT-THEN-LEARN、D5 ADAPT-THEN-LEARN、D6 ADAPT-THEN-LEARN、D7 ADAPT-THEN-LEARN、D8 DO-NOT-USE（作标杆）。Borrow → 目标任务：`delivery_check` schema→T09/T11(M)；`classifyTask` 计票→T07(S)；taskboard 状态机→T09(L)；bus 黑板→T09(M)；quality-gates 独立性规则→T09/T11(S)；stage restrict→T09(M)；pack 完整性教训→T12(S)。Open unknowns（需 owner 决定）见 spec.md §14 末。
+- **L4 dynamic rewrite summary**（owner ruling）：L4 由固定命名 council 改为 **Dynamic Team Composer**（spec.md §4.4）——Inputs：primary/secondary packages、sub-domain tags、complexity/risk signals、constraints（budget/tool/profile-isolation）、available sourced registry（仅 VERIFIED/CANDIDATE eligible，GAP fail-closed）、failure/escalation history。Rules：eligibility（包匹配或显式跨包 borrow 含 research-from-B）、diversity（主责 role 不重复）、size bounds（2–4，max=4 定义值）、coordinator=`lead team` 的 `leadAgent` synthesis（无静默合并）、conflict=未收口 `CONFIRMED_RISK` 阻断收口、degradation `L4->L3->L2` 留痕。Output contract：selected ids + coordinator + synthesis rule + per-team rationale + evidence refs 落账。Falsifiers：新增 **F2b**（组合与信号/registry 状态无关即失败）、**F3 重写**（无 eligible 规则或无 degradation 路径即失败）。旧名 Launch & Monetize Council / Career-Change Council / Ship-a-Game + Trailer Council / Life-Admin Council 全部标 SUPERSEDED；tier 名 L2/L3/L4 与 4 包不变；research-under-B 不变（§3.1/§5.3 未改口径）。
+- **Files changed（本轮，仅此四件）**：
+
+  | File | Change |
+  |---|---|
+  | `spec.md` | §4.2 L4 定义改 dynamic composer；新增 §4.4（inputs/rules/output contract/Ex1–Ex3 动态示例）；§4.3 新增 F2b、`F3` 重写；§5.1 四行 L4 列改 composer 出队 + 旧名 SUPERSEDED；§6/§7(E10/E11)/§8.2（`councils[]`→`composer{}`）/§10(R1/R2/R3/R5)/§11/§13 同步；新增 §14 External reference audit（D-scores + bidirectional 表 + verdict/borrow/avoid + open unknowns）。 |
+  | `plan.md` | Wave5 S8 改 dynamic composer（含 degradation/output contract）；mermaid L4 节点改 dynamic composer；Wave6 verification 加 composer falsifier tests（变异/降级/GAP 三项并入负对照）；§3 registry/tier-gate/Workbench 文案同步去固定组合。 |
+  | `tasks.md` | T02/T03/T05/T06/T07/T09/T10/T11/T12 acceptance 同步 composer 规则；T11 新增 composer falsifier tests 明细；T12 新增打包完整性核对；T14 更名 Closure review（ID/状态不变）。全部状态保持 Not started。 |
+  | `evidence.md` | 本节 append-only 追加（本节自身）；§1–§7 未改写。 |
+
+- **Verification（本轮 correction 后、commit 前复跑，worktree `dsh-agentos-wt-spec004` @ HEAD `378e030 docs(spec004): place research under Work package as reusable sub-layer`，deps 已在位）**：
+
+  | Command | Exit | Observed |
+  |---|---|---|
+  | `npm.cmd run build` | 0 | `> tsc`，无错误（BUILD_EXIT=0） |
+  | `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`（TEST_EXIT=0；55 为仓库既有基线，004 routing/composer 测试未建，T11 Not started） |
+  | `git status --short`（worktree，改动前） | 0 | clean；branch `docs/spec004-four-package-routing` |
+  | grep 固定组合名（`Launch & Monetize|Career-Change|Ship-a-Game|Life-Admin`，specs/004 四件） | 0 | spec.md 仅 §4.4/§5.1 的 SUPERSEDED 历史标记（&lt;label&gt; 合规）；plan.md/tasks.md 零命中；evidence.md §3 为冻结历史记录（append-only 不改）。`councils[]` 仅存“不存固定名单/已 SUPERSEDED”否定语境。research 第 5 包：全文均为否定表述（不是第 5 包/不成包），无正向呈现。 |
+
+  源工作区未触碰证明（全程只读 status）：结束时 `git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status -sb` 仍为 `## main...origin/main` + 仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5868f57de5f94fb5b0ec6cd204d20174d5`；该 untracked 文件未被 touch/stash/commit/move/delete。commit hash 与 push 结果见本轮 commit 输出（evidence 不预写未知 hash）。
