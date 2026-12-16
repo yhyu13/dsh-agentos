@@ -103,3 +103,37 @@ SUPERSEDED_APPENDIX=true
 - 源工作区复核：`git -C <source> status --short` 仍仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5868f57de5f94fb5b0ec6cd204d20174d5`（§5 未触碰证明在 commit 前持续成立）。
 
 <!-- evidence-size-pad -->
+
+## 7. Taxonomy correction — research primary 归属 Work（2026-12-16，append-only 订正）
+
+> 本节为 2026-12-16 的追加订正，不回写、不篡改 §1–§6 的既有证据记录。§1–§6 中把 research 描述为独立侧向层的历史记录（原文旧称，含 §3 自检与 §2 补充行）保留原样供追溯；其 taxonomy 口径自本节起以 Owner correction 为准。spec 附录 A（SUPERSEDED）同样未改动。
+
+- **Owner decision（原文要旨）**：
+
+  > "Research primary taxonomy 归属 = Package B 工作 (working-career). Research is NOT a fifth user package and NOT an independent top-level taxonomy layer. Cross-package use by OPC/Entertainment/Life at L3/L4 is capability REUSE/borrowing only."
+
+  Registry rule：research 条目 `primary_package`/`domain` = `working-career`（工作），`capability_tags` includes `research`，`reusable_by`/`borrowed_by` lists other packages where applicable。概念名统一为 **工作包 B 下的研究能力子层（跨包复用）**。F4 reword：fails if research appears as fifth user package OR if its primary 归属 is not Work。
+
+- **Files changed（本轮 correction，仅此四件）**：
+
+  | File | Correction |
+  |---|---|
+  | `spec.md` | (a) §1/§2 Goal 与 routing 澄清 primary 归属 vs reuse；(b) §5.1 Package B 行注明 5 条研究子层条目 sourced 于 B 并附借用注记；(c) §3.1 与 §5.3 改名为工作包 B 下的研究能力子层（跨包复用），条目保留、label primary=工作、reusable by 其他包；(d) §8.2 registry schema 新增 `primary_package`、`capability_tags`、`reusable_by`（含 `borrowed_by` 视角），删除原独立层字段与独立包值；(e) F4 按上行 reword；(f) §6 recount（见下）。Historical SUPERSEDED appendix 未改动。 |
+  | `plan.md` | Mermaid research 节点改为“工作包B研究子能力（可跨包复用）”，primary 实线边指向 B Work 包，至 OPC/Entertainment/Life 的虚线 reuse 边；Wave2/Wave3（及一致性同步的 Wave4/Wave5、§3）措辞改为无独立顶层层。 |
+  | `tasks.md` | T02 acceptance 新增 research-primary-归属-Work 检查；T03 schema 纳入 `primary_package`/`capability_tags`/`reusable_by`；T05/T06/T07/T10 同步新字段与计数口径。全部任务状态保持 Not started。 |
+  | `evidence.md` | 本节 append-only 追加（本节自身）；§1–§6 未改写。 |
+
+- **Recount by `primary_package`（matrix as edited 后实数，不预设总数）**：按 §6 ledger 行逐行计数——A OPC 8（#1–#8）、**B 工作 14（#9–#17 非研究 9 条 + #37–#41 研究子层 5 条）**、C 娱乐 9（#18–#26）、D 生活 10（#27–#36），**total 41**。其中研究子层 5 条（计入 B，不另计）：`DeepResearchExpert`（CANDIDATE，L2-equivalent）、`ArxivWatcher`（CANDIDATE，L2-equivalent）、`GPTResearcherTeam`（CANDIDATE，team members=7，L3-equivalent）、`EmpiricalResearchTeam`（CANDIDATE，team members=8，L3-equivalent）、`deepseek-harness-expert`（**SOURCED-VERIFIED**，agent v1.0.1，L2-equivalent）。按状态：SOURCED-VERIFIED 7 条（原 6 条 + `deepseek-harness-expert`）、CANDIDATE 34 条；§5.2 GAP 9 项不变且不计数。形态：B 共 L2×8、L3×6（含研究子层 L2-equivalent×3、L3-equivalent×2）。
+
+- **Matrix sourcing unchanged otherwise**：本轮未新增、未替换、未删改任何条目的真实来源、plugin/version/categoryId/members 事实，亦未编造版本——唯一变化是 5 条研究条目的 primary 归属改计入 B 工作及其 registry 标签（`primary_package`/`capability_tags`/`reusable_by`）。§5.2 GAP 判定、§7 routing examples 的包/tier 结论、installed/catalog 实查记录（§2）均未改动。
+
+- **Verification（本轮 correction 后、commit 前复跑，worktree `dsh-agentos-wt-spec004`，deps 已在位未重装 ci）**：
+
+  | Command | Exit | Observed |
+  |---|---|---|
+  | `git status --short`（STEP 0，改动前） | 0 | clean（空输出）；branch `docs/spec004-four-package-routing`；HEAD `ae29aa6 docs(spec004): revise to four-package L2/L3/L4 expert routing` |
+  | `git diff --stat`（correction 后、commit 前） | 0 | 仅 `specs/004-expert-knowledge-supply/{evidence,plan,spec,tasks}.md` 四件（终值以 commit 时 `git diff --stat`/commit 输出为准） |
+  | `npm.cmd run build` | 0 | `> tsc`，无错误 |
+  | `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`（与 §4 基线一致；本轮为 docs-only 改动） |
+
+  文本检查：spec/plan/tasks 中不再把 research 呈现为独立顶层层（旧独立层字段与独立包值已删除）；残留旧称仅见 §1–§6 历史证据记录与 spec SUPERSEDED 附录（按要求未改动），明细以 commit 前 grep 输出为准。
