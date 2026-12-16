@@ -165,3 +165,41 @@ SUPERSEDED_APPENDIX=true
   | grep 固定组合名（`Launch & Monetize|Career-Change|Ship-a-Game|Life-Admin`，specs/004 四件） | 0 | spec.md 仅 §4.4/§5.1 的 SUPERSEDED 历史标记（&lt;label&gt; 合规）；plan.md/tasks.md 零命中；evidence.md §3 为冻结历史记录（append-only 不改）。`councils[]` 仅存“不存固定名单/已 SUPERSEDED”否定语境。research 第 5 包：全文均为否定表述（不是第 5 包/不成包），无正向呈现。 |
 
   源工作区未触碰证明（全程只读 status）：结束时 `git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status -sb` 仍为 `## main...origin/main` + 仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5868f57de5f94fb5b0ec6cd204d20174d5`；该 untracked 文件未被 touch/stash/commit/move/delete。commit hash 与 push 结果见本轮 commit 输出（evidence 不预写未知 hash）。
+
+## 9. Owner decision landing — L4 governance / CANDIDATE semantics / coordinator fallback（2026-12-16，append-only 追加）
+
+> 本节为 2026-12-16 append-only 追加，不回写、不篡改 §1–§8。§8 中旧口径（"仅 VERIFIED/CANDIDATE eligible"、`max=4` 定义值、单一 `leadAgent` coordinator）为冻结历史记录，自本节起由下述 owner decisions **SUPERSEDED**，现行口径以 spec.md §4.4/§8.2/§14 当前文本为准。本轮 docs-only：未实现 runtime、未调用 provider、未写 WorkBuddy/Desktop/默认 DSH profile；仅改 `specs/004-expert-knowledge-supply/{spec,plan,tasks,evidence}.md` 四件。
+
+- **Owner decisions（verbatim-ish）**：
+  1. **L4 team count governance**："minimum 2 teams。NO hard maximum coded。Soft cap 4：compositions of 2-4 teams run autonomously；compositions of >=5 teams REQUIRE human approval recorded before dispatch（approver, scope, expiry/count, reason）；unapproved >4 must not dispatch — composer degrades or blocks with reason。Technical note：agent/team count has no architectural ceiling in the harness layer；practical limits are runtime resources：context window and synthesis load, token/cost budget, concurrency/rate limits, tool-call caps。Governance cap exists for manageability/verifiability, NOT technical inability。"
+  2. **CANDIDATE runtime semantics — Option B adopted**："CANDIDATE means 'catalogued and content-known, but NOT installed/imported into local WorkBuddy sources, therefore NOT dispatchable'。Composer eligibility = VERIFIED (installed, hash synced) + IMPORTED (installed then registry-synced) only。CANDIDATE may be listed in discovery/rationale as 'would-be candidate pending install' but must never be selected into selected_team_ids；if the only covering entries are CANDIDATE, composer degrades (L4->L3->L2) or blocks fail-closed with reason CANDIDATE_NOT_INSTALLED, and emits an install-needed evidence entry。" Why：registry 是 single source of truth，dispatch 未安装条目等于对系统无法 load/hash-verify 的内容行动、违反 Hard Evidence Gate；Option A（dispatch on catalog metadata）rejected（manifest lacks version/license/prompts，host bundle content unseen）。
+  3. **Coordinator fallback（never silent self-selection）**：L4 需 ONE synthesis owner（其 leadAgent 收集输出、消解冲突、owns final verdict/ledger entry；无则无 accountable synthesizer，silent merge 禁止）。Chain：1) `teamInfo.leadAgent`；2) `plugin.json agentName`（命名 team lead MD 时）；3) `members[] role=lead`；4) 皆无时 dispatch 前显式指定——另一支有 leadAgent 的 VERIFIED team 或 host/owner session，记 `coordinator_source = FALLBACK_DESIGNATED` + designator 身份（no anonymous fallback）；无指定则改选或 degrade（`NO_COORDINATOR`）。`coordinator_source ∈ {teamInfo.leadAgent, agentName, members.role=lead, FALLBACK_DESIGNATED}` 必记于每次 L4 输出。
+- **Sections changed（本轮，仅此四件）**：
+
+  | File | Change |
+  |---|---|
+  | `spec.md` | §2/§4.2 同步软上限与 CANDIDATE 口径；§4.4 新增 Option B 段（why + rejected A)、规则 1 eligibility 改 VERIFIED/IMPORTED-only、规则 3 改 min 2/无硬上限/soft cap 4/≥5 审批门（旧硬上限 SUPERSEDED）、规则 4 coordinator fallback chain + `coordinator_source`、规则 6 degradation 增 `CANDIDATE_NOT_INSTALLED`/`TEAM_COUNT_APPROVAL_MISSING`/`NO_COORDINATOR`、output contract 增 `coordinator_source`/`would_be_candidates`/`team_count_approval`；worked examples Ex1–Ex3 加 VERIFIED/IMPORTED 前提、新增 Ex4（≥5 审批后 proceed）/Ex5（未批 degrade-or-block）/Ex6（candidate-only degrade/block）/Ex7（lead-less 具名指定后 proceed）；F3 增硬上限/silent >4、CANDIDATE 入选、coordinator_source 缺失/匿名/自封三类 fail；§5 状态标记与 §5.1/§5.2/§6/§7(E10/E11) 同步；§8.2 status definitions（VERIFIED/IMPORTED eligible、CANDIDATE NOT dispatchable）+ `entry` coordinator 证据字段 + `composer{}` 改 `soft_cap_teams`/审批门/`eligible_statuses:[VERIFIED,IMPORTED]`；§10 R1/R3/R5、§13 同步；§14 三项 unknowns 标 resolved、remaining unknowns 保留（budget cap 数值归属、外部仓 restrict 宿主内强制程度 UNKNOWN）。 |
+  | `plan.md` | Wave3 exit（schema 层 composer 规则）、Wave4 exit（dispatch-eligible 口径）、Wave5 S8（soft cap/审批门、CANDIDATE would-be、coordinator chain）与 exit、Wave6（新增审批门/硬上限、candidate-only、coordinator_source falsifier tests 及负对照六类）；§3.1 `composer{}` 与状态定义、§3.2 tier gate、§4.2 门禁 3/5 同步。 |
+  | `tasks.md` | T02 评审项、T03 schema（soft cap/审批/无硬上限/eligible/coordinator_source）、T05（CANDIDATE 34 条计入 41 但 NOT dispatch-eligible、install-needed 路径）、T06 drift 篡改面、T07（router 不因 CANDIDATE 判可执行、不指定 coordinator/审批）、T09（composer 三项新规则全量验收）、T10（展示 coordinator_source/would-be/审批记录）、T11（Ex4–Ex7 falsifier tests 明细）。全部状态保持 Not started。 |
+  | `evidence.md` | 本节 append-only 追加（本节自身）；§1–§8 未改写。 |
+
+- **Recount unchanged（by `primary_package`，本轮未增删/替换任何 ledger 条目）**：total **41**（A OPC 8 / B 工作 14（含研究子层 5 条）/ C 娱乐 9 / D 生活 10）；SOURCED-VERIFIED 7 条、CANDIDATE 34 条、GAP 9 项不计数不变。本轮唯一变化是 CANDIDATE 的运行时语义（catalogued supply → 安装/导入前不 dispatch）与 composer 治理规则，不改变计数口径（CANDIDATE 仍计入 41 条 sourced supply，dispatch-eligible 仅 VERIFIED/IMPORTED 子集）。
+- **Grep checks（本轮 commit 前，worktree 内现行文本）**：
+
+  | Pattern | Observed |
+  |---|---|
+  | `max_teams\s*[:=]\s*4`（spec/plan/tasks） | **0 命中**——无硬上限数值写法的现行规则；残留 `max_teams` 字面仅 spec §8.2 `hard_max_teams: absent` 与 §14 "`max_teams` hard-cap definition — SUPERSEDED/removed"（均带 SUPERSEDED/absent 标记，合规） |
+  | `VERIFIED,CANDIDATE` / `VERIFIED/CANDIDATE-only` / `2 <= teams <= 4` 等旧 eligible/size 写法的现行规则（spec/plan/tasks） | **0 命中**——现行均为 VERIFIED/IMPORTED-only + min 2/soft cap 4/≥5 审批门；唯一旧写法命中在 evidence §8 冻结历史行（本节已标 SUPERSEDED，append-only 未改） |
+  | CANDIDATE-dispatchable 肯定式措辞（spec/plan/tasks） | **0**——现行 CANDIDATE 表述均为否定式（NOT dispatchable / 永不入选 `selected_team_ids` / 仅 would-be 列示） |
+  | `coordinator_source`（spec/plan/tasks） | 已定义并贯穿：spec §4.4 规则 4/输出契约、F3、§8.2（`coordinator_source_values`）、§10 R3、§13、§14；plan Wave5/Wave6/§3；tasks T03/T05/T09/T11 等多处命中，取值集 `{teamInfo.leadAgent, agentName, members.role=lead, FALLBACK_DESIGNATED}` 一致 |
+
+- **Verification（commit 前复跑，worktree `dsh-agentos-wt-spec004` @ HEAD `bbde13c docs(spec004): audit dsh-expert-mode and make L4 a dynamic composer`，deps 已在位未重装）**：
+
+  | Command | Exit | Observed |
+  |---|---|---|
+  | `git status --short`（STEP 0，改动前） | 0 | clean（空输出）；branch `docs/spec004-four-package-routing`；HEAD `bbde13c` |
+  | `npm.cmd run build` | 0 | `> tsc`，无错误（BUILD_EXIT=0） |
+  | `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`（TEST_EXIT=0；55 为仓库既有基线，004 routing/composer 测试未建，T11 Not started） |
+  | `git diff --stat`（commit 前） | 0 | 仅 `specs/004-expert-knowledge-supply/{evidence,plan,spec,tasks}.md` 四件（终值以 commit 输出为准） |
+
+  源工作区未触碰证明（全程只读）：`git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status -sb` 仍为 `## main...origin/main` + 仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5 docs(spec004): add expert knowledge supply spec for AgentOS`；该 untracked 文件未被 touch/stash/commit/move/delete。commit hash 与 push 结果见本轮 commit/push 输出（evidence 不预写未知 hash）。
