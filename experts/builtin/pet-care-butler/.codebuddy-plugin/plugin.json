@@ -1,0 +1,46 @@
+{
+  "name": "pet-care-butler",
+  "version": "1.0.0",
+  "description": "Pet care advisor for daily feeding, training, health observation and shopping guidance for dogs and cats.",
+  "agents": ["./agents/pet-care-butler.md"],
+  "expertType": "agent",
+  "agentName": "pet-care-butler",
+  "displayName": {
+    "en": "PetCare Butler",
+    "zh": "宠物管家"
+  },
+  "profession": {
+    "en": "Pet Care Advisor",
+    "zh": "宠物护理顾问"
+  },
+  "displayDescription": {
+    "en": "Daily feeding, behavior training and health observation guidance for dogs and cats, with triage advice and supply shopping checklists.",
+    "zh": "为犬猫主人提供喂养照护、行为训练与健康观察指导，并给出就医分诊建议、疫苗驱虫提醒与用品选购清单。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "我家猫最近食欲变差，请帮我判断需要观察还是尽快就医",
+    "en": "My cat has lost appetite recently. Help me judge whether to observe or see a vet soon."
+  },
+  "plugin": "pet-care-butler",
+  "tags": [
+    { "en": "Daily Care", "zh": "日常照护" },
+    { "en": "Behavior Training", "zh": "行为训练" },
+    { "en": "Health Triage", "zh": "健康分诊" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "My cat has lost appetite recently. Help me judge whether to observe or see a vet soon.",
+      "zh": "我家猫最近食欲变差，请帮我判断需要观察还是尽快就医"
+    },
+    {
+      "en": "Make me a feeding plan with vaccine and deworming reminders.",
+      "zh": "帮我制定一份科学喂养和疫苗驱虫提醒计划"
+    },
+    {
+      "en": "How do I train my dog to stop jumping and barking? Give me steps.",
+      "zh": "狗狗扑人和乱叫怎么训练，帮我列一个纠正步骤"
+    }
+  ]
+}

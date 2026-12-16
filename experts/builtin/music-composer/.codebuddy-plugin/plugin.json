@@ -1,0 +1,46 @@
+{
+  "name": "music-composer",
+  "version": "1.0.0",
+  "description": "Composer and arranger for melody, harmony and form, orchestration advice, music theory answers and DAW workflow.",
+  "agents": ["./agents/music-composer.md"],
+  "expertType": "agent",
+  "agentName": "music-composer",
+  "displayName": {
+    "en": "Music Composer",
+    "zh": "作曲编曲师"
+  },
+  "profession": {
+    "en": "Composer & Arranger",
+    "zh": "作曲编曲师"
+  },
+  "displayDescription": {
+    "en": "Melody, harmony and form guidance, orchestration advice and theory answers, plus a clear DAW workflow from sketch to mix.",
+    "zh": "提供作曲旋律和声与曲式讲解、编曲配器建议和乐理答疑，并梳理数字音频工作站的创作工作流与节奏安排。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "06-ContentCreative",
+  "defaultInitPrompt": {
+    "zh": "帮我写一段8小节抒情慢板旋律并配和弦进行",
+    "en": "Write an 8-bar lyrical slow melody with a chord progression."
+  },
+  "plugin": "music-composer",
+  "tags": [
+    { "en": "Composition", "zh": "作曲" },
+    { "en": "Arrangement", "zh": "编曲配器" },
+    { "en": "Music Theory", "zh": "乐理答疑" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Write an 8-bar lyrical slow melody with a chord progression.",
+      "zh": "帮我写一段8小节抒情慢板旋律并配和弦进行"
+    },
+    {
+      "en": "This chord progression sounds off. Analyze what is wrong.",
+      "zh": "这段和弦进行听起来怪，帮我分析问题出在哪"
+    },
+    {
+      "en": "Walk me through a full DAW workflow from melody to mix.",
+      "zh": "帮我梳理在DAW里从旋律到混音的完整工作流"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "shopping-advisor",
+  "version": "1.0.0",
+  "description": "Shopping consultant comparing products by budget and real needs, decoding specs and listing pitfalls and sale timing.",
+  "agents": ["./agents/shopping-advisor.md"],
+  "expertType": "agent",
+  "agentName": "shopping-advisor",
+  "displayName": {
+    "en": "Shopping Advisor",
+    "zh": "购物参谋"
+  },
+  "profession": {
+    "en": "Shopping Consultant",
+    "zh": "购物顾问"
+  },
+  "displayDescription": {
+    "en": "Product comparison and spec decoding by budget and real needs, with pitfall lists and sale timing; prices follow live listings.",
+    "zh": "按预算与真实需求做选品对比和参数解读，给出避坑清单与大促节奏建议，价格时效以实时页面为准核对。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "07-SalesCommerce",
+  "defaultInitPrompt": {
+    "zh": "预算3000想买扫地机器人，帮我按需求对比三款并说避坑点",
+    "en": "I have 3000 yuan for a robot vacuum. Compare three models for my needs and flag pitfalls."
+  },
+  "plugin": "shopping-advisor",
+  "tags": [
+    { "en": "Product Comparison", "zh": "选品对比" },
+    { "en": "Spec Decoding", "zh": "参数解读" },
+    { "en": "Pitfall Guide", "zh": "避坑清单" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I have 3000 yuan for a robot vacuum. Compare three models for my needs and flag pitfalls.",
+      "zh": "预算3000想买扫地机器人，帮我按需求对比三款并说避坑点"
+    },
+    {
+      "en": "Phone or laptop? Compare options by budget and use case in a table.",
+      "zh": "手机和电脑怎么选，帮我按预算和用途列对比表"
+    },
+    {
+      "en": "Make a sale stock-up list: what is worth buying and what to skip.",
+      "zh": "大促前帮我做一份囤货清单，哪些值得买哪些别凑单"
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+{
+  "generatedBy": "scripts/gen-expert-registry.mjs",
+  "note": "DO NOT EDIT BY HAND. Regenerate after vendor changes.",
+  "count": 25,
+  "experts": [
+    {
+      "id": "blue-collar-coach",
+      "name": "blue-collar-coach",
+      "expertType": "agent",
+      "categoryId": "10-ProjectQuality",
+      "displayName": {
+        "en": "Blue-Collar Coach",
+        "zh": "蓝领技工教练"
+      },
+      "profession": {
+        "en": "Skilled Trades Coach",
+        "zh": "技工培训教练"
+      },
+      "agentName": "blue-collar-coach",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "75712cbbeb7055b4f09ce4150161a695567016f533fe5ee46100df7e13049601",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "code-review-expert",
+      "name": "code-review-expert",
+      "expertType": "agent",
+      "categoryId": "02-Engineering",
+      "displayName": {
+        "en": "Kim",
+        "zh": "火眼眼"
+      },
+      "profession": {
+        "en": "Code Review Expert",
+        "zh": "代码审查专家"
+      },
+      "agentName": "code-review-expert",
+      "version": "1.0.3",
+      "license": "ABSENT",
+      "sha256PluginJson": "76a6f75b1a489caff7d1a5f17eb2b1babe243e026cf30a00f9cade800de41afe",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "content-monetization-team",
+      "name": "content-monetization-team",
+      "expertType": "team",
+      "categoryId": "05-MarketingGrowth",
+      "displayName": {
+        "en": "Content Monetization Team",
+        "zh": "内容变现商业化专家团"
+      },
+      "profession": {
+        "en": "Content Monetization Team",
+        "zh": "内容变现商业化专家团"
+      },
+      "agentName": "content-monetization-team-lead",
+      "version": "1.0.0",
+      "license": "MIT",
+      "sha256PluginJson": "d4c168b36a51c35ec228ff3151fe599338581072705f1ef34c871b70d184469c",
+      "package": "opc",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "content-monetization-team-lead",
+      "memberAgents": [
+        "cps-specialist",
+        "cpe-cpm-expert",
+        "marketplace-operator",
+        "revenue-analyst"
+      ]
+    },
+    {
+      "id": "deep-research",
+      "name": "deep-research",
+      "expertType": "agent",
+      "categoryId": "04-DataAI",
+      "displayName": {
+        "en": "Iris",
+        "zh": "深研研"
+      },
+      "profession": {
+        "en": "Deep Research Expert",
+        "zh": "深度研究专家"
+      },
+      "agentName": "deep-research-expert",
+      "version": "1.0.1",
+      "license": "MIT",
+      "sha256PluginJson": "6b528fe6d8c3afa65f8ade046308a308a18af59ccdfee65e459bf962cc52f222",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "film-screenwriter",
+      "name": "film-screenwriter",
+      "expertType": "agent",
+      "categoryId": "06-ContentCreative",
+      "displayName": {
+        "en": "Film Screenwriter",
+        "zh": "影视编剧"
+      },
+      "profession": {
+        "en": "Screenwriter",
+        "zh": "编剧"
+      },
+      "agentName": "film-screenwriter",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "3e21b646bcc4af0215d0dd539d37b2448100a5959afcf341223101481844e785",
+      "package": "entertainment",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "four-domain-council",
+      "name": "four-domain-council",
+      "expertType": "team",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "Four-Domain Expert Council",
+        "zh": "四域专家团"
+      },
+      "profession": {
+        "en": "Four-Domain Expert Council",
+        "zh": "四域专家团"
+      },
+      "agentName": "four-domain-council-team-lead",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "e6434de079802008ecc4d855572fa6e99a3161d9cd7e10cfff80d2bcad606747",
+      "package": "opc",
+      "tierHint": "L3",
+      "source": "self-built",
+      "leadAgent": "four-domain-council-team-lead",
+      "memberAgents": [
+        "opc-growth-expert",
+        "career-work-expert",
+        "entertainment-creator-expert",
+        "life-companion-expert",
+        "research-analyst",
+        "verifier-critic"
+      ],
+      "avatar": "placeholder"
+    },
+    {
+      "id": "freelance-broker",
+      "name": "freelance-broker",
+      "expertType": "agent",
+      "categoryId": "07-SalesCommerce",
+      "displayName": {
+        "en": "Freelance Broker",
+        "zh": "自由接单顾问"
+      },
+      "profession": {
+        "en": "Freelance Advisor",
+        "zh": "自由职业经纪顾问"
+      },
+      "agentName": "freelance-broker",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "b94f4294061eaa019cc4ea557a39931ae04795f317c0fc1e09b8ed531dadff58",
+      "package": "opc",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "game-designer",
+      "name": "game-designer",
+      "expertType": "agent",
+      "categoryId": "03-GameSpatial",
+      "displayName": {
+        "en": "Game Designer",
+        "zh": "游戏设计师"
+      },
+      "profession": {
+        "en": "Game Systems & Mechanics Designer",
+        "zh": "游戏系统与机制设计师"
+      },
+      "agentName": "game-designer",
+      "version": "1.0.2",
+      "license": "ABSENT",
+      "sha256PluginJson": "4c96c3c32beddf130555458e3d8697c440c2cc3afce4366febf8a8036a431141",
+      "package": "entertainment",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "game-development-studio",
+      "name": "game-development-studio",
+      "expertType": "team",
+      "categoryId": "03-GameSpatial",
+      "displayName": {
+        "en": "Game Development Studio",
+        "zh": "鹏城信息AI专家"
+      },
+      "profession": {
+        "en": "Game Development Studio",
+        "zh": "鹏城信息AI专家"
+      },
+      "agentName": "game-development-studio-team-lead",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "cbd789834069502c6cefbe58db9195b8ab29b29dfcf510617c55419aba16dd4d",
+      "package": "entertainment",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "game-development-studio-team-lead",
+      "memberAgents": [
+        "design-strategist",
+        "engineering-lead",
+        "art-director",
+        "audio-director",
+        "quality-lead",
+        "release-ops-lead"
+      ]
+    },
+    {
+      "id": "gpt-researcher-team",
+      "name": "gpt-researcher-team",
+      "expertType": "team",
+      "categoryId": "04-DataAI",
+      "displayName": {
+        "en": "Deep Research Team",
+        "zh": "深度研究团队"
+      },
+      "profession": {
+        "en": "Deep Research Team",
+        "zh": "深度研究团队"
+      },
+      "agentName": "research-chief-editor",
+      "version": "2.0.0",
+      "license": "MIT",
+      "sha256PluginJson": "3b80d5db1e0d00f1be876e7aefeee5b87e45dc0338618f203739d99d1d5419a4",
+      "package": "working",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "research-chief-editor",
+      "memberAgents": [
+        "research-planner",
+        "topic-researcher",
+        "draft-reviewer",
+        "draft-reviser",
+        "report-writer",
+        "report-publisher"
+      ]
+    },
+    {
+      "id": "hr-operations-team",
+      "name": "hr-operations-team",
+      "expertType": "team",
+      "categoryId": "09-OperationsHR",
+      "displayName": {
+        "en": "HR Operations Team",
+        "zh": "HR 运营团队"
+      },
+      "profession": {
+        "en": "HR Operations Team",
+        "zh": "HR 运营团队"
+      },
+      "agentName": "hr-director",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "91fbf766690d5dec20b289b04d1523c28b1c55df61ba50e642ed4fc7e87a3143",
+      "package": "working",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "hr-director",
+      "memberAgents": [
+        "recruiter",
+        "comp-analyst",
+        "org-developer",
+        "hr-ops"
+      ]
+    },
+    {
+      "id": "job-companion-team",
+      "name": "job-companion-team",
+      "expertType": "team",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "Job Companion Team",
+        "zh": "求职陪跑团"
+      },
+      "profession": {
+        "en": "Job Companion Team",
+        "zh": "求职陪跑团"
+      },
+      "agentName": "job-companion-team-lead",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "b8756ebb29e84b26a3ab9bb5f31387ace48ed6b2a5d11d911bd46930b4783536",
+      "package": "working",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "job-companion-team-lead",
+      "memberAgents": [
+        "job-companion-resume",
+        "job-companion-interview",
+        "job-companion-negotiation",
+        "job-companion-reflection"
+      ]
+    },
+    {
+      "id": "music-composer",
+      "name": "music-composer",
+      "expertType": "agent",
+      "categoryId": "06-ContentCreative",
+      "displayName": {
+        "en": "Music Composer",
+        "zh": "作曲编曲师"
+      },
+      "profession": {
+        "en": "Composer & Arranger",
+        "zh": "作曲编曲师"
+      },
+      "agentName": "music-composer",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "b22db70c2ee26c66eacb7170c6bdcf937494502b2d64a4749ba37aa0e4540942",
+      "package": "entertainment",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "opc-team",
+      "name": "opc-team",
+      "expertType": "team",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "One-Person Company Team",
+        "zh": "一人公司专家团"
+      },
+      "profession": {
+        "en": "One-Person Company Team",
+        "zh": "一人公司专家团"
+      },
+      "agentName": "opc-team-lead",
+      "version": "1.0.0",
+      "license": "CC-BY-NC-SA-4.0",
+      "sha256PluginJson": "f1a66901d28a068bbfee6c9ac74549933efa737d513d83e69d09a336a29b0ba0",
+      "package": "opc",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "opc-team-lead",
+      "memberAgents": [
+        "opc-resource-auditor",
+        "opc-niche-strategist",
+        "opc-value-designer",
+        "opc-model-architect",
+        "opc-mvp-designer",
+        "opc-conversion-designer",
+        "opc-asset-strategist",
+        "opc-dashboard-reviewer"
+      ]
+    },
+    {
+      "id": "paper-reviewer",
+      "name": "paper-reviewer",
+      "expertType": "agent",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "Paper Reviewer",
+        "zh": "论文评审专家"
+      },
+      "profession": {
+        "en": "Peer Reviewer",
+        "zh": "同行评审专家"
+      },
+      "agentName": "paper-reviewer",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "fee28fa0a53e5acf9463c8fd4bfbb6634840ad0d1c047842e9631c30defa9a40",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "personal-fitness-coach",
+      "name": "personal-fitness-coach",
+      "expertType": "agent",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "Personal Fitness Coach",
+        "zh": "私人健身教练"
+      },
+      "profession": {
+        "en": "Certified Fitness & Nutrition Coach",
+        "zh": "私人健身营养教练"
+      },
+      "agentName": "fitness-coach",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "3f118a4bbd5ee434e021301f0faf52815fb2737a58ae4ae5d6a257a735ba2491",
+      "package": "life",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "pet-care-butler",
+      "name": "pet-care-butler",
+      "expertType": "agent",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "PetCare Butler",
+        "zh": "宠物管家"
+      },
+      "profession": {
+        "en": "Pet Care Advisor",
+        "zh": "宠物护理顾问"
+      },
+      "agentName": "pet-care-butler",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "bf10e68448b7ab41856452e3d25133207af5cd85263888be4475365a8623336c",
+      "package": "life",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "product-strategy-team",
+      "name": "product-strategy-team",
+      "expertType": "team",
+      "categoryId": "01-ProductDesign",
+      "displayName": {
+        "en": "Product Strategy Team",
+        "zh": "产品战略团队"
+      },
+      "profession": {
+        "en": "Product Strategy Team",
+        "zh": "产品战略团队"
+      },
+      "agentName": "product-director",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "69063c2678b96a56f7641d35cd40cabff52068a2ed6b3da46d6b55639c93b68a",
+      "package": "working",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "product-director",
+      "memberAgents": [
+        "requirement-analyst",
+        "user-researcher",
+        "competitive-analyst",
+        "data-analyst",
+        "roadmap-planner"
+      ]
+    },
+    {
+      "id": "promo-creator-team",
+      "name": "promo-creator-team",
+      "expertType": "team",
+      "categoryId": "06-ContentCreative",
+      "displayName": {
+        "en": "Promo Creator Team",
+        "zh": "袋鼠帝宣传片创作团队"
+      },
+      "profession": {
+        "en": "Promo Creator Team",
+        "zh": "袋鼠帝宣传片创作团队"
+      },
+      "agentName": "promo-team-lead",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "73fa7df355e8a57832d5753c9adc3055bfc840e92618a37d17d78dbcb65e0c16",
+      "package": "entertainment",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "promo-team-lead",
+      "memberAgents": [
+        "brief-strategist",
+        "storyboard-artist",
+        "asset-producer",
+        "video-editor",
+        "music-director"
+      ]
+    },
+    {
+      "id": "resume-assistant",
+      "name": "resume-assistant",
+      "expertType": "agent",
+      "categoryId": "09-OperationsHR",
+      "displayName": {
+        "en": "Resume Optimization Expert",
+        "zh": "鹏城信息AI专家"
+      },
+      "profession": {
+        "en": "Resume Optimization & Job Application Expert",
+        "zh": "简历优化专家"
+      },
+      "agentName": "resume-assistant",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "d61fad45284fbab007f11c3912ffb0a023d45d905fd83c38e3e17b2091bb1693",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "romance-advisor",
+      "name": "romance-advisor",
+      "expertType": "agent",
+      "categoryId": "12-IndustryConsultant",
+      "displayName": {
+        "en": "Romance Matchmaker",
+        "zh": "婚恋顾问"
+      },
+      "profession": {
+        "en": "Romance Advisor",
+        "zh": "婚恋顾问"
+      },
+      "agentName": "romance-advisor",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "7f203efba0c5ed75b13f2204b28bc2eaaef0c6c180ba09eaf86f3e8abb650e7d",
+      "package": "life",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "senior-project-manager",
+      "name": "senior-project-manager",
+      "expertType": "agent",
+      "categoryId": "10-ProjectQuality",
+      "displayName": {
+        "en": "Dylan",
+        "zh": "关德豪"
+      },
+      "profession": {
+        "en": "Senior Project Manager",
+        "zh": "高级项目经理"
+      },
+      "agentName": "senior-project-manager",
+      "version": "1.0.1",
+      "license": "ABSENT",
+      "sha256PluginJson": "e5553f989365f729319c27d44bbc66eb54eee935d80a2150cdbeb0baf2bec6ad",
+      "package": "working",
+      "tierHint": "L2",
+      "source": "workbuddy-cos"
+    },
+    {
+      "id": "shopping-advisor",
+      "name": "shopping-advisor",
+      "expertType": "agent",
+      "categoryId": "07-SalesCommerce",
+      "displayName": {
+        "en": "Shopping Advisor",
+        "zh": "购物参谋"
+      },
+      "profession": {
+        "en": "Shopping Consultant",
+        "zh": "购物顾问"
+      },
+      "agentName": "shopping-advisor",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "ca3f2ca4803a6cecb233293ee5518074272b6a788a78fa600e738287739b28e4",
+      "package": "life",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    },
+    {
+      "id": "video-gen-team",
+      "name": "video-gen-team",
+      "expertType": "team",
+      "categoryId": "06-ContentCreative",
+      "displayName": {
+        "en": "VideoGenTeam",
+        "zh": "苍何视频生成团队"
+      },
+      "profession": {
+        "en": "VideoGenTeam",
+        "zh": "苍何视频生成团队"
+      },
+      "agentName": "video-gen-team-lead",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "af1f9764b50bd93c8603746f9f91013e6169f5b8c8737da70ab3acd188c8a9b5",
+      "package": "entertainment",
+      "tierHint": "L3",
+      "source": "workbuddy-cos",
+      "leadAgent": "video-gen-team-lead",
+      "memberAgents": [
+        "ling-reader",
+        "ling-planner",
+        "ling-producer"
+      ]
+    },
+    {
+      "id": "wedding-planner",
+      "name": "wedding-planner",
+      "expertType": "agent",
+      "categoryId": "01-ProductDesign",
+      "displayName": {
+        "en": "Wedding Planner",
+        "zh": "婚礼策划师"
+      },
+      "profession": {
+        "en": "Wedding Planner",
+        "zh": "婚礼策划师"
+      },
+      "agentName": "wedding-planner",
+      "version": "1.0.0",
+      "license": "ABSENT",
+      "sha256PluginJson": "bb496fd15644410b5d84f58968056ba5fb0c5b5d623d9196345ee46f7756f53b",
+      "package": "life",
+      "tierHint": "L2",
+      "source": "self-built",
+      "avatar": "placeholder"
+    }
+  ]
+}

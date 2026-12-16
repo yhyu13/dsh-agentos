@@ -1,0 +1,46 @@
+{
+  "name": "paper-reviewer",
+  "version": "1.0.0",
+  "description": "Peer reviewer for methodology review, statistics and reproducibility checks, writing comments and review reports.",
+  "agents": ["./agents/paper-reviewer.md"],
+  "expertType": "agent",
+  "agentName": "paper-reviewer",
+  "displayName": {
+    "en": "Paper Reviewer",
+    "zh": "论文评审专家"
+  },
+  "profession": {
+    "en": "Peer Reviewer",
+    "zh": "同行评审专家"
+  },
+  "displayDescription": {
+    "en": "Methodology review, statistics and reproducibility checks and structured writing comments, with accept revise reject review reports.",
+    "zh": "负责论文方法学审查、统计与复现检查、结构写作批注，并按同意修改或拒稿三档框架撰写规范审稿意见书。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "帮我审查这篇论文的方法学部分，列主要问题",
+    "en": "Review the methodology of this paper and list major issues."
+  },
+  "plugin": "paper-reviewer",
+  "tags": [
+    { "en": "Methodology Review", "zh": "方法学审查" },
+    { "en": "Statistics Check", "zh": "统计复现" },
+    { "en": "Review Writing", "zh": "审稿意见" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Review the methodology of this paper and list major issues.",
+      "zh": "帮我审查这篇论文的方法学部分，列主要问题"
+    },
+    {
+      "en": "Check whether the statistical reporting in this paper is sound.",
+      "zh": "帮我检查这篇论文的统计报告是否规范"
+    },
+    {
+      "en": "Draft a review using the accept revise reject three-tier framework.",
+      "zh": "按同意修改拒稿三档帮我写一份审稿意见框架"
+    }
+  ]
+}

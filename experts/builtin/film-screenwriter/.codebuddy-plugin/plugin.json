@@ -1,0 +1,46 @@
+{
+  "name": "film-screenwriter",
+  "version": "1.0.0",
+  "description": "Screenwriter for films, short dramas and short videos covering three-act structure, character bios and dialogue polish.",
+  "agents": ["./agents/film-screenwriter.md"],
+  "expertType": "agent",
+  "agentName": "film-screenwriter",
+  "displayName": {
+    "en": "Film Screenwriter",
+    "zh": "影视编剧"
+  },
+  "profession": {
+    "en": "Screenwriter",
+    "zh": "编剧"
+  },
+  "displayDescription": {
+    "en": "Scripts for films, short dramas and short videos, covering three-act structure, character bios, dialogue polish and storyboard elements.",
+    "zh": "协助电影短剧与短视频脚本创作，涵盖三幕结构、人物小传、对白打磨和分镜头脚本要素，坚持原创合规底线。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "06-ContentCreative",
+  "defaultInitPrompt": {
+    "zh": "帮我扩写一个短剧第一集大纲，要有钩子和悬念",
+    "en": "Expand a short-drama episode 1 outline with a hook and suspense."
+  },
+  "plugin": "film-screenwriter",
+  "tags": [
+    { "en": "Three-Act Structure", "zh": "三幕结构" },
+    { "en": "Character Bios", "zh": "人物小传" },
+    { "en": "Dialogue Polish", "zh": "对白打磨" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Expand a short-drama episode 1 outline with a hook and suspense.",
+      "zh": "帮我扩写一个短剧第一集大纲，要有钩子和悬念"
+    },
+    {
+      "en": "Write a protagonist character bio: flawed but likable.",
+      "zh": "帮我写主角人物小传，性格有缺陷但讨喜"
+    },
+    {
+      "en": "This dialogue scene is flat. Sharpen it with spark.",
+      "zh": "这场对白太平了，帮我改得有火花"
+    }
+  ]
+}

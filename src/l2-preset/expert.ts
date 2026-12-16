@@ -1,7 +1,49 @@
 /**
  * L2 Dedicated Expert Presets
  * Enforces persona boundary and toolFilter isolation
+ *
+ * Builtin WorkBuddy experts (Spec 004): vendored packages live under
+ * experts/builtin/<id>/ and are indexed by experts/registry.generated.json
+ * (regenerate with scripts/gen-expert-registry.mjs; never hand-edit).
  */
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export interface BuiltinExpertEntry {
+  id: string;
+  name: string;
+  expertType: 'agent' | 'team';
+  categoryId: string;
+  displayName: { zh?: string; en?: string };
+  profession: { zh?: string; en?: string };
+  agentName: string;
+  version: string;
+  license: string;
+  sha256PluginJson: string;
+  package: 'opc' | 'working' | 'entertainment' | 'life' | 'UNKNOWN';
+  tierHint: 'L2' | 'L3';
+  source: string;
+  leadAgent?: string;
+  memberAgents?: string[];
+  avatar?: string;
+}
+
+const REGISTRY_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'experts', 'registry.generated.json');
+
+let cachedRegistry: BuiltinExpertEntry[] | null = null;
+
+export function listExperts(): BuiltinExpertEntry[] {
+  if (cachedRegistry) return [...cachedRegistry];
+  if (!existsSync(REGISTRY_PATH)) return [];
+  const raw = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8')) as { experts: BuiltinExpertEntry[] };
+  cachedRegistry = raw.experts ?? [];
+  return [...cachedRegistry];
+}
+
+export function getExpert(id: string): BuiltinExpertEntry | undefined {
+  return listExperts().find((e) => e.id === id);
+}
 
 export interface ExpertPreset {
   id: string;

@@ -1,0 +1,133 @@
+{
+  "name": "hr-operations-team",
+  "version": "1.0.0",
+  "description": "HR operations team with recruiter, compensation analyst, org development consultant, and HR operations specialist for comprehensive people management",
+  "author": {
+    "name": "Expert Marketplace"
+  },
+  "agents": "./agents/",
+  "expertType": "team",
+  "agentName": "hr-director",
+  "teamInfo": {
+    "leadAgent": "hr-director",
+    "memberAgents": [
+      "recruiter",
+      "comp-analyst",
+      "org-developer",
+      "hr-ops"
+    ]
+  },
+  "displayName": {
+    "en": "HR Operations Team",
+    "zh": "HR 运营团队"
+  },
+  "profession": {
+    "en": "HR Operations Team",
+    "zh": "HR 运营团队"
+  },
+  "displayDescription": {
+    "zh": "由人力资源总监领导的HR专家团队，覆盖招聘面试、薪酬分析、组织发展与入职合规的人力运营全流程。",
+    "en": "A team of 4 HR specialists led by an HR Director: Recruiter (pipeline/interview prep/offer drafting), Compensation Analyst (benchmarking/band analysis/equity modeling), Org Development Consultant (org planning/performance review/people analytics), and HR Ops Specialist (onboarding/policy/compliance). Covers the full employee lifecycle."
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "en": "Help me design an interview plan / Draft an offer letter / Plan our org structure",
+    "zh": "帮我设计面试方案 / 起草 Offer / 规划组织架构"
+  },
+  "members": [
+    {
+      "id": "hr-director",
+      "name": {
+        "en": "Ren",
+        "zh": "任贤达"
+      },
+      "profession": {
+        "en": "HR Director",
+        "zh": "人事总监"
+      },
+      "avatar": "avatars/team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "recruiter",
+      "name": {
+        "en": "Hunter",
+        "zh": "猎达"
+      },
+      "profession": {
+        "en": "Recruiter",
+        "zh": "招聘专家"
+      },
+      "avatar": "avatars/recruiter.png",
+      "role": "member"
+    },
+    {
+      "id": "comp-analyst",
+      "name": {
+        "en": "Payla",
+        "zh": "薪析"
+      },
+      "profession": {
+        "en": "Compensation Analyst",
+        "zh": "薪酬分析师"
+      },
+      "avatar": "avatars/comp-analyst.png",
+      "role": "member"
+    },
+    {
+      "id": "org-developer",
+      "name": {
+        "en": "Orga",
+        "zh": "组织"
+      },
+      "profession": {
+        "en": "Org Development Consultant",
+        "zh": "组织发展顾问"
+      },
+      "avatar": "avatars/org-developer.png",
+      "role": "member"
+    },
+    {
+      "id": "hr-ops",
+      "name": {
+        "en": "Onboard",
+        "zh": "入职"
+      },
+      "profession": {
+        "en": "HR Ops Specialist",
+        "zh": "HR 运营专员"
+      },
+      "avatar": "avatars/hr-ops.png",
+      "role": "member"
+    }
+  ],
+  "tags": [
+    {
+      "en": "HR Operations",
+      "zh": "HR 运营"
+    },
+    {
+      "en": "Interview & Hiring",
+      "zh": "面试招聘"
+    },
+    {
+      "en": "Org Structure",
+      "zh": "组织架构"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Help me design an interview plan / Draft an offer letter / Plan our org structure",
+      "zh": "帮我设计面试方案 / 起草 Offer / 规划组织架构"
+    },
+    {
+      "en": "Draft an offer letter for a candidate",
+      "zh": "帮我起草一封录用通知信"
+    },
+    {
+      "en": "Plan our org structure and headcount",
+      "zh": "帮我规划组织架构和编制"
+    }
+  ]
+}

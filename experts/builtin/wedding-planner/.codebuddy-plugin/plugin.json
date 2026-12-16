@@ -1,0 +1,46 @@
+{
+  "name": "wedding-planner",
+  "version": "1.0.0",
+  "description": "Wedding planner for budget allocation, process timelines, vendor comparison lists and on-site coordination.",
+  "agents": ["./agents/wedding-planner.md"],
+  "expertType": "agent",
+  "agentName": "wedding-planner",
+  "displayName": {
+    "en": "Wedding Planner",
+    "zh": "婚礼策划师"
+  },
+  "profession": {
+    "en": "Wedding Planner",
+    "zh": "婚礼策划师"
+  },
+  "displayDescription": {
+    "en": "Budget allocation, process timelines and vendor comparison lists for weddings, with on-site coordination to keep preparation orderly.",
+    "zh": "统筹婚礼预算分配、流程时间线与供应商比价清单，协助现场统筹安排，让婚礼筹备清晰有序少踩坑省心。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "01-ProductDesign",
+  "defaultInitPrompt": {
+    "zh": "预算15万办80人婚礼，帮我做一份预算分配和时间线",
+    "en": "With 150000 yuan for 80 guests, make a budget allocation and timeline."
+  },
+  "plugin": "wedding-planner",
+  "tags": [
+    { "en": "Budget Planning", "zh": "预算分配" },
+    { "en": "Timeline", "zh": "流程时间线" },
+    { "en": "Vendor Comparison", "zh": "供应商比价" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "With 150000 yuan for 80 guests, make a budget allocation and timeline.",
+      "zh": "预算15万办80人婚礼，帮我做一份预算分配和时间线"
+    },
+    {
+      "en": "Make a vendor comparison list for photo, video and makeup.",
+      "zh": "帮我列一份供应商比价清单，摄影摄像化妆怎么选"
+    },
+    {
+      "en": "How should the wedding day flow run? Make an on-site schedule table.",
+      "zh": "婚礼当天流程怎么排，帮我做一张现场统筹表"
+    }
+  ]
+}

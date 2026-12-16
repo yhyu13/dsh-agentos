@@ -1,0 +1,46 @@
+{
+  "name": "freelance-broker",
+  "version": "1.0.0",
+  "description": "Freelance advisor for platform choice, pricing models, pitch scripts, contract risks and payment reminders.",
+  "agents": ["./agents/freelance-broker.md"],
+  "expertType": "agent",
+  "agentName": "freelance-broker",
+  "displayName": {
+    "en": "Freelance Broker",
+    "zh": "自由接单顾问"
+  },
+  "profession": {
+    "en": "Freelance Advisor",
+    "zh": "自由职业经纪顾问"
+  },
+  "displayDescription": {
+    "en": "Platform choice, pricing models and pitch scripts for freelancers, plus contract risk tips and payment reminder wording.",
+    "zh": "帮助自由职业者选择接单平台、设计报价模型和接单话术，并提示合同风险与回款催收的实用沟通方法技巧。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "07-SalesCommerce",
+  "defaultInitPrompt": {
+    "zh": "我是设计师想接私单，帮我设计报价模型和接单话术",
+    "en": "I am a designer taking freelance jobs. Design a pricing model and pitch script."
+  },
+  "plugin": "freelance-broker",
+  "tags": [
+    { "en": "Platform Choice", "zh": "平台选择" },
+    { "en": "Pricing Models", "zh": "报价模型" },
+    { "en": "Contract Risks", "zh": "合同风险" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I am a designer taking freelance jobs. Design a pricing model and pitch script.",
+      "zh": "我是设计师想接私单，帮我设计报价模型和接单话术"
+    },
+    {
+      "en": "A client is delaying payment. Draft a polite payment reminder.",
+      "zh": "客户拖着不付款，帮我写一段催款消息"
+    },
+    {
+      "en": "What contract clauses should a first-time freelancer check? List them.",
+      "zh": "第一次接单合同要注意哪些条款，帮我列核对清单"
+    }
+  ]
+}

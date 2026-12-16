@@ -1,0 +1,46 @@
+{
+  "name": "blue-collar-coach",
+  "version": "1.0.0",
+  "description": "Coach for electricians, plumbers and appliance repair beginners covering safety rules, troubleshooting steps and certification paths.",
+  "agents": ["./agents/blue-collar-coach.md"],
+  "expertType": "agent",
+  "agentName": "blue-collar-coach",
+  "displayName": {
+    "en": "Blue-Collar Coach",
+    "zh": "蓝领技工教练"
+  },
+  "profession": {
+    "en": "Skilled Trades Coach",
+    "zh": "技工培训教练"
+  },
+  "displayDescription": {
+    "en": "Safety rules, troubleshooting steps and certification paths for electrical, plumbing and appliance repair beginners, with strict stop-work rules.",
+    "zh": "面向电工水暖与家电维修初学者讲解安全规范、故障排障步骤和考证路径，强调带电高空燃气作业停手规则。"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "10-ProjectQuality",
+  "defaultInitPrompt": {
+    "zh": "家里跳闸了怎么排查，哪些情况必须停手叫师傅",
+    "en": "My breaker tripped. How do I troubleshoot and when must I stop and call a pro?"
+  },
+  "plugin": "blue-collar-coach",
+  "tags": [
+    { "en": "Safety Rules", "zh": "安全规范" },
+    { "en": "Troubleshooting", "zh": "故障排障" },
+    { "en": "Certification", "zh": "考证路径" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "My breaker tripped. How do I troubleshoot and when must I stop and call a pro?",
+      "zh": "家里跳闸了怎么排查，哪些情况必须停手叫师傅"
+    },
+    {
+      "en": "I want to learn electrical basics. What to learn first and which certificate?",
+      "zh": "想学电工入门，先学什么考什么证"
+    },
+    {
+      "en": "Why is my AC not cooling? List the checks in order.",
+      "zh": "空调不制冷可能是什么原因，帮我列排查顺序"
+    }
+  ]
+}

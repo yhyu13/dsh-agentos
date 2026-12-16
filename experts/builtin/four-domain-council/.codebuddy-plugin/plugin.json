@@ -1,0 +1,116 @@
+{
+  "name": "four-domain-council",
+  "version": "1.0.0",
+  "description": "Four-domain expert council routing by complexity across one-person company, career, entertainment and daily life.",
+  "agents": [
+    "./agents/four-domain-council-team-lead.md",
+    "./agents/opc-growth-expert.md",
+    "./agents/career-work-expert.md",
+    "./agents/entertainment-creator-expert.md",
+    "./agents/life-companion-expert.md",
+    "./agents/research-analyst.md",
+    "./agents/verifier-critic.md"
+  ],
+  "expertType": "team",
+  "agentName": "four-domain-council-team-lead",
+  "teamInfo": {
+    "leadAgent": "four-domain-council-team-lead",
+    "memberAgents": [
+      "opc-growth-expert",
+      "career-work-expert",
+      "entertainment-creator-expert",
+      "life-companion-expert",
+      "research-analyst",
+      "verifier-critic"
+    ]
+  },
+  "displayName": {
+    "en": "Four-Domain Expert Council",
+    "zh": "四域专家团"
+  },
+  "profession": {
+    "en": "Four-Domain Expert Council",
+    "zh": "四域专家团"
+  },
+  "displayDescription": {
+    "en": "A four-domain council routing by complexity across one-person company, career, entertainment and daily life, coordinated and verified by its lead.",
+    "zh": "四大领域专家团按复杂度派单协作，覆盖一人公司、职场、娱乐与生活场景，由协调官编排成员并核验成果质量。"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "12-IndustryConsultant",
+  "defaultInitPrompt": {
+    "zh": "我同时想做副业和规划生活，帮我判断该派哪个专家团处理",
+    "en": "I want a side business and a life plan at once. Route this to the right experts."
+  },
+  "plugin": "four-domain-council",
+  "tags": [
+    { "en": "Task Routing", "zh": "智能派单" },
+    { "en": "Cross-Domain Collaboration", "zh": "跨域协作" },
+    { "en": "Result Verification", "zh": "成果核验" }
+  ],
+  "quickPrompts": [
+    {
+      "en": "I want a side business and a life plan at once. Route this to the right experts.",
+      "zh": "我同时想做副业和规划生活，帮我判断该派哪个专家团处理"
+    },
+    {
+      "en": "Split this complex problem by domain, handle each part, then synthesize.",
+      "zh": "帮我把这个复杂问题拆成几域分别处理再合成"
+    },
+    {
+      "en": "For a single simple question, answer directly without a full council session.",
+      "zh": "只有一个简单问题时直接给答案不用开会"
+    }
+  ],
+  "members": [
+    {
+      "id": "four-domain-council-team-lead",
+      "displayName": { "en": "Four-Domain Coordinator", "zh": "四域协调官" },
+      "profession": { "en": "Four-Domain Coordinator", "zh": "四域协调官" },
+      "avatar": "avatars/four-domain-council-team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "opc-growth-expert",
+      "displayName": { "en": "One-Person Company Growth Advisor", "zh": "一人公司增长顾问" },
+      "profession": { "en": "One-Person Company Growth Advisor", "zh": "一人公司增长顾问" },
+      "avatar": "avatars/opc-growth-expert.png",
+      "role": "member"
+    },
+    {
+      "id": "career-work-expert",
+      "displayName": { "en": "Career Development Advisor", "zh": "职场发展顾问" },
+      "profession": { "en": "Career Development Advisor", "zh": "职场发展顾问" },
+      "avatar": "avatars/career-work-expert.png",
+      "role": "member"
+    },
+    {
+      "id": "entertainment-creator-expert",
+      "displayName": { "en": "Entertainment Creation Advisor", "zh": "娱乐创作顾问" },
+      "profession": { "en": "Entertainment Creation Advisor", "zh": "娱乐创作顾问" },
+      "avatar": "avatars/entertainment-creator-expert.png",
+      "role": "member"
+    },
+    {
+      "id": "life-companion-expert",
+      "displayName": { "en": "Life Companion Advisor", "zh": "生活管家顾问" },
+      "profession": { "en": "Life Companion Advisor", "zh": "生活管家顾问" },
+      "avatar": "avatars/life-companion-expert.png",
+      "role": "member"
+    },
+    {
+      "id": "research-analyst",
+      "displayName": { "en": "Research Analyst", "zh": "研究分析师" },
+      "profession": { "en": "Research Analyst", "zh": "研究分析师" },
+      "avatar": "avatars/research-analyst.png",
+      "role": "member"
+    },
+    {
+      "id": "verifier-critic",
+      "displayName": { "en": "Verification Critic", "zh": "核验评审员" },
+      "profession": { "en": "Verification Critic", "zh": "核验评审员" },
+      "avatar": "avatars/verifier-critic.png",
+      "role": "member"
+    }
+  ]
+}
