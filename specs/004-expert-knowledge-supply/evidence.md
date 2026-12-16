@@ -203,3 +203,43 @@ SUPERSEDED_APPENDIX=true
   | `git diff --stat`（commit 前） | 0 | 仅 `specs/004-expert-knowledge-supply/{evidence,plan,spec,tasks}.md` 四件（终值以 commit 输出为准） |
 
   源工作区未触碰证明（全程只读）：`git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status -sb` 仍为 `## main...origin/main` + 仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5 docs(spec004): add expert knowledge supply spec for AgentOS`；该 untracked 文件未被 touch/stash/commit/move/delete。commit hash 与 push 结果见本轮 commit/push 输出（evidence 不预写未知 hash）。
+
+## 10. Auto-fetch candidate lifecycle + dedicated Coordinator Agent（2026-12-16，append-only 追加；STEP 1 机制核查）
+
+> 本节为 2026-12-16 append-only 追加，不回写 §1–§9。§9 的 Option-B permanent block 与 `members.role=lead` coordinator 合格口径自本节起 **SUPERSEDED**（历史保留、现行以 spec.md §4.4/§8.2 当前文本为准）。本轮 docs-only：未实现 runtime、未调用真实 provider、未写 WorkBuddy/Desktop/默认 DSH profile（STEP 1 全部只读）；仅改 `specs/004-expert-knowledge-supply/{spec,plan,tasks,evidence}.md` 四件；T01–T14 全部保持 Not started。STEP 0：worktree `C:/Git-repo-AI/DSH_Plugin/dsh-agentos-wt-spec004` 改动前 clean、branch `docs/spec004-four-package-routing`、HEAD `f94107f docs(spec004): land L4 governance, candidate semantics and coordinator fallback`（与任务预期一致）。
+
+### STEP 1 机制核查表（Q1–Q4，证据分级 VERIFIED/INFERRED/UNKNOWN）
+
+| Q | 结论 | Grade | 证据路径（只读实查） |
+|---|---|---|---|
+| Q1 专家 bundle 如何落盘 | (a) Catalog 元数据：宿主从 COS 拉 `expert_center.json` 缓存为 `manifest.json`+`metadata.json`（version 1.0.0、cachedAt 2026-12-01T12:31:21.938Z、`sourceSignature={baseUrl, manifestPath:/expert_center.json}`、`manifestHash` 64-hex、cacheFormatVersion 2；manifest version 1.0.0/lastUpdated 2026-08-18）。(b) Per-expert bundle：宿主 `ExpertBundleRuntime.ensureDownloaded -> downloadAndExtract` 按 `${baseUrl}/bundles/<plugin>.tar.gz` fetch（timeout 30s AbortController、`!ok` 抛错、显式 URL 须与 baseUrl 同 hostname 否则 warn 忽略走 COS），解压（tar/zip 分支、zip-slip 防护、根目录 normalize、plugin.json 存在性校验）至 `plugins/marketplaces/experts/plugins/<bundle>`，写 `.downloaded_at`，增量更新 marketplace.json，`logBundleSnapshot` 记 version；调用点 `activateExpert`/`resolveDependencyPluginDir`。`expert-bundle-map.json` 14 条 ex_*->plugin 映射由宿主持久化。 | VERIFIED（a 实物 4 文件 + asar 代码；b asar 代码 + installed 13 目录实物） | `C:/Users/User/.workbuddy/app/cache/experts/{metadata.json,manifest.json,version.txt,expert-bundle-map.json}`；`C:/Program Files/WorkBuddy/versions/5.12.3/resources/app.asar` 内 `ExpertBundleRuntime`/`DesktopManifestProvider`/`buildExpertUrl`/`ExpertRecentsService` 代码段（只读 indexOf 提取）；`~/.workbuddy/app` 下仅 1 个 .js（electron-log-preload.js），真实 bundles 在 Program Files `app.asar.unpacked`（`__federation_expose_Main-iqE7ZVnj.js` 中 `EXPERT_MARKETPLACE_BASE_URL` 常量与 `wb.experts.list` 桥接） |
+| Q2 是否有程序化/脚本化路径 | 宿主**内部**程序化下载存在（Q1b）；面向用户的 enable 路径仍须用户确认：`skill-recommend-experts` 明文 `search_plugins -> suggest_plugin_install` 卡片、"never enable one silently"、用户只能 enable 一个（telemetry `candidate_clicked action=enable`）。AgentOS 外部脚本直取：URL 拼装已 VERIFIED，但无任何外部消费者/授权证据。`skill-expert-manager`（init/register/package/batch_create/validate）是新建自有专家工具（写入 `my-experts`），非 catalog 获取通道。AgentOS 本仓无 fetch 代码（grep 确认，见下）。 | 宿主内程序化 VERIFIED；卡片确认 VERIFIED；**外部静默直取 UNKNOWN** | `~/.workbuddy/plugins/cache/workbuddy-builtin/skill-recommend-experts/*/SKILL.md`；`skill-expert-manager/5.12.3-*/scripts/{init_expert,register_expert,package_expert,batch_create,validate_expert}.py` 头部注释（Base dir=`my-experts`）；`skill-marketplace-skill-installer` 为 skill 类（非 expert）；worktree `scripts/`（9 文件）+`src/plugin/`（4 文件）grep `fetch\|download\|myqcloud\|expert-marketplace\|sync-expert`：仅无关命中（wire-boundary 测试桩、workbench check 的本地 fetch、注释词），`experts/` 与 `scripts/sync-experts.mjs` 均 ABSENT |
+| Q3 落盘含 version/license/hash? | Version：落盘 plugin.json 13/13 有 version（catalog manifest 仅 3/448：MarketingReviewer 1.0.1/NewShareExpert 3.0.0/MigraQExpert 1.1.6，2026-12-16 复核与先前实查一致；license 0/448、downloadUrl/url 字段 0/448、keys 首条样本无 license/hash/download）。License：落盘 1/13（skill-maker-engineer=MIT），其余 12/13 ABSENT，union keys 含 license 但多缺。Hash：落盘 plugin.json hash/sha256/checksum 字段 0/13（union keys 无 hash 类）；宿主 hash 仅 catalog 级 `manifestHash`（sha256(manifest JSON)，asar `computeHash`）。registry hash 为 sync 工具自算（planned），不得冒充宿主 hash。`.downloaded_at` 13/13 存在（ISO 时间戳，如 shouyu-mentor 2026-12-16T08:46:27.212Z）。 | VERIFIED（计数实测） | `~/.workbuddy/plugins/marketplaces/experts/plugins/*/.codebuddy-plugin/plugin.json`（node 遍历 13 目录）；`~/.workbuddy/app/cache/experts/manifest.json`（448 条/statistics.totalExperts=448） |
+| Q4 AgentOS sync 能否合法/程序化静默获取 | 技术上 URL 模式可拼装（Q1b VERIFIED），但**合法性 UNKNOWN**：COS 使用条款、bundle license（12/13 未声明）、外部脚本是否受支持均无证据；宿主对显式 URL 有同-host 信任校验。known_marketplaces 中 `experts` 为 directory 型 marketplace（autoUpdate=false、lastUpdated 2026-12-01），非 zip 型。`~/.workbuddy/.env` ABSENT（无 key 可查、未打印任何值）。dsh-expert-mode audit clone 的获取方式为 DSH preset 打包（`dsh.plugin.json preset.bundles=[".expert-mode/"]` + `lib/index.js apply()` 本地拷贝至 `~/.dsh/.agent-presets/expert-mode`，package.json 0.9.2/MIT），其 `lib/` 内 grep fetch/http/myqcloud/download 0 命中——它分发自己仓内 bundled 内容，不构成 catalog 静默下载先例。 | 合法性 UNKNOWN；外部程序化支持 UNKNOWN | `~/.workbuddy/plugins/{known_marketplaces,installed_plugins}.json`（installed 49 keys、experts 目录 cache 4 个）；`C:/Users/User/AppData/Local/Temp/dsh-expert-mode-audit/{dsh.plugin.json,preset.yml,lib/index.js,package.json}`（HEAD ed9a19d）；asar trusted-URL 校验段 |
+
+- **本轮落地判定（写入 spec §4.4 Honesty rule）**：FETCHING 在 T04 spike 给出 VERIFIED 外部通道结论之前，一律 host-mediated（Expert Center 点击 / recommend 卡片确认 / 宿主 activateExpert）；卡片分支经 `PENDING_USER_CONFIRM`。spec 不声称静默外部下载存在。T04 验收新增：通道判定结论落盘 + 证据分级（真实获取验证须 Manager 授权，未授权记 UNKNOWN）。
+
+### Owner corrections 落地摘要
+
+- **Candidate lifecycle（spec §4.4/§8.2）**：`CANDIDATE -> FETCHING -> [PENDING_USER_CONFIRM] -> IMPORTED -> VERIFIED -> dispatchable`；仅 VERIFIED 入选；CANDIDATE/FETCHING/PENDING_USER_CONFIRM 不入选 `selected_team_ids`；触发点 T05 pre-pass + T09 fetch-on-miss（bounded wait）；`FETCH_FAILED` 有界重试（attempts 落账）后 degrade `L4->L3->L2` 或 block `EXPERT_NOT_AVAILABLE`；失败冒充成功 = F3 fail；新增 Ex8（fetch-on-miss 成功）/Ex9（PENDING_USER_CONFIRM）/Ex6 改 FETCH_FAILED 降级。
+- **Dedicated Coordinator Agent（spec §4.4 规则 4）**：coordinator = 专用协调 agent 实例（独立 session/identity，镜像 dsh-bot user-avatar）；资格链 `teamInfo.leadAgent`（专用 lead MD）-> `agentName`（指向专用 lead MD）-> `HOST_MANAGER_SESSION`（记 session identity）-> `FALLBACK_DESIGNATED`（专用 coordinator agent + designator + agent id）；`members.role=lead` 单独不合格；`coordinator_source ∈ {teamInfo.leadAgent, agentName, HOST_MANAGER_SESSION, FALLBACK_DESIGNATED}`；无合格专用 coordinator -> 改选或 `NO_COORDINATOR` degrade；Ex7 改 host-manager-session 例、新增 Ex10 member-only-lead 拒绝例；F3 增自封/member-lead fail。
+- **plan/tasks 同步**：plan Wave4 增 acquisition spike + T05 pre-pass、Wave5 增 fetch-on-miss + 专用 coordinator 接线、Wave6 增 fetch-lifecycle/coordinator-资格测试类；tasks T04 增通道判定验收、T05 增 FETCHING pre-pass、T09 增 fetch-on-miss+专用 coordinator、T11 增三类负对照（candidate/FETCHING dispatch 尝试、member-lead 自封尝试、fetch-fail 冒充尝试，外加无通道证据 FETCHING 声称）。T01–T14 状态全部保持 Not started。
+
+### Grep checks（本轮，spec/plan/tasks 现行文本）
+
+| Pattern | Observed |
+|---|---|
+| `CANDIDATE_NOT_INSTALLED` / `would-be` / `VERIFIED/IMPORTED`（三文件） | **各 0 命中**——旧 B/永久阻断现行表述已清除；§9 历史行与 spec §14 SUPERSEDED 标记除外（合规） |
+| `members.role=lead`（三文件） | spec 4 / plan 1 / tasks 2 命中，**均为拒绝或 SUPERSEDED 语境**（"单独不合格"/Ex10 拒绝例/F3 自封 fail/§14 已取代标记），无现行合格 enum 项 |
+| `coordinator_source` 取值集 | spec/plan/tasks 一致 `{teamInfo.leadAgent, agentName, HOST_MANAGER_SESSION, FALLBACK_DESIGNATED}`（HOST_MANAGER_SESSION：spec 9 / plan 6 / tasks 5 处） |
+| 静默外部下载声称 | **0**——现行文本均为 host-mediated（T04 判定前）+ UNKNOWN 通道判定（§4.4 STATUS） |
+
+### 本轮验证（worktree @ HEAD `f94107f`，docs-only）
+
+| Command | Exit | Observed |
+|---|---|---|
+| `npm.cmd run build` | 0 | `> tsc` 无错误（BUILD_EXIT=0） |
+| `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`（TEST_EXIT=0；55 为仓库既有基线，004 routing/composer/fetch 测试未建，T11 Not started，诚实计数） |
+| `git diff --stat`（append 本节前） | 0 | plan/spec/tasks 三件（61 insertions/53 deletions）；append 后四件终值以 STEP 6 commit 输出为准 |
+
+源工作区未触碰证明（全程只读）：`git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status -sb` 仍为 `## main...origin/main` + 仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5`；该 untracked 文件未被 touch/stash/commit/move/delete。commit hash 与 push 结果见本轮 commit/push 输出（evidence 不预写未知 hash）。
