@@ -1,124 +1,105 @@
 # Spec 004 evidence register
 
-Evidence date: 2026-12-16。Repository: `C:/Git-repo-AI/DSH_Plugin/dsh-agentos`；branch `main`。Spec-only PR：未实现 runtime、未调用 provider、未写 WorkBuddy/Desktop/默认 DSH profile。证据分层记录（不互相冒充）：(A) Git sync；(B) WorkBuddy read-only inventory；(C) roster 计数检查；(D) 仓库 build/test 基线；(E) 新增文件与 diff 范围。以上均不是 live A1，也不是专家运行时已实现的证明。
+Evidence date: 2026-12-16。Revision: **v2 (4-package routing)**，docs-only 修订，未实现 runtime、未调用 provider、未写 WorkBuddy/Desktop/默认 DSH profile。证据分层（不互相冒充）：(A) isolated worktree 创建与源工作区未触碰证明；(B) catalog/inventory 只读实查（Step 1）；(C) 文档自检计数；(D) 仓库 build/test 基线复跑。以上均不是 live A1，也不是专家运行时已实现的证明；Spec 004 实现任务 T01–T14 全部仍 Not started。
 
-## 1. Git sync（before / after HEAD）
+## 1. Isolated worktree（STEP 0，源工作区只读）
 
 | Step | Command | Observed | Exit |
 |---|---|---|---|
-| 初始状态 | `git status --short` | 空输出（working tree clean） | 0 |
-| 当前分支 | `git branch --show-current` | `main` | 0 |
-| 基线日志 | `git log --oneline -3` | `1a8636e docs(research): add AgentOS competitive landscape and 14-slide decision deck (#5)` / `b4cd171 docs(spec003): record final independent R2 approval (#4)` / `2ba29ea docs(agentos): add V1 outcomes, research basis and Agentic Lifestyle protocols (#3)` | 0 |
-| Fetch | `git fetch origin` | `From https://github.com/yhyu13/dsh-agentos` / `1a8636e..76c626b  main -> origin/main` | 0 |
-| 同步状态 | `git status -sb` | `## main...origin/main [behind 1]` | 0 |
-| 快进拉取 | `git pull --ff-only origin main` | `Updating 1a8636e..76c626b` / `Fast-forward` / `.workbuddy/memory/2026-12-15.md \| 6 ++++++` / `1 file changed, 6 insertions(+)` | 0 |
-| 拉取前 HEAD | `git rev-parse --short HEAD`（pull 前） | `1a8636e` | 0 |
-| 拉取后 HEAD | `git rev-parse --short HEAD`; `git log -1 --format='%H %s'` | `76c626b`；`76c626b6afaaee0dc85bf48d4d4df597ccf77fbf chore(memory): record 2026-12-16 archive review and main sync` | 0 |
-| 新提交（since 1a8636e） | `git log --oneline 1a8636e..HEAD` | `76c626b chore(memory): record 2026-12-16 archive review and main sync` | 0 |
-| specs/ 目录（post-pull） | `Get-ChildItem specs -Directory \| Select-Object -ExpandProperty Name` | `001-adversarial-council-sdd` / `002-deterministic-governance-refactor` / `003-native-delegation`（拉取后、创建前不存在 `004-*`） | 0 |
+| 源初始状态 | `git -C C:/Git-repo-AI/DSH_Plugin/dsh-agentos status --short` | `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`（仅此一项，与任务前提一致） | 0 |
+| 源 HEAD（前） | `git log --oneline -3`（source） | `510cee5 docs(spec004): add expert knowledge supply spec for AgentOS` / `76c626b …` / `1a8636e …` | 0 |
+| Fetch | `git fetch origin`（source） | 无新对象（exit 0） | 0 |
+| 同步状态 | `git status -sb`（source） | `## main...origin/main` + `?? …FEEDBACK-004.md`；`HEAD=510cee5868f57de5f94fb5b0ec6cd204d20174d5 = origin/main`（不落后，无需亦未 pull） | 0 |
+| 创建 worktree | `git worktree add C:/Git-repo-AI/DSH_Plugin/dsh-agentos-wt-spec004 -b docs/spec004-four-package-routing origin/main` | `HEAD is now at 510cee5`，新分支跟踪 `origin/main` | 0 |
+| Worktree 列表 | `git worktree list` | `…/dsh-agentos 510cee5 [main]` + `…/dsh-agentos-wt-spec004 510cee5 [docs/spec004-four-package-routing]` | 0 |
+| Worktree 初态 | `git status --short`（worktree）/`git branch --show-current`/`git log --oneline -2` | clean（空输出）/ `docs/spec004-four-package-routing` / `510cee5`、`76c626b` | 0 |
+| Deps | `npm.cmd ci --ignore-scripts --no-audit --no-fund`（worktree） | `added 6 packages in 1s` | 0 |
 
-## 2. WorkBuddy inventory（read-only，2026-12-16）
+基线阅读（worktree 内）：`AGENTS.md`、`docs/stack.md`、`package.json`、`.speckit/constitution.md`、`docs/rules/{definition-of-done,evidence}.md`、`docs/agents/manager-protocol.md`、`specs/002-*/{spec,plan,tasks}.md`、`specs/003-native-delegation/{spec,plan,tasks}.md`、`specs/004-*` v1 四件。摘要：constitution 三原则 = Orthogonal Control/Observation、Hard Evidence Gate、Physical Isolation in Council Reviews (L3/L4)；Spec 002 moats = Dual-Purpose Ledger、Blocker Convergence（三态）、Lineage-Scoped Enforcement，T2-03（`orgos.yaml` single-source-of-truth）未完成（tasks 中 `- [ ]`）；Spec 003 A1.1–A1.5 五条 falsifier 齐备、T06/T07 Blocked、Live A1 0/5 NOT_RUN（tasks 当前状态行）；done gates = build exit 0 + test 0 fail +（改 Workbench 时）check:workbench + result/evidence 真实退出码，分支须从 `origin/main` 以 worktree 切出、禁直推 main/强推/真实付费（T5）。
 
-- Authoritative root：`C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/`（每个专家含 `.codebuddy-plugin/plugin.json`）；cache root：`C:/Users/User/.workbuddy/plugins/cache/experts/`。
-- 精确命令（exit 0）：`node C:/Users/User/WorkBuddy/2026-12-16-16-46-29/inventory.mjs`。脚本只读（`fs.readdirSync` / `fs.readFileSync`）遍历上述两个根的 `plugin.json` 并输出汇总；未写 WorkBuddy 目录、未启动 WorkBuddy、未调用网络/provider。
-- 命令输出汇总：`TOTAL_MANIFESTS=18 MARKETPLACE=14 CACHE=4`。
-- **发现总数**：marketplace 下 **13 个唯一已安装专家目录**（**9 个 `agent` + 4 个 `team`**）；14 个 `plugin.json` manifest（`ui-design-fullstack-team` 同时有根 `plugin.json` 与 `.codebuddy-plugin/plugin.json` 重复 manifest）；`plugins/cache/experts` 下 4 个缓存副本（`feishu-doc-expert` 1.0.0、`fullstack-architects` 1.0.1、`skill-maker-engineer` 1.0.0、`unreal-system-engineer` 1.0.1，版本与 marketplace 安装版本一致）。18 行 manifest 记录合计。
-- 另查 `C:/Users/User/.workbuddy/app/cache/experts/manifest.json`（命令：`node -e "const m=require('C:/Users/User/.workbuddy/app/cache/experts/manifest.json'); console.log('categories='+m.categories.length); console.log('experts='+m.experts.length);"`）：`categories=15`、`experts=448`；这是 WorkBuddy 市场 metadata cache，**不是已安装专家**，不计入 roster 的真实源。
-- **Teams 列表（4 个，均映射进 roster）**：
+## 2. Step 1 catalog 实查（read-only，448 条）
 
-| Team plugin | version | agentName / leadAgent | memberAgents | agents 文件数 |
-|---|---|---|---|---|
-| `dsh-plugin-dev` | 2.1.0 | `dsh-plugin-dev-team-lead` | `dsh-ui-fidelity`, `dsh-backend-api`, `dsh-integration` | 4 |
-| `fullstack-architects` | 1.0.1 | `fullstack-architects-team-lead` | `scenario-product-manager`, `system-architect`, `agent-app-engineer`, `frontend-engineer`, `backend-engineer`, `data-engineer`, `devops-engineer`, `qa-engineer` | 9 |
-| `ue-prod-team` | 1.0.0 | `ue-prod-team-lead` | `ue-app-specialist`, `ue-engine-architect`, `ue-tech-planner` | 4 |
-| `ui-design-fullstack-team` | 1.0.1 | `ui-design-team-lead` | `frontend-design-architect`, `ux-ui-designer`, `frontend-engineer` | 4 |
+方法：Node 一次性脚本置于仓库外 `%TEMP%`（`C:/Users/User/AppData/Local/Temp/spec004-catalog-search.mjs`，weighted 多词搜索；`spec004-catalog-audit.mjs`，逐词子串计数 + 类目全表 + installed 对照；另有两段 `node -e` 复核 version 字段与易混词）。脚本只读 manifest 与 installed 根目录的 `plugin.json`，结果写 %TEMP% 文本文件；脚本在 commit 前删除（删除后于 §6 复核声明）。最终运行均 exit 0。
 
-- **完整清单（13 个唯一已安装 marketplace 专家，<80 行，全表）**：
+- Manifest 概览：`experts=448`（agent 394 + team 54）、`categories=15`、manifest `version=1.0.0`、文件 1,204,179 bytes。类目计数：`06-ContentCreative:48, 02-Engineering:45, 04-DataAI:44, 08-FinanceInvestment:39, 05-MarketingGrowth:37, 13-TencentZone:37, 12-IndustryConsultant:35, 11-SecurityCompliance:27, 03-GameSpatial:25, 10-ProjectQuality:25, 14-GlobalDevelopment:21, 01-ProductDesign:20, 07-SalesCommerce:17, 09-OperationsHR:17, 15-BackToSchool:11`（合计 448）。
+- 版本字段：448 条中仅 3 条带 per-expert `version`（`MarketingReviewer` 1.0.1、`NewShareExpert` 3.0.0、`MigraQExpert` 1.1.6）；本 spec 引用的 catalog 条目版本一律 `ABSENT-IN-MANIFEST`（见 spec §6 ledger），未编造。
+- installed 根（`C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/`）13 个目录：`deepseek-harness-expert, dev-engineer, dsh-plugin-dev, fde-llm-app-dev, feishu-doc-expert, fullstack-architects, git-essentials, shouyu-mentor, skill-maker-engineer, ue-prod-team, ui-design-fullstack-team, unreal-system-engineer, workbench-builder`。与 manifest 对照：仅 `unreal-system-engineer` 同时存在于 catalog（id `UnrealSystemEngineer`）；其余 12 个 installed plugin 在 manifest 中无对应条目（byPlugin=0，MISSING-IN-MANIFEST）——installed 以根目录为准。
+- 今日复读的 installed 版本（plugin.json）：`dsh-plugin-dev` team v2.1.0、`fullstack-architects` team v1.0.1、`ue-prod-team` team v1.0.0、`ui-design-fullstack-team` team v1.0.1、`deepseek-harness-expert` agent v1.0.1、`unreal-system-engineer` agent v1.0.1、`shouyu-mentor` agent v1.0.0（均 exit 0 复核）。
 
-| plugin | version | expertType | categoryId | displayName (zh / en) | agentName | teamInfo / 备注 | directory |
-|---|---|---|---|---|---|---|---|
-| `deepseek-harness-expert` | 1.0.1 | agent | `02-Engineering` | DeepSeek 内核架构师 / DeepSeek Harness Architect | `deepseek-harness-expert` | no teamInfo；skills: `deepseek-harness-playbook` | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/deepseek-harness-expert` |
-| `dev-engineer` | 1.0.0 | agent | `02-Engineering` | 开发憨憨 / Dev Hanhan | `dev-engineer` | no teamInfo | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/dev-engineer` |
-| `dsh-plugin-dev` | 2.1.0 | team | `02-Engineering` | DeepSeek Harness 插件开发团 / DeepSeek Harness Plugin Dev Team | `dsh-plugin-dev-team-lead` | lead + 3 members（见上表） | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/dsh-plugin-dev` |
-| `fde-llm-app-dev` | 1.0.0 | agent | `04-DataAI` | 老张 / Lao Zhou | `fde-llm-app-dev` | no teamInfo | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/fde-llm-app-dev` |
-| `feishu-doc-expert` | 1.0.0 | agent | `06-ContentCreative` | 飞书专家 / Feishu Document Expert | `feishu-doc-expert` | no teamInfo；cache 副本存在 | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/feishu-doc-expert` |
-| `fullstack-architects` | 1.0.1 | team | `02-Engineering` | 全栈架构交付专家团 / Full-Stack Architecture Delivery Team | `fullstack-architects-team-lead` | lead + 8 members（见上表）；cache 副本存在 | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/fullstack-architects` |
-| `git-essentials` | 1.0.0 | agent | `02-Engineering` | 鹏城信息AI专家 / Git Version Control Expert | `git-essentials` | no teamInfo | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/git-essentials` |
-| `shouyu-mentor` | 1.0.0 | agent | `02-Engineering` | 授渔 / Mentor | `shouyu-mentor` | no teamInfo；skills: `expert-spec` | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/shouyu-mentor` |
-| `skill-maker-engineer` | 1.0.0 | agent | `02-Engineering` | 全品类创作与上架导师 / Full-Category Creation & Publishing Mentor | `skill-maker-engineer` | no teamInfo；`license: MIT`；cache 副本存在 | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/skill-maker-engineer` |
-| `ue-prod-team` | 1.0.0 | team | `03-GameSpatial` | 虚幻引擎专家团 / Unreal Engine Expert Team | `ue-prod-team-lead` | lead + 3 members（见上表） | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/ue-prod-team` |
-| `ui-design-fullstack-team` | 1.0.1 | team | `01-ProductDesign` | UI 设计全栈专家团 / UI Design Fullstack Team | `ui-design-team-lead` | lead + 3 members（见上表）；根 `plugin.json` 与 `.codebuddy-plugin/plugin.json` 重复 | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/ui-design-fullstack-team` |
-| `unreal-system-engineer` | 1.0.1 | agent | `03-GameSpatial` | 虚幻通 / Wade | `unreal-system-engineer` | no teamInfo；plugin.json 的 `plugin` 字段缺失 = `UNKNOWN`；cache 有 `license/agency-agents.LICENSE`（MIT / msitarzewski）；cache 副本存在 | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/unreal-system-engineer` |
-| `workbench-builder` | 1.0.0 | agent | `02-Engineering` | 搭台师 / Benchwright | `workbench-builder` | no teamInfo；skills: `workbench-blueprint` | `C:/Users/User/.workbuddy/plugins/marketplaces/experts/plugins/workbench-builder` |
+Per-keyword 凝练结果（count + 判定；候选明细见 spec §5/§6，原始逐条输出留 %TEMP% 不入仓）：
 
-- **UNKNOWN / 缺失字段（按规则不编造）**：除 `skill-maker-engineer` 的 `license: MIT` 外，其余插件 `plugin.json` 未声明 `license` → `UNKNOWN`（`unreal-system-engineer` 仅在 cache 中观察到 MIT license 文件，`plugin.json` 字段本身仍为 `UNKNOWN`）；`unreal-system-engineer` 的 `plugin` 字段缺失 → `UNKNOWN`；`fullstack-architects`、`git-essentials`、`ue-prod-team`、`ui-design-fullstack-team`、`unreal-system-engineer` 的 `skills` 字段缺失 → `UNKNOWN`；agent 条目无 `teamInfo`。
+| Sub-domain（搜索词） | Count（审计后） | Top candidates / 判定 |
+|---|---|---|
+| pet（宠物/猫/狗/pet/cat/dog） | 真实 **0**（`宠物/兽医/宠物医生/猫咪/狗狗/养猫/养狗=0`；`猫=1` 命中 `ChinaEcommerceOperationsExpert` 为假阳性；`狗=0`；`pet` 子串 20 条全为 `competition` 类假阳性；首轮 weighted 的 2 条为 `CATNetworkQualityAnalyst` 等假阳性） | **NO_MATCH（合格）→ GAP-NEW-TO-BUILD** |
+| shopping（购物/导购/买手/shopping） | `购物/导购/选购=0`；`买手=1`（`ProgrammaticAdBuyer` 程序化广告买手，B2B 广告，语义不合格）；`种草=1`（`XiaohongshuOperationsExpert` 运营侧）；`shopping=1`（`LinkfoxExpertAmazonListingSpecialist` 卖家侧） | 消费者导购 **GAP-NEW-TO-BUILD** |
+| romance（婚恋/恋爱/相亲/约会/romance/dating） | 中文全 0、`romance=0`；`dating=2` 为 `updating` 子串假阳性（`UserExperienceResearcher`、`EarningsReviewer`） | **NO_MATCH（合格）→ GAP** |
+| wedding（婚礼/婚庆/wedding） | `婚礼/婚庆/wedding/新娘/伴娘/婚纱` 全部 **0** | **NO_MATCH → GAP** |
+| blue-collar（蓝领/技工/电工/维修/司机/worker/technician） | `蓝领/技工/电工/维修/司机/技师/钳工/焊工/水电/空调/家电/technician/electrician/plumber` 全部 **0**（首轮 2 条命中为 HR/组学假阳性，审计剔除） | **NO_MATCH（合格）→ GAP** |
+| management（管理/经理/领导力/manager/management/leadership） | **73** distinct（weighted 多词；agent 63 + team 10） | `PerfManagementExpert`、`ProductManagementExpert`(isOPC)、`SeniorProjectManager`、`SprintPriorityManager`、`StudioOperationsManager`；team `SmbTeam`(5,isOPC) → CANDIDATE 充足 |
+| side-hustle（副业/自由职业/接单/side hustle/freelance/gig） | 字面全部 **0**（含 `副业/接单/freelance/gig`）；语义邻域（变现）首轮 3 条 | `ContentMonetizationTeam`(team,5,isOPC)、`ContentCreator`(isOPC) 邻域 CANDIDATE；专职接单 agent **GAP** |
+| entrepreneur（创业/entrepreneur/startup/founder/一人公司） | `创业=5, entrepreneur=4, startup=4, founder=2, 一人公司=4`（去重 10 级） | `IndieFounderCoach`、`EntrepreneurshipCoach`(plugin `chuangye-manor`)、`InnovationStartupMentor`、`OpcTeam`(team,9,isOPC) → CANDIDATE 充足 |
+| music（音乐/作曲/编曲/music/composer） | `音乐=1, music=1` 同为 `ChatcutVideoEditor`（视频生成语境顺带提音乐）；`作曲/编曲/作词/写歌/composer=0` | 专职作曲 **GAP**；`ChatcutVideoEditor`/`GameAudioEngineer` 仅邻域 |
+| film-tv（影视/电影/短剧/编剧/screenplay/film） | `影视/电影/短剧/编剧/导演/screenplay/movie=0`；`film=1`（`VideoDissection` team，视频解剖邻域） | 专职编剧 **GAP**；`NarrativeDesigner`（游戏叙事，剧本本/Kent）邻域 CANDIDATE |
+| gaming（游戏/game） | `游戏=9`（含 `GameDesigner`、`GameDevelopmentStudio` team）；`game` 子串 27；`03-GameSpatial` 类目全表 25 条 | `GameDesigner`、`GameDevelopmentStudio`(team,7)、`GameAudioEngineer` 等 CANDIDATE 充足；installed `ue-prod-team`/`unreal-system-engineer` 为 VERIFIED |
+| white-collar（职场/白领/简历/面试/办公） | **16** distinct（agent 14 + team 2） | `ResumeAssistant`、`InterviewSimulator`、`IhrAiInterviewer`、`JobCompanionTeam`(team,5,isOPC) → CANDIDATE 充足 |
+| OPC teams specifically | `isOPC=true` 共 **94**（agent 70 + team **24**） | 24 个 OPC team 的 plugin：`opc-team`(OpcTeam,9)、`content-monetization-team`(5)、`product-strategy-team`(6)、`smb-team`(5)、`job-companion-team`(5)、`video-gen-team`(4)、`ai-content-creator-team`(7)、`ai-data-copilot`(6)、`chatlaw-team`(6)、`citongshuopro`(5)、`content-creation-expert-prod`(5)、`content-distribution-team`(5)、`design-engine`(6)、`enterprise-legal-team`(9)、`gstack`(6)、`huashu-data-pro`(4)、`humanize-ppt-team`(7)、`invoice-verify-workbuddy`(5)、`promo-creator-team`(6)、`seo-content-team`(7)、`social-engagement-team`(5)、`software-company`(5)、`tax-compliance-team`(6)、`video-dissection`(3) |
+| 补充：travel / fitness / finance-literacy / learning / research | travel 核心 3 agent（`LazyTravelPlanner`、`TcChengxinTravelExpert`、`TripStarAgent`）无 team；fitness 仅 `PersonalFitnessCoach`（健身+营养，41 分强命中）；finance-literacy 邻域 `FinanceAccountingExpert`(plugin `finance`)、`FinancialTracker`(isOPC)、`TaxComplianceTeam`(team,6,isOPC)；learning `StudyPlanner` 等 7 条，team `KetPrepTeam`(6)/`NcreExpert`(5)；research 相关 22 条，`GPTResearcherTeam`(team,7)、`DeepResearchExpert`、`EmpiricalResearchTeam`(team,8) | 生活包旅游/健身/学习/财务素养有 CANDIDATE 供给（旅游 team 记 GAP）；research 横切层供给充足 |
 
-## 3. Roster count check
+Catalog team 总量 54（agent 394）。所有 CANDIDATE 的 manifest 无 per-expert version（§2 上行 `ABSENT-IN-MANIFEST`）；所有 GAP 判定均有逐词 0 命中或假阳性剔除依据，未凭印象标记。
 
-- 正向命令（exit 0）：`node C:/Users/User/WorkBuddy/2026-12-16-16-46-29/count-roster.mjs`
-- 正向输出（真实）：
+## 3. 文档自检（spec/plan/tasks 文本计量，exit 0）
+
+命令：`node C:/Users/User/AppData/Local/Temp/spec004-selfcheck.mjs`（仓库外临时脚本，commit 前删除）。真实输出：
 
 ```text
-ROSTER_TOTAL=26
-DOMAIN OPC=5
-DOMAIN Working/Career=5
-DOMAIN Research=5
-DOMAIN Entertainment=6
-DOMAIN Personal Life=5
-UNIQUE_IDS=26
-AGENTS=22 TEAMS=4
-REAL_MAPPED=6 NEW_TO_BUILD=20
-BAD_CATEGORY=0 BAD_TYPE=0 MISSING_REAL_PATHS=0
-RESULT=PASS
+LEDGER_TOTAL=36
+LEDGER_PER_PACKAGE A=8 B=9 C=9 D=10
+TIER A L2=4 L3=4
+TIER B L2=5 L3=4
+TIER C L2=5 L3=4
+TIER D L2=7 L3=3
+VERIFIED=6 CANDIDATE=30
+L4_COMPOSITIONS_DEFINED=4/4
+ROUTING_EXAMPLES=12
+EXAMPLE_COVER 猫最近不爱吃饭=true
+EXAMPLE_COVER 扫地机器人=true
+EXAMPLE_COVER 约会前=true
+EXAMPLE_COVER 电工证=true
+EXAMPLE_COVER 排期上总吵架=true
+EXAMPLE_COVER 接单做副业=true
+EXAMPLE_COVER 原创小歌=true
+TASKS_NOT_STARTED=14 TASK_ROWS=14
+PLAN_NODES U=true R=true TG=true L4=true WB=true RL=true T203=true
+SUPERSEDED_APPENDIX=true
 ```
 
-- 负对照：删除 2 条 OPC 行生成 `spec-neg.md`（`node C:/Users/User/WorkBuddy/2026-12-16-16-46-29/make-neg.mjs`），再运行 `node C:/Users/User/WorkBuddy/2026-12-16-16-46-29/count-roster.mjs C:/Users/User/WorkBuddy/2026-12-16-16-46-29/spec-neg.md`：观察到 `ROSTER_TOTAL=24`、`DOMAIN OPC=3`、`RESULT=FAIL`，**exit 1**。
-- 结论：roster total **26 >= 20**；每域 **5 / 5 / 5 / 6 / 5**（均 >=4）；22 agent + 4 team；6 条真实源映射（4 team + 2 agent），20 条 `NEW-TO-BUILD`（`TO-SOURCE-IN-TASK`）；全部条目仍为 `PLANNED`，未实现。
+- 包数 = 4（spec §3 表 A/B/C/D；research 以 `researchLayer` 横切层标记，F4）；供给总计 = ledger **36** 条（VERIFIED 6 + CANDIDATE 30），>= **20** 下限；每包 L2/L3 非空且 L4 composition 四包齐备（`Launch & Monetize`/`Career-Change`/`Ship-a-Game + Trailer`/`Life-Admin`，F3 包层面）；GAP cells 9 项见 spec §5.2。
+- Routing examples = **12** 条（>=8），mandated 八场景逐条命中（pet/shopping/romance/wedding/blue-collar/management conflict/side-hustle 接单/music creation）+ 窄问句负对照 + 多团队 + 跨包 + 生活多步骤。
+- plan.md mermaid 1 个代码块，含 utterance→router→四包节点→tier gate（L2 agent/L3 team/L4 council）→dispatch→Workbench、research 侧节点、Spec 002 T2-03 边；Wave1–6 六行会话序齐备。
+- tasks.md T01–T14 共 14 行且全部 `Not started`（自检计数 14/14）。
 
-## 4. Build and test（仓库基线，docs-only 改动后复跑）
+## 4. Build and test（worktree 内复跑，docs-only 改动）
 
 | Command | Exit | Observed |
 |---|---|---|
+| `npm.cmd ci --ignore-scripts --no-audit --no-fund` | 0 | `added 6 packages in 1s`（worktree，node_modules 不入仓） |
 | `npm.cmd run build` | 0 | `> tsc`，无错误 |
-| `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0`；TAP 尾部 `1..51` |
+| `npm.cmd test` | 0 | `# tests 55` / `# suites 4` / `# pass 55` / `# fail 0` / `cancelled 0` / `skipped 0` / `todo 0` |
 
-- 注：Node 在本机 stderr 打印 `UNDICI-EHPA` experimental warning，不影响退出码；`npm.cmd` 按任务要求替代 `npm.ps1`。
-- 改动前基线同样为 build exit 0、test exit 0（55 pass / 0 fail）。这些是仓库既有治理/演示单测，**不是** Spec 004 专家供给实现的测试（T11 尚未开始，evidence 不冒充实现验证）。
+注：55 个测试是仓库既有治理/演示单测基线（本 PR 未改代码，故与 v1 基线一致），**不是** Spec 004路由/registry 实现测试（T11 尚未开始）；Node 的 `UNDICI-EHPA` experimental warning 只出现在 stderr，不影响退出码。Workbench 未被改动，`check:workbench` 不适用（NOT_RUN，理由：本 PR 无 Workbench 改动）。
 
-## 5. Created files、byte sizes 与 scope
+## 5. 改动范围与字节数（commit 前复核；最终以 commit 后 `git diff --stat` 为准）
 
-- 文件回读（UTF-8 无 BOM；LF 行数；byte 数）：`spec.md 19160 bytes / 153 行`、`plan.md 11840 bytes / 77 行`、`tasks.md 9116 bytes / 44 行`；本文件 `evidence.md 11762 bytes / 124 行`（自计量：见文件末尾 `evidence-size-pad` 注记，总字节数与本行数字一致）。
-- 未跟踪/暂存前：
+- 修改文件仅 `specs/004-expert-knowledge-supply/{spec,plan,tasks,evidence}.md` 四件。commit 前 `git status --short`（worktree）为四件 `M`、无其他路径（见 §6）；`git diff --stat` 的最终数值以 commit 输出为准。
+- 文件回读字节数（UTF-8）：`spec.md 41075 bytes`、`plan.md 14578 bytes`、`tasks.md 10789 bytes`、`evidence.md 14733 bytes`（evidence.md 字节数为定稿复测值，见 §6 复核命令）。
+- **源工作区未触碰证明**（全程只读 + worktree add）：结束后 `git -C <source> status --short` 仍仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 `HEAD=510cee5868f57de5f94fb5b0ec6cd204d20174d5`、分支 `main` 未变；该 untracked 文件未被 touch/move/stash/commit/delete。
+- 临时脚本（`%TEMP%/spec004-catalog-search.mjs`、`spec004-catalog-audit.mjs`、`spec004-selfcheck.mjs` 及结果 txt）全部位于仓库外，commit 前删除；删除动作与复核在 §6 记录。
 
-```text
-$ git status --short
-?? specs/004-expert-knowledge-supply/
+## 6. Commit 前复核（STEP 6 执行后回填）
 
-$ git diff --stat
-（空输出：无 tracked 文件被修改）
-```
-
-- 暂存后（`git add specs/004-expert-knowledge-supply`）：
-
-```text
-$ git status --short
-A  specs/004-expert-knowledge-supply/evidence.md
-A  specs/004-expert-knowledge-supply/plan.md
-A  specs/004-expert-knowledge-supply/spec.md
-A  specs/004-expert-knowledge-supply/tasks.md
-```
-
-- 范围证明：
-
-```text
-$ git diff --cached --stat
- specs/004-expert-knowledge-supply/evidence.md | 124 +++++++++++++++++++++
- specs/004-expert-knowledge-supply/plan.md     |  77 +++++++++++++
- specs/004-expert-knowledge-supply/spec.md     | 153 ++++++++++++++++++++++++++
- specs/004-expert-knowledge-supply/tasks.md    |  44 ++++++++
- 4 files changed, 398 insertions(+)
-```
-
-- 结论：仅 `specs/004-expert-knowledge-supply/{spec,plan,tasks,evidence}.md` 4 个 docs 文件新增；`src/`、`public/`、`scripts/`、`package.json`、`specs/001-*`、`specs/002-*`、`specs/003-*`、`.speckit/` 均未改动。Spec 003 的 T06/T07 仍为 Blocked，live A1 仍 0/5 NOT_RUN；真实 provider 调用 0 次。
+- 临时文件删除：`Get-ChildItem $env:TEMP -Filter 'spec004-*'` 共 6 个文件（catalog-search/catalog-audit/selfcheck 三脚本 + 结果 txt，均在仓库外），`Remove-Item -Force` 后复查 `remaining: 0`（exit 0）。
+- STEP6 复跑（worktree）：`npm.cmd run build` exit 0（`> tsc`）；`npm.cmd test` exit 0（`# tests 55 / # suites 4 / # pass 55 / # fail 0`，与 §4 一致）。
+- `git status --short`（worktree，commit 前）：仅 `M specs/004-expert-knowledge-supply/evidence.md`、`M …/plan.md`、`M …/spec.md`、`M …/tasks.md` 四件，无其他改动路径。
+- 源工作区复核：`git -C <source> status --short` 仍仅 `?? specs/003-native-delegation/alignment-feedback/FEEDBACK-004.md`，源 HEAD 仍 `510cee5868f57de5f94fb5b0ec6cd204d20174d5`（§5 未触碰证明在 commit 前持续成立）。
 
 <!-- evidence-size-pad -->
